@@ -1,0 +1,33 @@
+{
+  "convention": "day offsets from sim_start 2027-01-11; date = sim_start + offset; finish-to-start; calendar days; computed by hand-written forward/backward pass, independent of the agent",
+  "project_finish_offset": 144,
+  "project_finish_date": "2027-06-04",
+  "critical_paths": [
+    ["B000", "B200", "B210", "B220", "B700", "B810", "B900"],
+    ["B000", "B400", "B410", "B420", "B800", "B900"]
+  ],
+  "total_float_days": {
+    "B200": 0, "B210": 0, "B220": 0, "B700": 0,
+    "B300": 29, "B310": 29, "B320": 29,
+    "B400": 0, "B410": 0, "B420": 0,
+    "B500": 56, "B510": 56, "B520": 56,
+    "B600": 23, "B610": 23, "B620": 23,
+    "B800": 0, "B810": 0, "B900": 0
+  },
+  "item_min_float_days": {"BETA-XFMR-01": 0, "BETA-FP-02": 0, "BETA-AHU-03": 29, "BETA-CT-01": 23, "BETA-BOIL-01": 56},
+  "transformer_order_by": {"activity": "B200", "late_finish": "2027-01-25", "note": "not ordered yet; award and PO must finish by 2027-01-25 (sim day 15)"},
+  "po_vs_plan_day1": {
+    "PO-2101": {"item": "BETA-AHU-03", "promised": "2027-04-05", "planned_finish": "2027-04-03", "days_after_plan": 2, "within_float": true},
+    "PO-2102": {"item": "BETA-FP-02", "promised": "2027-03-08", "planned_finish": "2027-04-25", "days_after_plan": -48, "within_float": true},
+    "PO-2103": {"item": "BETA-BOIL-01", "promised": "2027-02-22", "planned_finish": "2027-02-22", "days_after_plan": 0, "within_float": true},
+    "PO-2104": {"item": "BETA-CT-01", "promised": "2027-04-12", "planned_finish": "2027-04-11", "days_after_plan": 1, "within_float": true}
+  },
+  "date_slip_event": {
+    "event": "busy_week.yaml day 8: BETA-FP-02 promised date 2027-03-08 -> 2027-05-06 (PO-2102)",
+    "B410_planned_finish": "2027-04-25",
+    "delay_beyond_plan_days": 11,
+    "days_beyond_float": 11,
+    "new_project_finish_date": "2027-06-15",
+    "must_flag": true
+  }
+}

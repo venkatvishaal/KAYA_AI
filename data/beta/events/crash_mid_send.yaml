@@ -1,0 +1,4 @@
+# The simulator kills the agent right after its first ActionIntended for mailbox.send.
+- at: "day 1 09:00"
+  type: restart
+  note: "after_first_action_intended:mailbox.send"

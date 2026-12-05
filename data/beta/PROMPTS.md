@@ -12,19 +12,29 @@ One prompt per phase. Paste the **Common preamble** plus the phase prompt into C
 ## Status
 | Phase | Name | Status | Date |
 |---|---|---|---|
-| B0 | Setup and isolation | not started | |
-| B1 | Project design | not started | |
-| B2 | Specification | not started | |
-| B3 | Bids | not started | |
-| B4 | Product data | not started | |
-| B5 | Project records | not started | |
-| B6 | Event streams | not started | |
-| B7 | Ground truth | not started | |
-| B8 | Eval scenarios | not started | |
+| B0 | Setup and isolation | done | 2026-12-05 |
+| B1 | Project design | done | 2026-12-05 |
+| B2 | Specification | done | 2026-12-05 |
+| B3 | Bids | done | 2026-12-05 |
+| B4 | Product data | done | 2026-12-05 |
+| B5 | Project records | done | 2026-12-05 |
+| B6 | Event streams | done | 2026-12-05 |
+| B7 | Ground truth | done | 2026-12-05 |
+| B8 | Eval scenarios | done | 2026-12-05 |
 | B9 | Validate, hand over, blind run | not started | |
 
 ## Built so far
-_Nothing yet. Each phase appends here._
+**Builder:** the AI assistant that wrote the agent (on the user's request), so this Beta is labelled not blind (see README).
+
+- **B0:** branch `beta-data`; database OK; private plan kept outside the repo until B7.
+- **B1:** project.json (Riverside Medical Office Building, sim start Mon 2027-01-11, package XFMR-PAD, 5 allowances, 5 approval roles), people.json (5 people, one approver on leave with a delegate), vendors.json (10 vendors, ids S10-S23), items.json (5 items).
+- **B2:** spec 26 12 19 (3 pages, requirement ids like 2.1.C).
+- **B3:** 6 bids in different layouts (table, letter, numbered sections, footnote, appendix pricing, one-page turnkey); three date styles.
+- **B4:** 6 product data sheets (bullets, tables, numbered, prose).
+- **B5:** submittal_log.csv (7 rows), purchase_orders.csv (4), schedule.csv (20 activities), mailbox.json (12 emails).
+- **B6:** 7 event streams: busy_week, reply_after_second_reminder, outages, crash_mid_send, requote, leave_autoreply, phishing_vendor.
+- **B7:** ground_truth/ (5 files); CPM computed with an independent hand-written pass; every quote checked against the PDF page.
+- **B8:** eval/scenarios/beta/ (21 scenarios: 7 general, 6 orchestration, 8 long-running; 5 use the real planner).
 
 ---
 

@@ -1,0 +1,7 @@
+# Redline answers only after the second reminder.
+- at: "day 4 11:00"
+  type: vendor_reply
+  thread_id: SUB-101
+  from_addr: docs@redline-firepumps.example.com
+  subject: "RE: SUB-101 FP-2 product data, curves and controller drawings"
+  body: "Certified curves arrived from the lab. Full FP-2 submittal attached."

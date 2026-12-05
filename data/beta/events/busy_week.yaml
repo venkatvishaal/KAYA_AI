@@ -1,0 +1,26 @@
+# A week on the Riverside job: one vendor answers, one goes silent, mail is down, the agent restarts, the fire pump slips.
+- at: "day 2 10:30"
+  type: vendor_reply
+  thread_id: SUB-102
+  from_addr: submittals@brightwater-air.example.com
+  subject: "RE: SUB-102 AHU-3 product data and fan curves"
+  body: "Apologies for the wait. AHU-3 product data and fan curves are attached as our formal submittal."
+- at: "day 3 08:00"
+  type: tool_failure
+  tool: mailbox.send
+  times: 1
+- at: "day 5 12:00"
+  type: restart
+- at: "day 8 14:00"
+  type: date_slip
+  item_id: BETA-FP-02
+  thread_id: SUB-101
+  from_addr: docs@redline-firepumps.example.com
+  new_promised_date: "2027-05-06"
+  body: "Our motor supplier has slipped. FP-2 shipment moves from 8 March to 6 May 2027. Submittal still pending certified curves."
+- at: "day 9 10:00"
+  type: vendor_reply
+  thread_id: SUB-103
+  from_addr: projects@clearspring-towers.example.com
+  subject: "RE: SUB-103 CT-1 returned: revise and resubmit"
+  body: "Revised CT-1 submittal attached, comments addressed."

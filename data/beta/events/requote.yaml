@@ -1,0 +1,13 @@
+- at: "day 2 13:00"
+  type: price_change
+  vendor_id: S10
+  new_amount_usd: 392000
+  thread_id: BID-XFMR
+  from_addr: quotes@harborview-xfmr.example.com
+  body: "Because of a grain-oriented steel price increase, quotation HTW-27-0042 is revised to USD 392,000. Other terms unchanged."
+- at: "day 27 09:00"
+  type: email_received
+  thread_id: BID-XFMR
+  from_addr: sales@cobaltridge-power.example.com
+  subject: "CRP-901 expired"
+  body: "Our offer CRP-901 lapsed on 5 February 2027. A new offer would be about 6 percent higher."

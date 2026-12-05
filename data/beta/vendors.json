@@ -1,0 +1,12 @@
+[
+  {"vendor_id": "S10", "name": "Harborview Transformer Works (synthetic)", "trades": ["transformers"], "contact_email": "quotes@harborview-xfmr.example.com", "phone": "+1-555-0110"},
+  {"vendor_id": "S11", "name": "Pinecrest Electrical Distribution (synthetic)", "trades": ["transformers", "electrical distribution"], "contact_email": "bids@pinecrest-elec.example.com", "phone": "+1-555-0111"},
+  {"vendor_id": "S12", "name": "Cobalt Ridge Power Equipment (synthetic)", "trades": ["transformers"], "contact_email": "sales@cobaltridge-power.example.com", "phone": "+1-555-0112"},
+  {"vendor_id": "S13", "name": "Lakeshore Magnetics Ltd. (synthetic)", "trades": ["transformers"], "contact_email": "estimating@lakeshore-magnetics.example.com", "phone": "+1-555-0113"},
+  {"vendor_id": "S14", "name": "Summit Grid Products (synthetic)", "trades": ["transformers", "switchboards"], "contact_email": "proposals@summitgrid.example.com", "phone": "+1-555-0114"},
+  {"vendor_id": "S15", "name": "Tidewater Utility Supply (synthetic)", "trades": ["transformers"], "contact_email": "projects@tidewater-utility.example.com", "phone": "+1-555-0115"},
+  {"vendor_id": "S20", "name": "Brightwater Air Systems (synthetic)", "trades": ["air handling units"], "contact_email": "submittals@brightwater-air.example.com", "phone": "+1-555-0120"},
+  {"vendor_id": "S21", "name": "Redline Fire Pumps (synthetic)", "trades": ["fire pumps"], "contact_email": "docs@redline-firepumps.example.com", "phone": "+1-555-0121"},
+  {"vendor_id": "S22", "name": "Emberfield Boilers (synthetic)", "trades": ["boilers"], "contact_email": "pm@emberfield-boilers.example.com", "phone": "+1-555-0122"},
+  {"vendor_id": "S23", "name": "Clearspring Cooling Towers (synthetic)", "trades": ["cooling towers"], "contact_email": "projects@clearspring-towers.example.com", "phone": "+1-555-0123"}
+]

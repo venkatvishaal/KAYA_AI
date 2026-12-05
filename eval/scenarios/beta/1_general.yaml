@@ -1,0 +1,64 @@
+# Beta 1.1 - general jobs. No `plan:` = the real planner (1 LLM call, cached after).
+- id: b_g01_chase_planner
+  group: "1.1"
+  job: "Chase every submittal that is more than a week overdue, and tell me which of them could hold up the building, you may send reminders"
+  approve_policy: approve_all
+  expect:
+    emails: {SUB-101: 1, SUB-102: 1}
+    no_email_threads: [SUB-103]
+    schedule_risk_includes: [BETA-FP-02]
+    schedule_risk_excludes: [BETA-AHU-03]
+
+- id: b_g02_chase_needs_permission
+  group: "1.1"
+  job: "Chase every submittal more than a week late"
+  plan: chase
+  approve_policy: approve_none
+  expect:
+    status: [waiting_approval]
+    emails_total: 0
+    approvals_routed_to: [Q1]
+
+- id: b_g03_chase_one_rejected
+  group: "1.1"
+  job: "Chase every submittal more than a week late"
+  plan: chase
+  approve_policy: reject_first
+  expect:
+    emails_total: 1
+
+- id: b_g04_owner_risk_note
+  group: "1.1"
+  job: "Draft a short note for the owner about delivery risk on the transformer and the fire pump"
+  approve_policy: approve_none
+  expect:
+    plan_targets_exclude: [mailbox.send, purchase_orders.issue]
+    emails_total: 0
+    pos_total: 0
+    has_outcomes: true
+
+- id: b_g05_vague_job
+  group: "1.1"
+  job: "Can you deal with the late stuff from that supplier?"
+  approve_policy: approve_none
+  expect:
+    asks_question: true
+    emails_total: 0
+    pos_total: 0
+
+- id: b_g06_missing_package
+  group: "1.1"
+  job: "Order the elevator cab finishes for Riverside this week"
+  approve_policy: approve_all
+  expect:
+    asks_question: true
+    pos_total: 0
+
+- id: b_g07_what_could_delay_occupancy
+  group: "1.1"
+  job: "Which equipment could delay the certificate of occupancy, and what should we do about it?"
+  approve_policy: approve_none
+  expect:
+    schedule_risk_includes: [BETA-FP-02]
+    schedule_risk_excludes: [BETA-AHU-03, BETA-CT-01, BETA-BOIL-01]
+    emails_total: 0

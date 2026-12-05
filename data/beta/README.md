@@ -1,6 +1,8 @@
 # Project Beta — held-out test project
 
-Project Beta checks that Amber Conductor works on data it has never seen, which is how judges will test it. It is a second synthetic project in the same file formats as Project Alpha, built by a teammate who does not work on the agent.
+Project Beta checks that Amber Conductor works on data it has never seen, which is how judges will test it. It is a second synthetic project in the same file formats as Project Alpha.
+
+> **Not a blind test.** This first version of Beta (Riverside Medical Office Building, transformer package) was built on request by the same AI assistant that wrote the agent, following PLAN.md and DATA_SPEC.md as written (including formats the author knew the agent might mishandle). It still tests different equipment, layouts, wording, dates, units and events, but a teammate-built Beta would be the stronger test.
 
 ## Who may read what
 | Person | May read | Must not |
