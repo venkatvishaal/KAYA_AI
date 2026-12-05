@@ -36,6 +36,7 @@ One prompt per phase. Paste the **Common preamble** plus the phase prompt into C
 - **B7:** ground_truth/ (5 files); CPM computed with an independent hand-written pass; every quote checked against the PDF page.
 - **B8:** eval/scenarios/beta/ (21 scenarios: 7 general, 6 orchestration, 8 long-running; 5 use the real planner).
 - **B9:** PDFs built, validator OK, committed before the run (755b40e). First run `eval/results/20261205-2342-beta.md`: 14/21, 0 duplicates, 0 invented, citations 127/127, bid leveling exact, spec compliance P 0.8 / R 1.0. Failures and causes in ISSUES.md. Next: re-run the 4 quota-hit scenarios when quota resets; fix the b_l01 expectation and the 2.2.C answer-key error in a Beta revision; agent team handles b_g01/b_g04.
+- **r2 (2026-12-06):** busy_week restart moved to day 4 12:00; answer key 2.2.C corrected; agent fixes D22. Re-run `eval/results/20261206-0003-beta.md`: 21/21, spec compliance P 0.8 / R 0.444 (open: multi-part requirements).
 
 ---
 

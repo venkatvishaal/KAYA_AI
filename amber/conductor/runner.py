@@ -6,6 +6,8 @@ from the event log, and every side effect goes through the idempotent executor, 
 import json
 import secrets
 from dataclasses import replace
+from types import UnionType
+from typing import Union, get_args, get_origin
 from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, ValidationError, model_validator
@@ -176,6 +178,7 @@ def _exec(ctx: ToolContext, step, args: dict, meta: dict):
 
 
 def _specialist(ctx: ToolContext, name: str, args: dict, meta: dict) -> dict:
+    args = unwrap_ids(registry.specialist_input_model(name), args)
     request = {**{k: v for k, v in args.items() if v is not None}, "project": meta["project"]}
     if name in ("bid_leveling", "schedule_risk"):
         request.setdefault("as_of", ctx.sim_time.date().isoformat())
@@ -225,8 +228,38 @@ def _internal(ctx: ToolContext, target: str, args: dict) -> dict:
     raise ToolInputError(f"unknown internal step {target}")
 
 
+def _wants_str(annotation) -> bool:
+    return annotation is str or (get_origin(annotation) in (Union, UnionType) and str in get_args(annotation))
+
+
+def _find_key(value, key: str, depth: int = 0) -> list[str]:
+    if depth > 3:
+        return []
+    if isinstance(value, dict):
+        hits = [value[key]] if isinstance(value.get(key), str) else []
+        return hits + [h for v in value.values() if isinstance(v, (dict, list)) for h in _find_key(v, key, depth + 1)]
+    if isinstance(value, list):
+        return [h for v in value for h in _find_key(v, key, depth + 1)]
+    return []
+
+
+def unwrap_ids(model, args: dict) -> dict:
+    """A plan sometimes passes a whole step result ("$s1") where a string id is expected ("$s1.item.item_id").
+    Take the value of that same field name from inside it, only when exactly one distinct value exists;
+    anything ambiguous is left as is and fails validation visibly."""
+    out = dict(args)
+    for name, field in model.model_fields.items():
+        v = out.get(name)
+        if isinstance(v, (dict, list)) and _wants_str(field.annotation):
+            found = set(_find_key(v, name))
+            if len(found) == 1:
+                out[name] = found.pop()
+    return out
+
+
 def _tool(ctx: ToolContext, name: str, args: dict):
     tool = tools.get(name)
+    args = unwrap_ids(tool.input_model, args)
     inp = tool.input_model.model_validate(args)
     if executor.needs_approval(tool.risk, ctx.preapproved_external):
         key = tool.key_for(ctx, inp)

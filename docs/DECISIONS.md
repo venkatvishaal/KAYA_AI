@@ -135,3 +135,8 @@ Format: **Context** (why we had to decide) · **Decision** · **Alternatives** �
   - Specialist precision/recall is measured against `ground_truth/`, which only `eval/` reads.
   - The scorer has its own tests showing it fails on wrong counts, duplicates, invented entities and fake quotes.
 - **Consequences:** A full run with planner scenarios takes about 30 min on the free tier (mostly model latency); without them about 25 s. Results are written per run with the git commit and the models that answered.
+
+### D22 — Unwrap whole results passed as ids; revise test data only for proven mistakes (2026-12-06)
+- **Context:** On Project Beta the planner passed a whole step result (`$s1`) where a tool needed an item id, and answered a schedule-risk question with a lower-level tool. Beta's first run also revealed two mistakes in Beta itself (a restart scheduled after the job had finished; an answer key that ignored a requirement most submittals didn't state).
+- **Decision:** The runner unwraps a dict/list argument to the one value of the same field name inside it (`unwrap_ids`), only when exactly one distinct value exists, otherwise it fails visibly as before. Tool and specialist descriptions say what they return and when to use them; the planner prompt asks for exact fields. Test data is revised only when the data itself is wrong, each revision is listed in `data/beta/ISSUES.md`, and first-run results stay on record.
+- **Consequences:** Beta re-run 21/21; Alpha unchanged. The corrected answer key exposed a real weakness (multi-part text requirements judged loosely), left open and documented rather than tuned away.

@@ -241,3 +241,19 @@ def test_plan_draft_tolerates_shape_drift():
     d = PlanDraft.model_validate({"steps": [{"id": "s1", "target": "specialist.schedule_risk"}]})
     p = planner.build_plan("J", "x", d)
     assert p.steps[0].step_id == "s1" and p.steps[0].for_each is None and p.assumptions == []
+
+
+def test_whole_result_passed_as_id_is_unwrapped(conn, run_id):
+    # The Beta b_g04 failure: "$s1" (an items.resolve result) given where schedule.float_for needs item_id.
+    draft = PlanDraft(steps=[step("s1", "items.resolve", {"text": "GEN-1"}),
+                             step("s2", "schedule.float_for", {"item_id": "$s1"})], assumptions=[], missing_context=[])
+    job = runner.submit_job(conn, run_id, "alpha", "How much float does GEN-1 have?", sim(1), via="direct", draft=draft)
+    s = report_of(conn, run_id, job)
+    assert s["steps"] == {"s1": "done", "s2": "done"} and s["results"]["s2"]["min_total_float_days"] == 0
+
+
+def test_unwrap_ids_leaves_ambiguous_values():
+    from amber.tools.schedule import FloatIn
+    assert runner.unwrap_ids(FloatIn, {"item_id": {"item": {"item_id": "A"}}}) == {"item_id": "A"}
+    amb = {"item_id": [{"item_id": "A"}, {"item_id": "B"}]}
+    assert runner.unwrap_ids(FloatIn, amb) == amb

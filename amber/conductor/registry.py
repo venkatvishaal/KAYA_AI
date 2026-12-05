@@ -16,8 +16,9 @@ SPECIALIST_INFO = {
     "spec_compliance": "Check supplier product data submittals against the spec, requirement by requirement "
                        "(ok / deviation / missing), citing both documents.",
     "lead_time": "P50/P80 delivery dates per bidder for a package; pass bid_leveling=$<bid_leveling step>.data.",
-    "schedule_risk": "Rank project items by schedule risk (late submittals, PO dates vs critical-path float) with a "
-                     "suggested action each. Uses the live submittal log and POs of this run.",
+    "schedule_risk": "Use for any question about what could delay, hold up or threaten the schedule, a milestone or "
+                     "occupancy. Ranks project items by schedule risk (late submittals, PO dates vs critical-path float) "
+                     "with a suggested action each. Uses the live submittal log and POs of this run.",
 }
 
 

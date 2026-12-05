@@ -12,6 +12,7 @@ Rules:
 
 Referencing earlier results:
 - An input value that is exactly "$<step_id>" is the whole result of that step; "$<step_id>.a.b" follows keys, "$<step_id>.rows.0" a list index. Use this to pass one step's output to the next. Add referenced steps to `depends_on`.
+- Pass the exact field a parameter needs (e.g. "$s1.item.item_id" for an item_id), not a whole step result.
 - `for_each`: "$<step_id>.<list>" runs the step once per item of that list. Inside its inputs, "{item.field}" is replaced by the item's field, inside any string. Example: a step with for_each "$s1.rows" and inputs {"to": ["{item.vendor_email}"], "subject": "About {item.submittal_id}"}.
 - Tool results are JSON objects; query tools return {"rows": [...]}, specialists return {"data": {...}, "findings": [...], ...}.
 

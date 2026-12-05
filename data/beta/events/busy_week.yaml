@@ -9,7 +9,7 @@
   type: tool_failure
   tool: mailbox.send
   times: 1
-- at: "day 5 12:00"
+- at: "day 4 12:00"  # job still open (SUB-101 escalates day 5), so the restart is exercised
   type: restart
 - at: "day 8 14:00"
   type: date_slip
