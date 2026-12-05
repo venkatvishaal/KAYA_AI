@@ -1,0 +1,54 @@
+# Attribution
+
+Everything this project uses that we didn't write, and how it's credited. Update it whenever a library, model, data source or reference is added. Re-check every license on the package's PyPI page or repository before submission (phase 9).
+
+## Team
+| Name | Affiliation | Role |
+|---|---|---|
+| _TBD_ | _college or company_ | |
+
+## AI assistance
+Parts of the planning, documentation and code were written with AI coding assistants (Claude Code). Each phase's prompt is in `docs/PROMPTS.md`. The team reviewed, tested and is responsible for all submitted work.
+
+## Language models (used at run time)
+| Model / provider | Terms | Use |
+|---|---|---|
+| Gemini models via Google AI Studio (free tier) | Google AI Studio / Gemini API terms | Planning, document extraction, summaries |
+| Open-weight models via Groq (free tier) | Groq terms + each model's own license (e.g. Llama community license) | Fallback |
+| Open-weight models via Ollama (local) | Each model's own license | Offline fallback |
+
+Exact model names and versions used for the reported results are recorded in `eval/results/` and the README.
+
+## Software libraries
+| Library | License (verify before submission) | Use |
+|---|---|---|
+| `mcp` (Model Context Protocol Python SDK) | MIT | MCP servers |
+| `openai` (Python client) | Apache-2.0 | LLM client |
+| `pydantic` | MIT | Schemas and validation |
+| `pdfplumber` | MIT | PDF reading |
+| `fpdf2` | LGPL-3.0 | Synthetic PDF generation (used as an unmodified library) |
+| `PyYAML` | MIT | YAML |
+| `python-dotenv` | BSD-3-Clause | `.env` loading |
+| `streamlit` | Apache-2.0 | Dashboard |
+| `pytest` | MIT | Tests |
+| `pip-audit` | Apache-2.0 | Dependency vulnerability scan |
+| `psycopg` 3 | LGPL-3.0 | PostgreSQL driver (used as an unmodified library) |
+| PostgreSQL 18 | PostgreSQL License | Database |
+| Python 3.12 | PSF License | Runtime |
+
+Dev-only tools: MCP Inspector (`@modelcontextprotocol/inspector`), Claude Desktop (free plan) for the demo.
+
+## Data and references
+- All project data (Project Alpha, Project Beta) is synthetic and written by the team. See `docs/DATA.md`.
+- Vendor and person names are fictional; any resemblance to real companies or people is unintended. Emails use the reserved `example.com` domain.
+- MasterFormat® is a registered trademark of the Construction Specifications Institute (CSI). We use section numbering for realism only.
+- Public pages used as models for spec fields or lead-time ranges are listed with URL and access date in `data/sources.md`. Their text is paraphrased, not copied.
+
+## Ideas and techniques
+| Idea | Source |
+|---|---|
+| Outbox pattern / idempotency keys | Common distributed-systems practice |
+| Event sourcing | Common software architecture pattern |
+| Critical Path Method (CPM) | Standard project scheduling method |
+
+Add a row with a link if a paper, blog post or open-source project inspired a technique.

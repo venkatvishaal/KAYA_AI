@@ -1,0 +1,136 @@
+# Design
+
+The rules every phase must follow. If code and this file disagree, fix one of them in the same change.
+
+## 1. Shared schemas (`amber/schemas.py`)
+
+All specialists and tools speak these. JSON field names in `snake_case`.
+
+```python
+class Citation(BaseModel):
+    source_type: Literal["file", "email", "row", "schedule", "po", "web"]
+    source_id: str          # file path, email id, "submittal_log.csv#R12", activity id
+    locator: str | None     # page, section, line, cell, e.g. "p.4 §2.3"
+    quote: str | None       # short exact text that supports the claim (≤ 200 chars)
+
+class Finding(BaseModel):
+    claim: str
+    value: Any | None
+    confidence: float       # 0.0–1.0, see §4
+    citations: list[Citation]   # must be non-empty unless status == "unknown"
+    status: Literal["ok", "deviation", "missing", "conflict", "unknown"]
+
+class SpecialistResult(BaseModel):
+    specialist: str
+    version: str
+    input_hash: str
+    findings: list[Finding]
+    recommendation: str | None
+    confidence: float
+    needs_human: bool
+    reason_for_human: str | None
+    model: str
+    cost_usd: float
+    latency_ms: int
+
+class LineItem(BaseModel):  # shared item identity across PO, submittals, schedule
+    item_id: str            # canonical, e.g. "ALPHA-SWGR-480-01"
+    aliases: list[str]      # "MSB-1", "480V Switchgear", vendor part numbers
+    spec_section: str | None    # e.g. "26 24 13"
+    schedule_activity_id: str | None
+    po_number: str | None
+
+class Step(BaseModel):
+    step_id: str
+    kind: Literal["tool", "specialist", "ask_human", "wait"]
+    target: str             # tool or specialist name
+    inputs: dict
+    risk: Risk
+    depends_on: list[str]
+    status: Literal["pending", "running", "waiting_approval", "waiting_event", "done", "failed", "skipped"]
+
+class Plan(BaseModel):
+    job_id: str
+    goal: str
+    steps: list[Step]
+    assumptions: list[str]
+    missing_context: list[str]
+```
+
+## 2. Risk levels and approval
+
+| Risk | Examples | Rule |
+|---|---|---|
+| `read` | read file, query log, run CPM | Run automatically |
+| `reversible` | update the submittal log, draft an email | Run automatically, log the before value |
+| `external` | send an email to a vendor | Needs approval, unless the job text allows it ("you may send reminders") |
+| `irreversible` | issue a PO, award a bid, cancel an order | **Always** needs approval |
+
+Each tool declares its risk in code. The planner can't lower it.
+Extra approval triggers: confidence < 0.7, money over the job's budget, a conflict between specialists.
+
+## 3. Idempotency (never do the same thing twice)
+
+```
+key = sha256(job_id | action_type | target | normalized_payload_fields)
+```
+- `normalized_payload_fields` are the fields that define "the same action", e.g. for a reminder: vendor + submittal id + reminder number.
+- The executor writes `ActionIntended(key)` before acting and `ActionCompleted(key)` after. On restart, an intended-but-not-completed action is checked against the mock system (did the email land?) before retrying.
+- A second request with the same key returns the first result.
+
+## 4. Confidence policy
+- Specialists compute confidence from evidence, not from asking the LLM "how sure are you". Example: share of required spec fields found with an exact quote; agreement between two extraction passes.
+- `< 0.4` → status `unknown`, no claim made.
+- `0.4–0.7` → claim made, `needs_human = true`.
+- `≥ 0.7` → claim made, may run automatically.
+- The thresholds live in `amber/config.py` and are tuned in phase 8.
+
+## 5. No invented facts
+- Every `Finding` with status other than `unknown` needs at least one `Citation` with a `quote` that is present in the source (checked in code, by exact or whitespace-normalized match). If the check fails, the finding is downgraded to `unknown`.
+- Vendor names, part numbers and prices may only come from documents in the project data. The LLM is told this and the check above enforces it.
+
+## 6. Conflict rules (1.2), written as code
+| Rule id | Checks | Escalation text |
+|---|---|---|
+| `C1_award_noncompliant` | bid leveling recommends vendor V, compliance has a `deviation` or `missing` for V | "Recommended vendor's submittal doesn't meet spec" |
+| `C2_late_delivery` | today + PO lead + lead_time.p80 > need-by date | "Even ordering today, delivery likely after need-by" |
+| `C3_over_budget` | leveled total of the award > budget | "Award exceeds budget by X" |
+| `C4_scope_gap` | an exclusion in the award bid is not covered elsewhere | "Excluded scope has no owner" |
+| `C5_specialist_disagree` | two specialists give different values for the same field | "Specialists disagree on <field>" |
+
+A conflict never blocks silently: it creates an `Escalation` in the approval queue with both findings side by side.
+
+## 7. Events (append-only)
+`JobSubmitted, PlanCreated, PlanRevised, QuestionAsked, QuestionAnswered, StepStarted, StepCompleted, StepFailed, SpecialistCalled, SpecialistReturned, ConflictDetected, ApprovalRequested, ApprovalGranted, ApprovalRejected, ActionIntended, ActionCompleted, ExternalEventReceived, TimerSet, TimerFired, JobCompleted, AgentRestarted`
+
+Each event: `id, job_id, type, payload (JSON), sim_time, wall_time`.
+
+## 8. Follow-up timers (1.3)
+Default policy (overridable per job):
+- No vendor reply after 3 business days → reminder 1.
+- No reply 2 business days after reminder 1 → reminder 2.
+- No reply after reminder 2 → escalate to the PM.
+- Approver on leave (from `data/<project>/people.json`) → route the approval to their delegate.
+
+## 9. Re-planning
+When an external event arrives, the conductor finds the steps whose inputs it touches (by `item_id`) and re-plans only those and their dependents. The `PlanRevised` event stores a diff.
+
+## 10. Final report format
+```json
+{
+  "job_id": "...",
+  "summary": "3 sentences for a PM",
+  "outcomes": [Finding, ...],
+  "actions_taken": [{"action": "...", "key": "...", "approved_by": "...", "sim_time": "..."}],
+  "open_items": [...],
+  "schedule_risk": [{"item_id": "...", "float_days": -4, "citations": [...]}],
+  "cost_usd": 0.0, "latency_ms": 0
+}
+```
+A Markdown version is rendered from the JSON for people.
+
+## 11. LLM usage rules
+- The LLM is only used for: planning, reading documents into schemas, and writing summaries.
+- Every LLM call asks for JSON that matches a Pydantic schema; invalid JSON is retried once, then the step fails visibly.
+- Temperature 0. Prompts live in `amber/prompts/*.md`, not inline strings.
+- Every call logs model, tokens, cost and latency into the event store.

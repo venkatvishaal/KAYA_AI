@@ -1,0 +1,81 @@
+# Design Decisions
+
+One entry per decision that shapes the build. Add new entries at the bottom; don't edit old ones. To change a decision, add a new entry that says which one it replaces.
+
+Format: **Context** (why we had to decide) · **Decision** · **Alternatives** · **Consequences**.
+
+---
+
+### D1 — Track 01, challenges 1.1 + 1.2 + 1.3 together (2026-12-05)
+- **Context:** We need the best chance of winning. Track 01 is the event's headline, and Kaya's Resources page asks the 1.1, 1.2 and 1.3 questions directly.
+- **Decision:** One agent covering all three: plans any job (1.1), orchestrates specialists (1.2), runs for days (1.3).
+- **Alternatives:** Track 03 (likely crowded, easier to stand out in Track 01); Track 02 (needs vision and audio, hard to prove accuracy).
+- **Consequences:** Larger scope. Mitigated by the cut-down plan in PLAN.md.
+
+### D2 — Free-tier tools only (2026-12-05)
+- **Context:** Team requirement; Kaya provides no credits.
+- **Decision:** Gemini free tier, Groq free tier, Ollama local; all open-source libraries.
+- **Alternatives:** Paid APIs (faster, higher limits).
+- **Consequences:** Rate limits are the main risk. The LLM client retries and falls back between providers. Failures go in ISSUES.md.
+
+### D3 — One OpenAI-compatible client for all providers (2026-12-05)
+- **Context:** Need to switch providers when a free tier runs out.
+- **Decision:** Use the `openai` Python client with a per-provider base URL.
+- **Alternatives:** Each provider's own SDK; LiteLLM.
+- **Consequences:** Switching is a `.env` change. Provider-specific features (e.g. Gemini file upload) aren't used.
+
+### D4 — No agent framework (2026-12-05)
+- **Context:** Judges reward going "deeper than an API call"; frameworks hide the loop and add weight.
+- **Decision:** Plain Python loop: plan → check context → route → run → check conflicts → re-plan.
+- **Alternatives:** LangChain, LangGraph, CrewAI.
+- **Consequences:** We write durability and logging ourselves, which is also what we want to show.
+
+### D5 — SQLite append-only event log for durable state (2026-12-05)
+- **Context:** 1.3 needs restart recovery and no duplicate actions.
+- **Decision:** All state is rebuilt from an append-only `events` table; side effects go through an idempotent executor (outbox pattern).
+- **Alternatives:** Temporal (needs a server), LangGraph checkpointer, JSON files.
+- **Consequences:** Free and inspectable. Single writer only; fine for a demo, would move to Postgres or Temporal at Kaya's scale.
+
+### D6 — Deterministic checks in code, LLM for language only (2026-12-05)
+- **Context:** Accuracy is 40% of the score, and confident wrong answers are penalized.
+- **Decision:** Dates, money, spec values, critical path and conflict rules are code. The LLM plans, extracts fields from documents and writes summaries.
+- **Alternatives:** Ask the LLM to compare and decide.
+- **Consequences:** Exact, testable results. More extraction schemas to write.
+
+### D7 — Confidence from evidence, not self-reported (2026-12-05)
+- **Context:** LLMs' "how sure are you" is unreliable.
+- **Decision:** Confidence comes from evidence: quotes found in the source, agreement between extraction passes, share of required fields found.
+- **Consequences:** Thresholds need tuning in phase 8.
+
+### D8 — Every specialist is its own MCP server (2026-12-05)
+- **Context:** The page requires entries callable by another agent, ideally as MCP servers.
+- **Decision:** Conductor and each specialist expose MCP over stdio using the official SDK; core logic is a plain function so tests can import it.
+- **Consequences:** Amber can use any specialist alone. Process start-up adds latency per call.
+
+### D9 — Mock mailbox, no real emails (2026-12-05)
+- **Context:** Sending real email risks spamming real people and needs accounts.
+- **Decision:** SQLite-backed mock mailbox; "sent" mail is shown in the dashboard.
+- **Consequences:** Safe and repeatable. Real integrations are a Round 2 topic.
+
+### D10 — Held-out project for honest accuracy (2026-12-05)
+- **Context:** Judges test on their own examples.
+- **Decision:** Project Beta is built by a teammate and never read while writing prompts or code.
+- **Consequences:** The Beta score is our honest estimate of how we'll do with judges.
+
+### D11 — Streamlit dashboard (2026-12-05)
+- **Context:** A PM needs to approve actions and follow the trail; video needs visuals.
+- **Decision:** Streamlit reading the same SQLite file.
+- **Alternatives:** React app (more work), CLI only (weak demo).
+- **Consequences:** Fast to build; localhost only.
+
+### D12 — PostgreSQL instead of SQLite (2026-12-05) — replaces the storage part of D5, D9 and D11
+- **Context:** The team asked for Postgres. SQLite was first chosen because it needs no server, so judges could run the project with nothing installed, and a single-machine demo has only one writer.
+- **Decision:** Use a local PostgreSQL 18 database (`amber`) via `psycopg` 3. The event log, outbox, approvals, mock mailbox and POs live there; every row has a `run_id`. The append-only event log design from D5 is unchanged.
+- **Why Postgres is better here:** several processes (conductor, specialist servers, Streamlit dashboard) read and write at the same time without SQLite's file locking; unique constraints and transactions make the "never do the same action twice" guarantee exact; `jsonb` for event payloads; `LISTEN/NOTIFY` can wake the dashboard; it's what Kaya would run in production, which helps Round 2.
+- **Alternatives:** SQLite (simplest setup, weaker concurrency); hosted free tiers such as Neon or Supabase (no install, but project data leaves the machine and free tiers pause or limit).
+- **Consequences:** Judges need Postgres. Mitigation: `scripts/setup_db.py` creates the role and database, and the README offers a one-line Docker command. Credentials live only in `.env` (SECURITY.md §1, §4).
+
+### D13 — Several Gemini keys and models in a fallback chain (2026-12-05)
+- **Context:** Free-tier limits are the main risk (D2). The team has three Gemini keys.
+- **Decision:** `GEMINI_API_KEYS` holds a list; the client uses key 1 until it's rate-limited, then the next, then the backup model, then Groq/Ollama. `gemini-3.8-flash` is the default model, `gemini-3.5-flash` the backup (2.5 is retired for new keys).
+- **Consequences:** Fewer stalls during demos and eval runs. Each key should belong to a different teammate's account to stay within Google's terms.
