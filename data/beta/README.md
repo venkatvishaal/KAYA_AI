@@ -9,7 +9,7 @@ Same file formats as `data/alpha/` (see `docs/DATA.md` and `amber/schemas.py`), 
 - **5–8 bids** for that package in a *different layout* from Alpha's (tables, different headings, exclusions phrased differently, one bid with pricing in an appendix).
 - **Product data** for each bidder with at least: one numeric deviation, one missing required document, one compliant submittal.
 - **Submittal log** with 6–10 rows: at least 2 late more than a week (one critical, one with float), 1 late less than a week.
-- **Schedule** (`schedule.csv`) of 15–30 activities; compute float yourself to fill in ground truth.
+- **Schedule** (`schedule.csv`) of 15–30 activities (delivery activity names contain "deliver"/"supply"/"shipment", award activities "award"/"PO"/"purchase"); compute float yourself to fill in ground truth.
 - **People** with one approver on leave during the simulation and a delegate.
 - **Event streams** (`events/*.yaml`) including a late reply, a silent vendor, a tool failure, a restart, a date slip, a price change and one prompt-injection email.
 - **Ground truth** (`ground_truth/*.json`) in the same shape as Alpha's.

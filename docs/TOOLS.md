@@ -6,10 +6,10 @@ Rule: **free tier only**. If a tool stops working or hits its limit, stop and re
 | Layer | Choice | Free? | Why |
 |---|---|---|---|
 | Language | Python 3.12 | Yes | Best library support for LLMs, PDFs and MCP |
-| LLM (default) | Google Gemini via AI Studio: `gemini-3.8-flash`, backup `gemini-3.5-flash` | Free tier, rate-limited | Strong document reading; free |
+| LLM (default) | Google Gemini via AI Studio: `gemini-3.8-flash`, backups `gemini-3.5-flash`, `gemini-3.5-flash-lite` | Free tier, rate-limited | Strong document reading; free |
 | LLM (fallback) | Groq (open-weight models), Ollama (local) | Free tier / free | When Gemini is limited or for offline use |
 | LLM client | `openai` Python SDK against OpenAI-compatible endpoints | Yes | One client for every provider (DECISIONS D3) |
-| Agent protocol | Model Context Protocol, official `mcp` SDK (FastMCP), stdio | Yes | Required: Amber must be able to call our agents |
+| Agent protocol | Model Context Protocol, official `mcp` SDK 2.x (`MCPServer`, formerly FastMCP), stdio | Yes | Required: Amber must be able to call our agents |
 | Database | PostgreSQL 18 (local) via `psycopg` 3 | Yes, open source | Event log, outbox, approvals, mock mailbox (DECISIONS D12) |
 | Schemas | `pydantic` v2 | Yes | Structured input/output, LLM output validation |
 | Documents | `pdfplumber` (read), `fpdf2` (generate synthetic PDFs) | Yes | Page numbers for citations |
@@ -28,6 +28,8 @@ Rule: **free tier only**. If a tool stops working or hits its limit, stop and re
 **How fallback works (`amber/llm.py`):** endpoints are tried in order: model 1 with key 1, key 2, key 3, then model 2 with each key, then Groq, then Ollama. A key that gets HTTP 429 (limit reached) rests for 60 s and the next one is used. A bad key or retired model is skipped for the rest of the run. Overload errors (503) move to the next endpoint, then retry with backoff, at most 3 passes.
 
 **Note on several keys:** use one key per teammate (each from their own Google account). Creating extra keys just to get around Google's rate limits may break Google's terms.
+
+**Measured free-tier limit (2026-12-05): 20 requests per day per model, shared by all keys in the same Google project.** Three keys from one account do not add quota. The 3rd fallback model `gemini-3.5-flash-lite` has its own quota. Every extraction is cached in Postgres (`llm_cache`), so re-running the same documents costs nothing.
 
 Checked on 2026-12-05 with `python -m amber doctor`: `gemini-3.8-flash` and `gemini-3.5-flash` answer on all three keys; `gemini-2.5-flash` is no longer offered to new users; `gemini-flash-latest` returned 503 (overloaded) at the time.
 

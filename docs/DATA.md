@@ -61,6 +61,7 @@ Fields are defined by `SimEvent` in `amber/schemas.py`. Alpha's streams: `standa
 
 ## As built (Alpha, phase 1)
 - Schedule is `schedule.csv` (not MS Project XML): `activity_id,name,duration_days,predecessors,item_id`; predecessors `;`-separated, finish-to-start, optional lag `A100+5`; listed in dependency order; calendar days; date = `sim_start` + day offset.
+- Activity naming convention (used by schedule_risk): an item's delivery activity name contains "deliver", "supply" or "shipment"; its award activity contains "award", "PO" or "purchase".
 - PDFs are generated from `src/**/*.md` by `scripts/make_pdfs.py` (`---page---` = page break). ASCII only.
 - Ground truth files: `late_submittals.json`, `schedule.json`, `bid_leveling.json`, `spec_compliance.json`, `conflicts_and_behaviour.json`.
 - Loader: `amber/project_data.py` → `load(project)`, `load_events(project, stream)`. Validator: `scripts/validate_data.py <project>`.

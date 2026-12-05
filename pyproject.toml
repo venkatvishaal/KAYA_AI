@@ -27,3 +27,4 @@ include = ["amber*", "specialists*", "eval*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["live: calls the real LLM (set AMBER_LIVE=1)"]

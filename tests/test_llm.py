@@ -111,3 +111,8 @@ def test_schema_fails_twice_raises():
 def test_no_endpoints_raises():
     with pytest.raises(llm.LLMError):
         llm.complete([{"role": "user", "content": "x"}], endpoints=[])
+
+
+def test_single_object_in_list_is_unwrapped():
+    out, _, _ = run({EP1.id: ['[{"name": "bolt", "qty": 2}]']}, Item, eps=[EP1])
+    assert out.qty == 2

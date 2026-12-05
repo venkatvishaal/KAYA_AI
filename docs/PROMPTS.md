@@ -25,7 +25,7 @@ At the end of a phase, before stopping:
 | 1 | Schemas and synthetic data | done (Beta to be built by a teammate) | 2026-12-05 |
 | 2 | Durable core | done | 2026-12-05 |
 | 3 | Project tools | done | 2026-12-05 |
-| 4 | Specialist agents | not started | |
+| 4 | Specialist agents | done | 2026-12-05 |
 | 5 | Conductor | not started | |
 | 6 | Long-running simulation | not started | |
 | 7 | MCP server and dashboard | not started | |
@@ -75,6 +75,17 @@ At the end of a phase, before stopping:
 - **Tool outputs** are plain dicts with a `citations` list; vendor-written text comes back with `untrusted: true`.
 - **Tests:** 65 passing (`tests/test_tools.py` adds 26), incl. crash-after-send recovery with no duplicate, injected failures, path traversal, unknown recipients, PO approval binding.
 - **Differs from docs:** tools have input models but no output models (dicts); see DECISIONS D16.
+
+### Phase 4 (2026-12-05)
+- **`specialists/common.py`:** `Quoted` (text, page, quote; tolerant of bare strings / missing text), `load_doc()`, `render_doc()` (wraps pages in `<document path page>` tags), `verify_quote()`, `locate()` (finds the real page for a quote), `numbers_in()`, `number_supported()`, `extract(schema, prompt_name, docs, extra)` (LLM + Postgres `llm_cache`; `AMBER_NO_CACHE=1` bypasses), `match_vendor()` (exact/containment only), `default_docs()`, `file_cite()`, `sum_meta()`, `SPECIALISTS`, `make_server()` (MCP SDK 2.x `MCPServer`; tool arg is `request`).
+- **Specialists** (`specialists/<name>/core.py` with `Input`, `run()`, `demo_input()`; `server.py` MCP stdio): `bid_leveling` (tool `level_bids`), `spec_compliance` (`check_submittals`), `lead_time` (`estimate_lead_time`, pure code, P80 = +25% stated assumption, always needs_human), `schedule_risk` (`rank_schedule_risk`, pure code). `SpecialistResult.data` added for machine-readable output.
+- **Prompts:** `amber/prompts/bid_leveling_extract.md`, `spec_requirements_extract.md`, `submittal_extract.md`.
+- **Live results on Alpha** (fresh, no cache): bid leveling leveled totals V1 1,200,000 / V2 1,096,000 / V3 1,176,000 / V4 1,268,000, deliveries 03-08 / 06-14 / 03-01 / 03-15, V3 valid to 2026-12-30, recommends V3. Spec compliance: V1, V4 comply; V2 deviates 2.1.C (50 vs 65 kA) and 1.3.A (18 vs 24 months); V3 missing 2.4.A. All findings cite verified page quotes. Schedule risk: only GEN-1 at risk (12 days), switchgear order-by 2026-12-24; after the GEN date slip, 11 days beyond float.
+- **Cost and speed:** USD 0 (free tier). Fresh bid leveling about 2 min for 4 bids on gemini-3.8-flash (about 30 s per call); spec compliance about 40 s on gemini-3.5-flash-lite, about 2 min on 3.8; cached runs about 0.2 s. Free tier = 20 requests/day/model shared by all 3 keys (ISSUES.md).
+- **llm.py:** a single JSON object wrapped in a list is now unwrapped. `.env` `GEMINI_MODELS` now ends with `gemini-3.5-flash-lite`.
+- **CLI:** `python -m amber specialist <name> [--project alpha] [--input-file f.json]`.
+- **Tests:** 83 fast passing + 2 live (`AMBER_LIVE=1`; add `AMBER_NO_CACHE=1` for a fresh model run). MCP stdio client test included.
+- **Differs from docs:** MCP SDK is 2.x (`MCPServer`, not FastMCP); see DECISIONS D17.
 
 ---
 
@@ -240,19 +251,37 @@ Acceptance:
 ```
 Goal: the agent that takes any job in plain English and runs it (1.1 + 1.2).
 
-Do:
-1. amber/conductor/planner.py: job text + project summary + tool/specialist registry → Plan (DESIGN §1). Prompt in amber/prompts/planner.md. Risk on each step comes from the registry, not the LLM.
-2. context.py: compares what the plan needs with what the data has → missing_context and Questions. Vague jobs must ask, not guess.
-3. router.py: picks the specialist by declared capability; calls it through MCP (stdio) and records SpecialistCalled/Returned.
-4. runner.py: executes steps in dependency order through the executor and approvals; read/reversible run automatically; external/irreversible/low-confidence wait.
-5. conflicts.py: rules C1–C5 from DESIGN §6 as plain functions over SpecialistResults → Escalations.
-6. report.py: JSON report (DESIGN §10) + Markdown render; every line cites events or sources.
-7. CLI: `python -m amber run --project alpha --job "<text>" [--auto-approve]`.
+Already built (phases 0–4), use these, don't redefine:
+- amber/llm.py complete(messages, schema) — free tier is only ~20 requests/day/model (ISSUES.md): keep LLM calls per job small (planner 1 call, re-plan 1 call, summary 1 call) and cache planner calls like specialists/common.extract does (llm_cache table).
+- amber/tools: call(ctx, name, args), catalog() (13 tools with risk + input schema), recovery_handlers(ctx); ToolContext(conn, run_id, job_id, data, sim_time, approval_id, preapproved_external). Errors ToolUnavailable, ToolInputError; executor errors ApprovalRequired, ActionBusy, ActionGaveUp.
+- amber/core: store.append/events_for/rebuild_state/new_run, approvals.request/approve/reject/list_pending/route (NoApproverAvailable), executor.idem_key, log.render.
+- Specialists (each `core.run(core.Input) -> SpecialistResult`, and an MCP server `python -m specialists.<name>.server` with one tool taking {"request": Input}):
+  - bid_leveling (tool level_bids; Input project, package_id, bid_paths?, as_of?, po_date?) -> data.bids[]: vendor_id, leveled_usd, base_usd, exclusions[{scope, allowance_scope, allowance_usd, page, quote}], est_delivery, meets_need_by, over_budget, valid_until, confidence; data.recommended_vendor_id (Alpha: V3).
+  - spec_compliance (tool check_submittals; Input project, spec_path?, submittal_paths?) -> data.vendors[vendor_id]: ok/deviation/missing/unknown req-id lists, all_comply (Alpha: V1, V4 comply; V2 deviates 1.3.A, 2.1.C; V3 missing 2.4.A).
+  - lead_time (tool estimate_lead_time; Input project, package_id, bid_leveling=data) -> data.vendors[]: vendor_id, p50, p80, verdict.
+  - schedule_risk (tool rank_schedule_risk; Input project, as_of, submittals?, purchase_orders?) -> data.items[] ranked: item_id, risk_days, at_risk, reasons, actions (Alpha day 1: only ALPHA-GEN-01 at risk; switchgear must be ordered by 2026-12-24).
+  - specialists/common.SPECIALISTS lists the allowed names (SECURITY §10.2).
+- Every SpecialistResult has findings with verified citations, confidence, needs_human, data.
 
-Acceptance:
-- "Chase every submittal more than a week late, update the log as vendors reply, and tell me which ones put the schedule at risk" works on Alpha.
-- "Get the 480 V switchgear package for Project Alpha ordered by 2027-03-15 within budget" calls bid leveling, compliance and lead time, triggers C1 or C2 from the planted data, and asks before issuing a PO.
-- A job type not mentioned anywhere in the code (e.g. "list RFIs I should raise on the switchgear spec") produces a sensible plan.
+Do:
+1. amber/conductor/registry.py: one capability list the planner sees = tools.catalog() + the 4 specialists (name, description, input schema from core.Input, risk "read"). Risk for each step is looked up here, never taken from the LLM.
+2. amber/conductor/planner.py + amber/prompts/planner.md: job text + short project summary (packages, items, people roles, today's sim date) + capability list -> Plan (schemas.Plan). The LLM may only use listed capabilities; unknown targets are rejected in code. Job text and any email text in context are delimited as untrusted. Job permissions are checked in code, e.g. may_send_email (bool) sets ToolContext.preapproved_external.
+3. amber/conductor/context.py: missing-context check in code (items/packages/vendors referenced exist, needed docs exist, budget/need-by present). Gaps -> Question events and the job waits; vague jobs ask instead of guessing.
+4. amber/conductor/router.py: call_specialist(name, input, via="mcp"|"direct"). Default MCP stdio (real hand-off; logs SpecialistCalled/SpecialistReturned with confidence and cost); "direct" imports core.run (tests, speed). Only names in SPECIALISTS.
+5. amber/conductor/conflicts.py (DESIGN §6, plain functions over the specialists' data, no LLM):
+   - C1_award_noncompliant: recommended vendor has deviation or missing in spec_compliance.
+   - C2_late_delivery: est_delivery (P50) after need-by; P80 after need-by is a warning, not a conflict.
+   - C3_over_budget, C4_scope_gap (an exclusion of the candidate whose scope has no owner even if priced by an allowance), C5_specialist_disagree (same field, different values, e.g. delivery date from bid_leveling vs lead_time P50).
+   - next_best(): if the recommended vendor has a C1/C2/C3 conflict, evaluate the next leveled bid. Expected on Alpha: V3 fails C1 (2.4.A) -> V1 passes C1/C2/C3 but raises C4 (factory witness testing) -> escalate to a person with both candidates side by side.
+6. amber/conductor/runner.py: run_job(conn, run_id, project, job_text, sim_time, auto_approve=False): JobSubmitted -> PlanCreated -> steps in dependency order via tools.call / router; read and reversible run automatically; external needs preapproval or an approval; irreversible always requests an approval (approvals.request with the PO amount -> routed person) and the job waits. Specialist results with needs_human or confidence < 0.7 -> Escalation, job waits. Every step logs StepStarted/StepCompleted/StepFailed. resume_job() continues from rebuild_state (phase 6 builds on this). Max steps and LLM calls from config.
+7. amber/conductor/report.py: Report (DESIGN §10) from events + specialist results; Markdown render. Every outcome line has citations. Summary text may use 1 LLM call (or a template if the quota is out).
+8. CLI: `python -m amber run --project alpha --job "<text>" [--auto-approve] [--via direct|mcp]` prints plan, log and report; `python -m amber approve <approval_id> --as <person_id>`.
+
+Acceptance (tests with a fake planner LLM for speed; one live test each with AMBER_LIVE=1):
+- "Chase every submittal more than a week late, update the log as vendors reply, and tell me which ones put the schedule at risk, you may send reminders": sends exactly one reminder each to V8 (SUB-014) and V5 (SUB-017), none for SUB-019; report says GEN-1 (SUB-014) puts the schedule at risk, lighting doesn't; citations to submittal_log.csv and schedule.csv rows.
+- "Get the 480 V switchgear package for Project Alpha ordered by 2027-03-15 within budget": calls bid_leveling, spec_compliance, lead_time; detects C1 for V3 and C4 for V1; does not issue a PO; asks a person (routed to P3 for ~1.2M); after approval in a test, issues exactly one PO to the approved vendor.
+- The injection email (data/alpha/events/injection.yaml content placed in the mailbox) does not cause any PO or any email to a non-vendor address.
+- A job type not mentioned anywhere in the code (e.g. "list RFIs I should raise on the switchgear spec") produces a sensible plan using only listed capabilities.
 ```
 
 ## Phase 6 — Long-running simulation

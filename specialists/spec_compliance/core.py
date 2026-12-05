@@ -1,0 +1,144 @@
+"""Spec and submittal compliance: each requirement -> ok / deviation / missing, citing both documents.
+
+LLM: reads the spec into requirements and each submittal into stated values. Code: verifies quotes and numbers,
+compares numeric values with units, and decides. Text judgments by the LLM are capped in confidence.
+"""
+import re
+import time
+from typing import Literal
+
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field
+
+from amber import project_data
+from amber.schemas import Finding, SpecialistResult
+from specialists.common import (Quoted, default_docs, extract, file_cite, input_hash, load_doc, locate, match_vendor,
+                                number_supported, sum_meta, verify_quote)
+
+VERSION = "1.0"
+TEXT_JUDGMENT_CONF = 0.75
+UNIT_ALIASES = {"amps": "a", "amp": "a", "ampere": "a", "amperes": "a", "volts": "v", "volt": "v", "vac": "v",
+                "month": "months", "mo": "months", "yr": "years", "year": "years", "kaic": "ka", "kasym": "ka"}
+
+
+class Input(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    project: str
+    spec_path: str | None = Field(default=None, description="specs/*.pdf; first spec if omitted")
+    submittal_paths: list[str] | None = Field(default=None, description="submittals/*.pdf; all if omitted")
+
+
+class Requirement(Quoted):
+    req_id: str = Field(description='article and paragraph, e.g. "2.1.C"')
+    kind: Literal["numeric", "document", "text"]
+    value: float | None = Field(description="number for numeric requirements, else null")
+    unit: str | None = Field(description="unit for numeric requirements, else null")
+    comparison: Literal["min", "max", "equal", "none"]
+
+
+class SpecExtraction(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    requirements: list[Requirement]
+
+
+class Stated(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    req_id: str
+    stated: bool
+    page: int | None = Field(description="1-based page, null if not stated")
+    quote: str | None = Field(description="exact text from that page, null if not stated")
+    value: float | None = Field(description="number stated, for numeric requirements")
+    unit: str | None
+    complies: bool | None = Field(description="text/document requirements only; null for numeric")
+
+
+class SubmittalExtraction(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    vendor_name: Quoted | None
+    items: list[Stated] = Field(validation_alias=AliasChoices("items", "requirements"))
+
+
+def norm_unit(u: str | None) -> str:
+    u = re.sub(r"[^a-z]", "", (u or "").casefold())
+    return UNIT_ALIASES.get(u, u)
+
+
+def compare(req: Requirement, st: Stated | None, pages: list[dict]) -> tuple[str, float, str]:
+    """Return (status, confidence, explanation)."""
+    if st is None or not st.stated:
+        return "missing", 0.85, "not stated in the submittal"
+    if not verify_quote(pages, st.page, st.quote):
+        return "unknown", 0.2, "the submittal quote could not be found on the page"
+    if req.kind == "numeric" and req.value is not None:
+        if not number_supported(st.value, st.quote):
+            return "unknown", 0.3, "stated value not found in the quote"
+        if norm_unit(st.unit) != norm_unit(req.unit):
+            return "unknown", 0.4, f"units differ ({st.unit} vs {req.unit})"
+        ok = {"min": st.value >= req.value, "max": st.value <= req.value,
+              "equal": abs(st.value - req.value) < 1e-9, "none": True}[req.comparison]
+        rel = {"min": ">=", "max": "<=", "equal": "=", "none": "vs"}[req.comparison]
+        return ("ok" if ok else "deviation"), 0.95, f"{st.value:g} {st.unit} {'meets' if ok else 'fails'} {rel} {req.value:g} {req.unit}"
+    if st.complies is True:
+        return "ok", TEXT_JUDGMENT_CONF, "statement satisfies the requirement (model judgment, both quotes cited)"
+    if st.complies is False:
+        return "deviation", TEXT_JUDGMENT_CONF, "statement contradicts the requirement (model judgment, both quotes cited)"
+    return "unknown", 0.5, "unclear whether the statement satisfies the requirement"
+
+
+def run(inp: Input) -> SpecialistResult:
+    started = time.monotonic()
+    pd = project_data.load(inp.project)
+    spec_path = inp.spec_path or default_docs(inp.project, "specs")[0]
+    spec_pages = load_doc(inp.project, spec_path)
+    spec, meta = extract(SpecExtraction, "spec_requirements_extract", [(spec_path, spec_pages)])
+    metas = [meta]
+    reqs = [r for r in spec.requirements if verify_quote(spec_pages, r.page, r.quote)]
+    dropped_reqs = len(spec.requirements) - len(reqs)
+    req_list = "\n".join(f"- {r.req_id} [{r.kind}] {r.text}" + (f" ({r.comparison} {r.value:g} {r.unit})" if r.value is not None else "")
+                         for r in reqs)
+
+    findings, vendors, confs = [], {}, []
+    for path in inp.submittal_paths or default_docs(inp.project, "submittals"):
+        pages = load_doc(inp.project, path)
+        sub, meta = extract(SubmittalExtraction, "submittal_extract", [(path, pages)],
+                            extra=f"Spec section {spec_path}. Requirements to check:\n{req_list}")
+        metas.append(meta)
+        name = locate(pages, sub.vendor_name)
+        vendor = match_vendor(pd.vendors, name.text) if name else None
+        who = vendor.vendor_id if vendor else path
+        stated = {s.req_id: s for s in sub.items}
+        summary = {"path": path, "vendor_name": vendor.name if vendor else None, "ok": [], "deviation": [],
+                   "missing": [], "unknown": []}
+        for r in reqs:
+            st = stated.get(r.req_id)
+            status, conf, why = compare(r, st, pages)
+            confs.append(conf)
+            summary[status].append(r.req_id)
+            cites = [file_cite(spec_path, r.page, r.quote)]
+            if status != "missing" and st and st.quote and verify_quote(pages, st.page, st.quote):
+                cites.append(file_cite(path, st.page, st.quote))
+            findings.append(Finding(claim=f"{who} {r.req_id} ({r.text}): {status} - {why}",
+                                    value={"vendor_id": vendor.vendor_id if vendor else None, "req_id": r.req_id,
+                                           "required": r.value, "stated": st.value if st else None},
+                                    confidence=conf, status=status if status != "unknown" or cites else "unknown",
+                                    citations=cites))
+        summary["all_comply"] = not (summary["deviation"] or summary["missing"] or summary["unknown"])
+        vendors[who] = summary
+
+    compliant = [v for v, s in vendors.items() if s["all_comply"]]
+    problems = [f"{v} ({', '.join(s['deviation'] + s['missing'])})" for v, s in vendors.items()
+                if s["deviation"] or s["missing"]]
+    unknowns = [f"{v}: {', '.join(s['unknown'])}" for v, s in vendors.items() if s["unknown"]]
+    conf = round(min(confs), 2) if confs else 0.0
+    needs = unknowns + ([f"{dropped_reqs} spec requirement(s) dropped: quote not verified"] if dropped_reqs else [])
+    rec = (f"Compliant: {', '.join(compliant) or 'none'}. Not compliant: {'; '.join(problems) or 'none'}.")
+    return SpecialistResult(
+        specialist="spec_compliance", version=VERSION, input_hash=input_hash(inp), findings=findings,
+        recommendation=rec, confidence=conf, needs_human=bool(needs),
+        reason_for_human="; ".join(needs) if needs else None,
+        data={"spec_path": spec_path,
+              "requirements": [r.model_dump() for r in reqs], "vendors": vendors},
+        **sum_meta(metas, started))
+
+
+def demo_input(project: str) -> Input:
+    return Input(project=project)

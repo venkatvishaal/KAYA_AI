@@ -60,7 +60,19 @@ def main() -> int:
     lg = sub.add_parser("log", help="print the action log of a run")
     lg.add_argument("run_id")
     lg.add_argument("--job")
+    sp = sub.add_parser("specialist", help="run one specialist and print its JSON result")
+    sp.add_argument("name", choices=["bid_leveling", "spec_compliance", "lead_time", "schedule_risk"])
+    sp.add_argument("--project", default="alpha")
+    sp.add_argument("--input-file", help="JSON file with the specialist's input (default: demo input)")
     args = p.parse_args()
+    if args.cmd == "specialist":
+        import importlib
+        from pathlib import Path
+        core = importlib.import_module(f"specialists.{args.name}.core")  # name restricted by `choices`
+        inp = (core.Input.model_validate_json(Path(args.input_file).read_text(encoding="utf-8"))
+               if args.input_file else core.demo_input(args.project))
+        print(core.run(inp).model_dump_json(indent=2))
+        return 0
     if args.cmd == "doctor":
         return doctor()
     if args.cmd == "migrate":

@@ -110,15 +110,26 @@ def complete(messages: list[dict], schema: type[BaseModel] | None = None, *,
              + json.dumps(schema.model_json_schema())}, *messages]
     text, meta = _call(msgs, True, endpoints, client_factory, sleep)
     try:
-        return schema.model_validate_json(_strip_fence(text)), meta
+        return _parse(schema, text), meta
     except ValidationError as e:
         msgs += [{"role": "assistant", "content": text},
                  {"role": "user", "content": f"That JSON was invalid: {e.errors()[:5]}. Reply with corrected JSON only."}]
         text, meta = _call(msgs, True, endpoints, client_factory, sleep)
         try:
-            return schema.model_validate_json(_strip_fence(text)), meta
+            return _parse(schema, text), meta
         except ValidationError as e2:
             raise LLMError(f"Model output failed schema {schema.__name__} twice: {e2.errors()[:3]}") from e2
+
+
+def _parse(schema: type[BaseModel], text: str) -> BaseModel:
+    """Validate model JSON. A single object wrapped in a list (some models do this) is unwrapped."""
+    try:
+        data = json.loads(_strip_fence(text))
+    except json.JSONDecodeError:
+        return schema.model_validate_json(_strip_fence(text))  # raises a ValidationError with details
+    if isinstance(data, list) and len(data) == 1 and isinstance(data[0], dict):
+        data = data[0]
+    return schema.model_validate(data)
 
 
 def _strip_fence(text: str) -> str:

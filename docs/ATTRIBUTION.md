@@ -22,7 +22,7 @@ Exact model names and versions used for the reported results are recorded in `ev
 ## Software libraries
 | Library | License (verify before submission) | Use |
 |---|---|---|
-| `mcp` (Model Context Protocol Python SDK) | MIT | MCP servers |
+| `mcp` 2.x (Model Context Protocol Python SDK) | MIT | MCP servers and test client |
 | `openai` (Python client) | Apache-2.0 | LLM client |
 | `pydantic` | MIT | Schemas and validation |
 | `pdfplumber` | MIT | PDF reading |

@@ -118,3 +118,12 @@ CREATE TABLE IF NOT EXISTS po_state (
     PRIMARY KEY (run_id, po_number)
 );
 CREATE UNIQUE INDEX IF NOT EXISTS po_state_idem ON po_state (run_id, idem_key) WHERE idem_key IS NOT NULL;
+
+-- Cache of LLM extractions (phase 4): saves free-tier quota and makes evaluation repeatable.
+CREATE TABLE IF NOT EXISTS llm_cache (
+    cache_key  text PRIMARY KEY,
+    model      text NOT NULL,
+    response   jsonb NOT NULL,
+    meta       jsonb NOT NULL,
+    created    timestamptz NOT NULL DEFAULT now()
+);

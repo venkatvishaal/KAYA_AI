@@ -51,6 +51,7 @@ class SpecialistResult(Strict):
     model: str
     cost_usd: float = 0.0
     latency_ms: int = 0
+    data: dict = {}          # machine-readable details for the next agent (e.g. leveled totals per vendor)
 
 
 # ---------- project data ----------
