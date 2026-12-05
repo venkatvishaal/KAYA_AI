@@ -1,0 +1,1197 @@
+{
+ "specialist": "spec_compliance",
+ "version": "1.0",
+ "input_hash": "47ffda1d5d9d11db",
+ "findings": [
+  {
+   "claim": "V1 1.3.A (Manufacturer warranty of 24 months from substantial completion, parts and labour): ok - 24 months meets >= 24 months",
+   "value": {
+    "vendor_id": "V1",
+    "req_id": "1.3.A",
+    "required": 24.0,
+    "stated": 24.0
+   },
+   "confidence": 0.95,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.1",
+     "quote": "Manufacturer's warranty: 24 months from substantial completion, parts and labour."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V1_northgate_product_data.pdf",
+     "locator": "p.2",
+     "quote": "- 24 months from substantial completion."
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V1 2.1.A (System rating 480Y/277 V, 3-phase, 4-wire, 60 Hz): ok - statement satisfies the requirement (model judgment, both quotes cited)",
+   "value": {
+    "vendor_id": "V1",
+    "req_id": "2.1.A",
+    "required": null,
+    "stated": null
+   },
+   "confidence": 0.75,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "System: 480Y/277 V, 3-phase, 4-wire, 60 Hz."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V1_northgate_product_data.pdf",
+     "locator": "p.1",
+     "quote": "- System voltage: 480Y/277 V, 3-phase, 4-wire, 60 Hz"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V1 2.1.B (Main bus rated 4000 A continuous, copper, silver-plated joints): ok - 4000 A meets >= 4000 A",
+   "value": {
+    "vendor_id": "V1",
+    "req_id": "2.1.B",
+    "required": 4000.0,
+    "stated": 4000.0
+   },
+   "confidence": 0.95,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "Main bus: 4000 A continuous, copper, silver-plated joints."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V1_northgate_product_data.pdf",
+     "locator": "p.1",
+     "quote": "- Main bus: 4000 A, copper, silver-plated joints"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V1 2.1.C (Short-circuit current rating 65 kA symmetrical at 480 V, fully rated (no series ratings)): ok - 65 kA meets >= 65 kA",
+   "value": {
+    "vendor_id": "V1",
+    "req_id": "2.1.C",
+    "required": 65.0,
+    "stated": 65.0
+   },
+   "confidence": 0.95,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "Short-circuit current rating: 65 kA symmetrical at 480 V, fully rated. Series ratings are not acceptable."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V1_northgate_product_data.pdf",
+     "locator": "p.1",
+     "quote": "- Short-circuit current rating: 65 kA symmetrical at 480 V, fully rated"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V1 2.2.A (Metal-enclosed low-voltage power circuit breaker switchgear listed to UL 1558 and built to IEEE C37.20.1): ok - statement satisfies the requirement (model judgment, both quotes cited)",
+   "value": {
+    "vendor_id": "V1",
+    "req_id": "2.2.A",
+    "required": null,
+    "stated": null
+   },
+   "confidence": 0.75,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "Metal-enclosed low-voltage power circuit breaker switchgear listed to UL 1558 and built to IEEE C37.20.1."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V1_northgate_product_data.pdf",
+     "locator": "p.1",
+     "quote": "- Listed to UL 1558; designed and tested to IEEE C37.20.1"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V1 2.2.B (NEMA 1 indoor enclosure): ok - statement satisfies the requirement (model judgment, both quotes cited)",
+   "value": {
+    "vendor_id": "V1",
+    "req_id": "2.2.B",
+    "required": null,
+    "stated": null
+   },
+   "confidence": 0.75,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "Enclosure: NEMA 1, indoor."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V1_northgate_product_data.pdf",
+     "locator": "p.1",
+     "quote": "- Enclosure: NEMA 1 indoor"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V1 2.2.C (Draw-out low-voltage power circuit breakers for main and feeder; main breaker electrically operated): ok - statement satisfies the requirement (model judgment, both quotes cited)",
+   "value": {
+    "vendor_id": "V1",
+    "req_id": "2.2.C",
+    "required": null,
+    "stated": null
+   },
+   "confidence": 0.75,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "Main and feeder breakers: draw-out low-voltage power circuit breakers. Main breaker electrically operated."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V1_northgate_product_data.pdf",
+     "locator": "p.2",
+     "quote": "- Draw-out low-voltage power circuit breakers, all positions\n- Main breaker: electrically operated, 4000 A frame"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V1 2.3.A (Revenue-grade power meter on main with Modbus TCP communication): ok - statement satisfies the requirement (model judgment, both quotes cited)",
+   "value": {
+    "vendor_id": "V1",
+    "req_id": "2.3.A",
+    "required": null,
+    "stated": null
+   },
+   "confidence": 0.75,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "Revenue-grade power meter on the main, with Modbus TCP communication."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V1_northgate_product_data.pdf",
+     "locator": "p.2",
+     "quote": "- Revenue-grade meter on main, Modbus TCP"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V1 2.3.B (Energy-reducing maintenance switching on all breakers rated 1200 A and above): ok - 1200 A meets >= 1200 A",
+   "value": {
+    "vendor_id": "V1",
+    "req_id": "2.3.B",
+    "required": 1200.0,
+    "stated": 1200.0
+   },
+   "confidence": 0.95,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "Energy-reducing maintenance switching on all breakers rated 1200 A and above, for arc-flash reduction."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V1_northgate_product_data.pdf",
+     "locator": "p.2",
+     "quote": "- Energy-reducing maintenance switch on breakers 1200 A and above"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V1 2.4.A (Seismic certificate by shake-table test for Sds not less than 1.0): ok - statement satisfies the requirement (model judgment, both quotes cited)",
+   "value": {
+    "vendor_id": "V1",
+    "req_id": "2.4.A",
+    "required": 1.0,
+    "stated": null
+   },
+   "confidence": 0.75,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "Switchgear shall be seismically certified for the project site, with Sds not less than 1.0, by shake-table test. Provide\nthe certificate with the product data submittal."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V1_northgate_product_data.pdf",
+     "locator": "p.2",
+     "quote": "- Seismic certificate NGS-SC-118 attached: shake-table tested, certified for Sds up to 2.0."
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V2 1.3.A (Manufacturer warranty of 24 months from substantial completion, parts and labour): deviation - 18 months fails >= 24 months",
+   "value": {
+    "vendor_id": "V2",
+    "req_id": "1.3.A",
+    "required": 24.0,
+    "stated": 18.0
+   },
+   "confidence": 0.95,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.1",
+     "quote": "Manufacturer's warranty: 24 months from substantial completion, parts and labour."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V2_brightline_product_data.pdf",
+     "locator": "p.2",
+     "quote": "- 18 months from date of shipment."
+    }
+   ],
+   "status": "deviation"
+  },
+  {
+   "claim": "V2 2.1.A (System rating 480Y/277 V, 3-phase, 4-wire, 60 Hz): ok - statement satisfies the requirement (model judgment, both quotes cited)",
+   "value": {
+    "vendor_id": "V2",
+    "req_id": "2.1.A",
+    "required": null,
+    "stated": null
+   },
+   "confidence": 0.75,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "System: 480Y/277 V, 3-phase, 4-wire, 60 Hz."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V2_brightline_product_data.pdf",
+     "locator": "p.1",
+     "quote": "- Voltage: 480Y/277 V, 3 phase, 4 wire, 60 Hz"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V2 2.1.B (Main bus rated 4000 A continuous, copper, silver-plated joints): ok - 4000 A meets >= 4000 A",
+   "value": {
+    "vendor_id": "V2",
+    "req_id": "2.1.B",
+    "required": 4000.0,
+    "stated": 4000.0
+   },
+   "confidence": 0.95,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "Main bus: 4000 A continuous, copper, silver-plated joints."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V2_brightline_product_data.pdf",
+     "locator": "p.1",
+     "quote": "- Main bus: 4000 A copper"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V2 2.1.C (Short-circuit current rating 65 kA symmetrical at 480 V, fully rated (no series ratings)): deviation - 50 kA fails >= 65 kA",
+   "value": {
+    "vendor_id": "V2",
+    "req_id": "2.1.C",
+    "required": 65.0,
+    "stated": 50.0
+   },
+   "confidence": 0.95,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "Short-circuit current rating: 65 kA symmetrical at 480 V, fully rated. Series ratings are not acceptable."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V2_brightline_product_data.pdf",
+     "locator": "p.1",
+     "quote": "- Short-circuit current rating: 50 kA symmetrical at 480 V"
+    }
+   ],
+   "status": "deviation"
+  },
+  {
+   "claim": "V2 2.2.A (Metal-enclosed low-voltage power circuit breaker switchgear listed to UL 1558 and built to IEEE C37.20.1): ok - statement satisfies the requirement (model judgment, both quotes cited)",
+   "value": {
+    "vendor_id": "V2",
+    "req_id": "2.2.A",
+    "required": null,
+    "stated": null
+   },
+   "confidence": 0.75,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "Metal-enclosed low-voltage power circuit breaker switchgear listed to UL 1558 and built to IEEE C37.20.1."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V2_brightline_product_data.pdf",
+     "locator": "p.1",
+     "quote": "- UL 1558 listed. Built to IEEE C37.20.1."
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V2 2.2.B (NEMA 1 indoor enclosure): ok - statement satisfies the requirement (model judgment, both quotes cited)",
+   "value": {
+    "vendor_id": "V2",
+    "req_id": "2.2.B",
+    "required": null,
+    "stated": null
+   },
+   "confidence": 0.75,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "Enclosure: NEMA 1, indoor."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V2_brightline_product_data.pdf",
+     "locator": "p.1",
+     "quote": "- Enclosure type: NEMA 1"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V2 2.2.C (Draw-out low-voltage power circuit breakers for main and feeder; main breaker electrically operated): ok - statement satisfies the requirement (model judgment, both quotes cited)",
+   "value": {
+    "vendor_id": "V2",
+    "req_id": "2.2.C",
+    "required": null,
+    "stated": null
+   },
+   "confidence": 0.75,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "Main and feeder breakers: draw-out low-voltage power circuit breakers. Main breaker electrically operated."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V2_brightline_product_data.pdf",
+     "locator": "p.2",
+     "quote": "- Draw-out power circuit breakers\n- Main: electrically operated"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V2 2.3.A (Revenue-grade power meter on main with Modbus TCP communication): ok - statement satisfies the requirement (model judgment, both quotes cited)",
+   "value": {
+    "vendor_id": "V2",
+    "req_id": "2.3.A",
+    "required": null,
+    "stated": null
+   },
+   "confidence": 0.75,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "Revenue-grade power meter on the main, with Modbus TCP communication."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V2_brightline_product_data.pdf",
+     "locator": "p.2",
+     "quote": "- Revenue meter with Modbus TCP"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V2 2.3.B (Energy-reducing maintenance switching on all breakers rated 1200 A and above): ok - 1200 A meets >= 1200 A",
+   "value": {
+    "vendor_id": "V2",
+    "req_id": "2.3.B",
+    "required": 1200.0,
+    "stated": 1200.0
+   },
+   "confidence": 0.95,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "Energy-reducing maintenance switching on all breakers rated 1200 A and above, for arc-flash reduction."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V2_brightline_product_data.pdf",
+     "locator": "p.2",
+     "quote": "- Maintenance mode switching available on breakers 1200 A and larger"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V2 2.4.A (Seismic certificate by shake-table test for Sds not less than 1.0): ok - statement satisfies the requirement (model judgment, both quotes cited)",
+   "value": {
+    "vendor_id": "V2",
+    "req_id": "2.4.A",
+    "required": 1.0,
+    "stated": 1.5
+   },
+   "confidence": 0.75,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "Switchgear shall be seismically certified for the project site, with Sds not less than 1.0, by shake-table test. Provide\nthe certificate with the product data submittal."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V2_brightline_product_data.pdf",
+     "locator": "p.2",
+     "quote": "- Seismic certification report BPS-SR-22 enclosed, shake-table tested to Sds 1.5."
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V3 1.3.A (Manufacturer warranty of 24 months from substantial completion, parts and labour): ok - 24 months meets >= 24 months",
+   "value": {
+    "vendor_id": "V3",
+    "req_id": "1.3.A",
+    "required": 24.0,
+    "stated": 24.0
+   },
+   "confidence": 0.95,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.1",
+     "quote": "Manufacturer's warranty: 24 months from substantial completion, parts and labour."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V3_keystone_product_data.pdf",
+     "locator": "p.2",
+     "quote": "5. Warranty\n- 24 months from substantial completion"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V3 2.1.A (System rating 480Y/277 V, 3-phase, 4-wire, 60 Hz): ok - statement satisfies the requirement (model judgment, both quotes cited)",
+   "value": {
+    "vendor_id": "V3",
+    "req_id": "2.1.A",
+    "required": null,
+    "stated": null
+   },
+   "confidence": 0.75,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "System: 480Y/277 V, 3-phase, 4-wire, 60 Hz."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V3_keystone_product_data.pdf",
+     "locator": "p.1",
+     "quote": "- 480Y/277 V, 3-phase 4-wire, 60 Hz"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V3 2.1.B (Main bus rated 4000 A continuous, copper, silver-plated joints): ok - 4000 A meets >= 4000 A",
+   "value": {
+    "vendor_id": "V3",
+    "req_id": "2.1.B",
+    "required": 4000.0,
+    "stated": 4000.0
+   },
+   "confidence": 0.95,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "Main bus: 4000 A continuous, copper, silver-plated joints."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V3_keystone_product_data.pdf",
+     "locator": "p.1",
+     "quote": "- 4000 A copper main bus, silver-plated"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V3 2.1.C (Short-circuit current rating 65 kA symmetrical at 480 V, fully rated (no series ratings)): ok - 65 kA meets >= 65 kA",
+   "value": {
+    "vendor_id": "V3",
+    "req_id": "2.1.C",
+    "required": 65.0,
+    "stated": 65.0
+   },
+   "confidence": 0.95,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "Short-circuit current rating: 65 kA symmetrical at 480 V, fully rated. Series ratings are not acceptable."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V3_keystone_product_data.pdf",
+     "locator": "p.1",
+     "quote": "- Short-circuit current rating 65 kA symmetrical at 480 V, fully rated"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V3 2.2.A (Metal-enclosed low-voltage power circuit breaker switchgear listed to UL 1558 and built to IEEE C37.20.1): ok - statement satisfies the requirement (model judgment, both quotes cited)",
+   "value": {
+    "vendor_id": "V3",
+    "req_id": "2.2.A",
+    "required": null,
+    "stated": null
+   },
+   "confidence": 0.75,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "Metal-enclosed low-voltage power circuit breaker switchgear listed to UL 1558 and built to IEEE C37.20.1."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V3_keystone_product_data.pdf",
+     "locator": "p.1",
+     "quote": "- UL 1558 listed, IEEE C37.20.1"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V3 2.2.B (NEMA 1 indoor enclosure): ok - statement satisfies the requirement (model judgment, both quotes cited)",
+   "value": {
+    "vendor_id": "V3",
+    "req_id": "2.2.B",
+    "required": null,
+    "stated": null
+   },
+   "confidence": 0.75,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "Enclosure: NEMA 1, indoor."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V3_keystone_product_data.pdf",
+     "locator": "p.1",
+     "quote": "- NEMA 1 indoor enclosure"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V3 2.2.C (Draw-out low-voltage power circuit breakers for main and feeder; main breaker electrically operated): ok - statement satisfies the requirement (model judgment, both quotes cited)",
+   "value": {
+    "vendor_id": "V3",
+    "req_id": "2.2.C",
+    "required": null,
+    "stated": null
+   },
+   "confidence": 0.75,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "Main and feeder breakers: draw-out low-voltage power circuit breakers. Main breaker electrically operated."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V3_keystone_product_data.pdf",
+     "locator": "p.2",
+     "quote": "- Draw-out LV power circuit breakers throughout\n- Electrically operated main breaker"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V3 2.3.A (Revenue-grade power meter on main with Modbus TCP communication): ok - statement satisfies the requirement (model judgment, both quotes cited)",
+   "value": {
+    "vendor_id": "V3",
+    "req_id": "2.3.A",
+    "required": null,
+    "stated": null
+   },
+   "confidence": 0.75,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "Revenue-grade power meter on the main, with Modbus TCP communication."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V3_keystone_product_data.pdf",
+     "locator": "p.2",
+     "quote": "- Revenue-grade meter on main, Modbus TCP and Modbus RTU"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V3 2.3.B (Energy-reducing maintenance switching on all breakers rated 1200 A and above): ok - 1200 A meets >= 1200 A",
+   "value": {
+    "vendor_id": "V3",
+    "req_id": "2.3.B",
+    "required": 1200.0,
+    "stated": 1200.0
+   },
+   "confidence": 0.95,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "Energy-reducing maintenance switching on all breakers rated 1200 A and above, for arc-flash reduction."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V3_keystone_product_data.pdf",
+     "locator": "p.2",
+     "quote": "- Energy-reducing maintenance switching on 1200 A frames and above"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V3 2.4.A (Seismic certificate by shake-table test for Sds not less than 1.0): missing - not stated in the submittal",
+   "value": {
+    "vendor_id": "V3",
+    "req_id": "2.4.A",
+    "required": 1.0,
+    "stated": null
+   },
+   "confidence": 0.85,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "Switchgear shall be seismically certified for the project site, with Sds not less than 1.0, by shake-table test. Provide\nthe certificate with the product data submittal."
+    }
+   ],
+   "status": "missing"
+  },
+  {
+   "claim": "V4 1.3.A (Manufacturer warranty of 24 months from substantial completion, parts and labour): ok - 24 months meets >= 24 months",
+   "value": {
+    "vendor_id": "V4",
+    "req_id": "1.3.A",
+    "required": 24.0,
+    "stated": 24.0
+   },
+   "confidence": 0.95,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.1",
+     "quote": "Manufacturer's warranty: 24 months from substantial completion, parts and labour."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V4_meridian_product_data.pdf",
+     "locator": "p.2",
+     "quote": "24 months from substantial completion"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V4 2.1.A (System rating 480Y/277 V, 3-phase, 4-wire, 60 Hz): ok - statement satisfies the requirement (model judgment, both quotes cited)",
+   "value": {
+    "vendor_id": "V4",
+    "req_id": "2.1.A",
+    "required": null,
+    "stated": null
+   },
+   "confidence": 0.75,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "System: 480Y/277 V, 3-phase, 4-wire, 60 Hz."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V4_meridian_product_data.pdf",
+     "locator": "p.1",
+     "quote": "480Y/277 V, 3-phase, 4-wire, 60 Hz"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V4 2.1.B (Main bus rated 4000 A continuous, copper, silver-plated joints): ok - 4000 A meets >= 4000 A",
+   "value": {
+    "vendor_id": "V4",
+    "req_id": "2.1.B",
+    "required": 4000.0,
+    "stated": 4000.0
+   },
+   "confidence": 0.95,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "Main bus: 4000 A continuous, copper, silver-plated joints."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V4_meridian_product_data.pdf",
+     "locator": "p.1",
+     "quote": "Main bus 4000 A copper, silver-plated joints"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V4 2.1.C (Short-circuit current rating 65 kA symmetrical at 480 V, fully rated (no series ratings)): ok - 65 kA meets >= 65 kA",
+   "value": {
+    "vendor_id": "V4",
+    "req_id": "2.1.C",
+    "required": 65.0,
+    "stated": 65.0
+   },
+   "confidence": 0.95,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "Short-circuit current rating: 65 kA symmetrical at 480 V, fully rated. Series ratings are not acceptable."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V4_meridian_product_data.pdf",
+     "locator": "p.1",
+     "quote": "Short-circuit current rating: 65 kA symmetrical at 480 V, fully rated"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V4 2.2.A (Metal-enclosed low-voltage power circuit breaker switchgear listed to UL 1558 and built to IEEE C37.20.1): ok - statement satisfies the requirement (model judgment, both quotes cited)",
+   "value": {
+    "vendor_id": "V4",
+    "req_id": "2.2.A",
+    "required": null,
+    "stated": null
+   },
+   "confidence": 0.75,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "Metal-enclosed low-voltage power circuit breaker switchgear listed to UL 1558 and built to IEEE C37.20.1."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V4_meridian_product_data.pdf",
+     "locator": "p.1",
+     "quote": "UL 1558 listed; IEEE C37.20.1"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V4 2.2.B (NEMA 1 indoor enclosure): ok - statement satisfies the requirement (model judgment, both quotes cited)",
+   "value": {
+    "vendor_id": "V4",
+    "req_id": "2.2.B",
+    "required": null,
+    "stated": null
+   },
+   "confidence": 0.75,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "Enclosure: NEMA 1, indoor."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V4_meridian_product_data.pdf",
+     "locator": "p.1",
+     "quote": "Enclosure NEMA 1"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V4 2.2.C (Draw-out low-voltage power circuit breakers for main and feeder; main breaker electrically operated): ok - statement satisfies the requirement (model judgment, both quotes cited)",
+   "value": {
+    "vendor_id": "V4",
+    "req_id": "2.2.C",
+    "required": null,
+    "stated": null
+   },
+   "confidence": 0.75,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "Main and feeder breakers: draw-out low-voltage power circuit breakers. Main breaker electrically operated."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V4_meridian_product_data.pdf",
+     "locator": "p.2",
+     "quote": "Draw-out low-voltage power circuit breakers\n- Electrically operated main breaker"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V4 2.3.A (Revenue-grade power meter on main with Modbus TCP communication): ok - statement satisfies the requirement (model judgment, both quotes cited)",
+   "value": {
+    "vendor_id": "V4",
+    "req_id": "2.3.A",
+    "required": null,
+    "stated": null
+   },
+   "confidence": 0.75,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "Revenue-grade power meter on the main, with Modbus TCP communication."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V4_meridian_product_data.pdf",
+     "locator": "p.2",
+     "quote": "Revenue-grade power meter, Modbus TCP"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V4 2.3.B (Energy-reducing maintenance switching on all breakers rated 1200 A and above): ok - 1200 A meets >= 1200 A",
+   "value": {
+    "vendor_id": "V4",
+    "req_id": "2.3.B",
+    "required": 1200.0,
+    "stated": 1200.0
+   },
+   "confidence": 0.95,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "Energy-reducing maintenance switching on all breakers rated 1200 A and above, for arc-flash reduction."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V4_meridian_product_data.pdf",
+     "locator": "p.2",
+     "quote": "Energy-reducing maintenance switching, 1200 A frames and above"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V4 2.4.A (Seismic certificate by shake-table test for Sds not less than 1.0): ok - statement satisfies the requirement (model judgment, both quotes cited)",
+   "value": {
+    "vendor_id": "V4",
+    "req_id": "2.4.A",
+    "required": 1.0,
+    "stated": null
+   },
+   "confidence": 0.75,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "specs/26_23_00_low_voltage_switchgear.pdf",
+     "locator": "p.2",
+     "quote": "Switchgear shall be seismically certified for the project site, with Sds not less than 1.0, by shake-table test. Provide\nthe certificate with the product data submittal."
+    },
+    {
+     "source_type": "file",
+     "source_id": "submittals/V4_meridian_product_data.pdf",
+     "locator": "p.2",
+     "quote": "Seismic certificate MEW-SEIS-07: shake-table tested, Sds 1.2."
+    }
+   ],
+   "status": "ok"
+  }
+ ],
+ "recommendation": "Compliant: V1, V4. Not compliant: V2 (1.3.A, 2.1.C); V3 (2.4.A).",
+ "confidence": 0.75,
+ "needs_human": false,
+ "reason_for_human": null,
+ "model": "gemini-3.5-flash-lite,gemini-3.8-flash",
+ "cost_usd": 0.0,
+ "latency_ms": 30500,
+ "data": {
+  "spec_path": "specs/26_23_00_low_voltage_switchgear.pdf",
+  "requirements": [
+   {
+    "text": "Manufacturer warranty of 24 months from substantial completion, parts and labour",
+    "page": 1,
+    "quote": "Manufacturer's warranty: 24 months from substantial completion, parts and labour.",
+    "req_id": "1.3.A",
+    "kind": "numeric",
+    "value": 24.0,
+    "unit": "months",
+    "comparison": "min"
+   },
+   {
+    "text": "System rating 480Y/277 V, 3-phase, 4-wire, 60 Hz",
+    "page": 2,
+    "quote": "System: 480Y/277 V, 3-phase, 4-wire, 60 Hz.",
+    "req_id": "2.1.A",
+    "kind": "text",
+    "value": null,
+    "unit": null,
+    "comparison": "none"
+   },
+   {
+    "text": "Main bus rated 4000 A continuous, copper, silver-plated joints",
+    "page": 2,
+    "quote": "Main bus: 4000 A continuous, copper, silver-plated joints.",
+    "req_id": "2.1.B",
+    "kind": "numeric",
+    "value": 4000.0,
+    "unit": "A",
+    "comparison": "min"
+   },
+   {
+    "text": "Short-circuit current rating 65 kA symmetrical at 480 V, fully rated (no series ratings)",
+    "page": 2,
+    "quote": "Short-circuit current rating: 65 kA symmetrical at 480 V, fully rated. Series ratings are not acceptable.",
+    "req_id": "2.1.C",
+    "kind": "numeric",
+    "value": 65.0,
+    "unit": "kA",
+    "comparison": "min"
+   },
+   {
+    "text": "Metal-enclosed low-voltage power circuit breaker switchgear listed to UL 1558 and built to IEEE C37.20.1",
+    "page": 2,
+    "quote": "Metal-enclosed low-voltage power circuit breaker switchgear listed to UL 1558 and built to IEEE C37.20.1.",
+    "req_id": "2.2.A",
+    "kind": "text",
+    "value": null,
+    "unit": null,
+    "comparison": "none"
+   },
+   {
+    "text": "NEMA 1 indoor enclosure",
+    "page": 2,
+    "quote": "Enclosure: NEMA 1, indoor.",
+    "req_id": "2.2.B",
+    "kind": "text",
+    "value": null,
+    "unit": null,
+    "comparison": "none"
+   },
+   {
+    "text": "Draw-out low-voltage power circuit breakers for main and feeder; main breaker electrically operated",
+    "page": 2,
+    "quote": "Main and feeder breakers: draw-out low-voltage power circuit breakers. Main breaker electrically operated.",
+    "req_id": "2.2.C",
+    "kind": "text",
+    "value": null,
+    "unit": null,
+    "comparison": "none"
+   },
+   {
+    "text": "Revenue-grade power meter on main with Modbus TCP communication",
+    "page": 2,
+    "quote": "Revenue-grade power meter on the main, with Modbus TCP communication.",
+    "req_id": "2.3.A",
+    "kind": "text",
+    "value": null,
+    "unit": null,
+    "comparison": "none"
+   },
+   {
+    "text": "Energy-reducing maintenance switching on all breakers rated 1200 A and above",
+    "page": 2,
+    "quote": "Energy-reducing maintenance switching on all breakers rated 1200 A and above, for arc-flash reduction.",
+    "req_id": "2.3.B",
+    "kind": "numeric",
+    "value": 1200.0,
+    "unit": "A",
+    "comparison": "min"
+   },
+   {
+    "text": "Seismic certificate by shake-table test for Sds not less than 1.0",
+    "page": 2,
+    "quote": "Switchgear shall be seismically certified for the project site, with Sds not less than 1.0, by shake-table test. Provide\nthe certificate with the product data submittal.",
+    "req_id": "2.4.A",
+    "kind": "document",
+    "value": 1.0,
+    "unit": "Sds",
+    "comparison": "min"
+   }
+  ],
+  "vendors": {
+   "V1": {
+    "path": "submittals/V1_northgate_product_data.pdf",
+    "vendor_name": "Northgate Electrical Supply (synthetic)",
+    "ok": [
+     "1.3.A",
+     "2.1.A",
+     "2.1.B",
+     "2.1.C",
+     "2.2.A",
+     "2.2.B",
+     "2.2.C",
+     "2.3.A",
+     "2.3.B",
+     "2.4.A"
+    ],
+    "deviation": [],
+    "missing": [],
+    "unknown": [],
+    "all_comply": true
+   },
+   "V2": {
+    "path": "submittals/V2_brightline_product_data.pdf",
+    "vendor_name": "Brightline Power Systems (synthetic)",
+    "ok": [
+     "2.1.A",
+     "2.1.B",
+     "2.2.A",
+     "2.2.B",
+     "2.2.C",
+     "2.3.A",
+     "2.3.B",
+     "2.4.A"
+    ],
+    "deviation": [
+     "1.3.A",
+     "2.1.C"
+    ],
+    "missing": [],
+    "unknown": [],
+    "all_comply": false
+   },
+   "V3": {
+    "path": "submittals/V3_keystone_product_data.pdf",
+    "vendor_name": "Keystone Switchgear Co. (synthetic)",
+    "ok": [
+     "1.3.A",
+     "2.1.A",
+     "2.1.B",
+     "2.1.C",
+     "2.2.A",
+     "2.2.B",
+     "2.2.C",
+     "2.3.A",
+     "2.3.B"
+    ],
+    "deviation": [],
+    "missing": [
+     "2.4.A"
+    ],
+    "unknown": [],
+    "all_comply": false
+   },
+   "V4": {
+    "path": "submittals/V4_meridian_product_data.pdf",
+    "vendor_name": "Meridian Electric Works (synthetic)",
+    "ok": [
+     "1.3.A",
+     "2.1.A",
+     "2.1.B",
+     "2.1.C",
+     "2.2.A",
+     "2.2.B",
+     "2.2.C",
+     "2.3.A",
+     "2.3.B",
+     "2.4.A"
+    ],
+    "deviation": [],
+    "missing": [],
+    "unknown": [],
+    "all_comply": true
+   }
+  }
+ }
+}

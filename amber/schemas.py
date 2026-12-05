@@ -186,11 +186,13 @@ StepStatus = Literal["pending", "running", "waiting_approval", "waiting_event", 
 
 class Step(Strict):
     step_id: str
-    kind: Literal["tool", "specialist", "ask_human", "wait"]
+    kind: Literal["tool", "specialist", "internal", "ask_human", "wait"]
     target: str
     inputs: dict = {}
     risk: Risk
     depends_on: list[str] = []
+    for_each: str | None = None      # "$s1.rows": run once per item; inputs may use {item.field}
+    why: str = ""
     status: StepStatus = "pending"
 
 

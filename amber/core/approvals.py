@@ -106,6 +106,10 @@ def list_pending(conn: psycopg.Connection, run_id: str, job_id: str | None = Non
                              " ORDER BY created", (run_id, job_id)))
 
 
+def find(conn: psycopg.Connection, run_id: str, idem_key: str) -> dict | None:
+    return conn.execute("SELECT * FROM approvals WHERE run_id = %s AND idem_key = %s", (run_id, idem_key)).fetchone()
+
+
 def is_approved(conn: psycopg.Connection, run_id: str, approval_id: str, idem_key: str) -> bool:
     row = conn.execute("SELECT 1 FROM approvals WHERE approval_id = %s AND run_id = %s AND idem_key = %s"
                        " AND status = 'approved'", (approval_id, run_id, idem_key)).fetchone()

@@ -41,7 +41,9 @@ def submittal_query(ctx: ToolContext, inp: SubmittalQueryIn) -> dict:
                 or (inp.vendor_id and r["vendor_id"] != inp.vendor_id) or (inp.status and r["status"] not in inp.status)
                 or (inp.min_days_late is not None and late < inp.min_days_late)):
             continue
-        out.append({**r, "days_late": late})
+        vendor = next((v for v in ctx.data.vendors if v.vendor_id == r["vendor_id"]), None)
+        out.append({**r, "days_late": late, "vendor_email": vendor.contact_email if vendor else None,
+                    "vendor_name": vendor.name if vendor else None})
     return {"as_of": as_of.isoformat(), "rows": out,
             "citations": [cite("row", f"submittal_log.csv#{r['submittal_id']}", f"due {r['due_date']}, status {r['status']}")
                           for r in out]}
@@ -134,8 +136,13 @@ def po_key_fields(package_id: str, item_id: str, vendor_id: str) -> dict:
     return {"package_id": package_id, "item_id": item_id, "vendor_id": vendor_id}
 
 
+def po_key(ctx: ToolContext, inp: "PoIssueIn") -> str:
+    return executor.idem_key(ctx.job_id, "purchase_orders.issue", inp.vendor_id,
+                             po_key_fields(inp.package_id, inp.item_id, inp.vendor_id))
+
+
 @register("purchase_orders.issue", "Issue a purchase order. Irreversible: always needs an approval for this exact PO.",
-          Risk.irreversible, PoIssueIn)
+          Risk.irreversible, PoIssueIn, key_for=lambda ctx, inp: po_key(ctx, inp), amount_field="amount_usd")
 def po_issue(ctx: ToolContext, inp: PoIssueIn) -> dict:
     if inp.vendor_id not in {v.vendor_id for v in ctx.data.vendors}:
         raise ToolInputError(f"unknown vendor {inp.vendor_id}")

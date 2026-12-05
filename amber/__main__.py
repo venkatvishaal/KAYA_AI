@@ -52,6 +52,47 @@ def _check_db() -> str:
         return f"FAIL {type(e).__name__}: {str(e).splitlines()[0][:100]}"
 
 
+def _job_cli(args) -> int:
+    from datetime import datetime, time
+
+    from amber import project_data
+    from amber.conductor import report, runner
+    from amber.core import approvals, db, log, store
+
+    with db.connect() as conn:
+        db.migrate(conn)
+        if args.cmd == "run":
+            pd = project_data.load(args.project)
+            now = datetime.combine(pd.project.sim_start, time(9, 0))
+            run_id = store.new_run(conn, args.project, pd.project.sim_start, note="cli")
+            job_id = runner.submit_job(conn, run_id, args.project, args.job, now, via=args.via)
+            for _ in range(5 if args.auto_approve else 0):
+                pending = approvals.list_pending(conn, run_id, job_id)
+                if not pending:
+                    break
+                for a in pending:
+                    approvals.approve(conn, a["approval_id"], a["routed_to"], now, reason="--auto-approve (demo)")
+                runner.advance(conn, run_id, job_id, now)
+        elif args.cmd == "approve":
+            row = conn.execute("SELECT run_id, job_id FROM approvals WHERE approval_id = %s", (args.approval_id,)).fetchone()
+            if row is None:
+                print(f"unknown approval {args.approval_id}")
+                return 1
+            run_id, job_id = row["run_id"], row["job_id"]
+            now = store.rebuild_state(conn, run_id, job_id)["last_sim_time"]
+            (approvals.reject if args.reject else approvals.approve)(conn, args.approval_id, args.person, now, args.reason)
+            runner.advance(conn, run_id, job_id, now)
+        else:
+            run_id, job_id = args.run_id, args.job_id
+        print("\n".join(log.render(conn, run_id, job_id)))
+        print("\n" + report.markdown(conn, run_id, job_id))
+        print(f"\nstatus: {runner.status(conn, run_id, job_id)}   run: {run_id}   job: {job_id}")
+        for a in approvals.list_pending(conn, run_id, job_id):
+            print(f"pending approval {a['approval_id']} for {a['routed_to']}: python -m amber approve "
+                  f"{a['approval_id']} --as {a['routed_to']}")
+    return 0
+
+
 def main() -> int:
     p = argparse.ArgumentParser(prog="amber")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -64,7 +105,22 @@ def main() -> int:
     sp.add_argument("name", choices=["bid_leveling", "spec_compliance", "lead_time", "schedule_risk"])
     sp.add_argument("--project", default="alpha")
     sp.add_argument("--input-file", help="JSON file with the specialist's input (default: demo input)")
+    rn = sub.add_parser("run", help="give the agent a job in plain English")
+    rn.add_argument("--project", default="alpha")
+    rn.add_argument("--job", required=True)
+    rn.add_argument("--via", choices=["mcp", "direct"], default="mcp", help="how specialists are called")
+    rn.add_argument("--auto-approve", action="store_true", help="approve every request as the routed person (demo only)")
+    ap = sub.add_parser("approve", help="approve (or reject) a pending approval and continue the job")
+    ap.add_argument("approval_id")
+    ap.add_argument("--as", dest="person", required=True, help="person_id of the approver")
+    ap.add_argument("--reject", action="store_true")
+    ap.add_argument("--reason")
+    rp = sub.add_parser("report", help="print a job's report")
+    rp.add_argument("run_id")
+    rp.add_argument("job_id")
     args = p.parse_args()
+    if args.cmd in ("run", "approve", "report"):
+        return _job_cli(args)
     if args.cmd == "specialist":
         import importlib
         from pathlib import Path

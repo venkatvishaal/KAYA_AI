@@ -43,7 +43,7 @@ def rebuild_state(conn: psycopg.Connection, run_id: str, job_id: str) -> dict:
     """Fold a job's events into its current state. Pure function of the event log."""
     s: dict = {
         "job_id": job_id, "status": "unknown", "goal": None, "plan": None, "plan_version": 0,
-        "steps": {}, "actions_completed": [], "actions_intended": [], "actions_failed": [],
+        "steps": {}, "results": {}, "actions_completed": [], "actions_intended": [], "actions_failed": [],
         "approvals_pending": {}, "approvals_decided": {}, "questions_open": {},
         "timers_pending": {}, "conflicts": [], "external_events": 0, "restarts": 0,
         "last_event_id": None, "last_sim_time": None,
@@ -58,7 +58,8 @@ def rebuild_state(conn: psycopg.Connection, run_id: str, job_id: str) -> dict:
             case "StepStarted":
                 s["steps"][p["step_id"]] = "running"
             case "StepCompleted":
-                s["steps"][p["step_id"]] = "done"
+                s["steps"][p["step_id"]] = "skipped" if p.get("skipped") else "done"
+                s["results"][p["step_id"]] = p.get("result")
             case "StepFailed":
                 s["steps"][p["step_id"]] = "failed"
             case "ActionIntended":

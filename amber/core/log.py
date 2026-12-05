@@ -28,6 +28,26 @@ def _describe(type_: str, p: dict) -> str:
             return f"rejected by {p['by']}" + (f": {p['reason']}" if p.get("reason") else "")
         case "AgentRestarted":
             return "agent restarted; resuming from saved state"
+        case "PlanCreated" | "PlanRevised":
+            steps = p.get("plan", {}).get("steps", [])
+            return ("plan revised: " if type_ == "PlanRevised" else "plan: ") + " -> ".join(s["target"] for s in steps)
+        case "StepStarted":
+            return f"step {p['step_id']} started ({p.get('target', '')})"
+        case "StepCompleted":
+            return f"step {p['step_id']} " + ("skipped: " + str(p.get('result', {}).get('skipped', '')) if p.get("skipped") else "done")
+        case "StepFailed":
+            return f"step {p['step_id']} failed: {p.get('error', '')}" + (" (will retry)" if p.get("retry") else "")
+        case "SpecialistCalled":
+            return f"handed to specialist {p['specialist']} via {p.get('via')}"
+        case "SpecialistReturned":
+            return (f"{p['specialist']} returned (confidence {p['confidence']:.2f}"
+                    + (", needs a person" if p.get("needs_human") else "") + f", {p.get('latency_ms', 0)} ms)")
+        case "ConflictDetected":
+            return f"issue for a person [{p.get('rule_id')}]: {p.get('message', '')}"
+        case "QuestionAsked":
+            return f"question for a person: {p.get('text', '')}"
+        case "JobCompleted":
+            return "job completed"
         case _:
             detail = p.get("summary") or p.get("step_id") or p.get("message") or ""
             return f"{type_} {detail}".strip()

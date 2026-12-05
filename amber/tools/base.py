@@ -44,6 +44,8 @@ class Tool:
     risk: Risk
     input_model: type[ToolInput]
     run: Callable[[ToolContext, ToolInput], dict]
+    key_for: Callable[[ToolContext, ToolInput], str] | None = None
+    amount_field: str | None = None   # input field holding the money amount, for approval routing
 
 
 _REGISTRY: dict[str, Tool] = {}
@@ -51,11 +53,12 @@ _REGISTRY: dict[str, Tool] = {}
 _FAILURES: dict[tuple[str, str], int] = {}
 
 
-def register(name: str, description: str, risk: Risk, input_model: type[ToolInput]):
+def register(name: str, description: str, risk: Risk, input_model: type[ToolInput], key_for=None,
+             amount_field: str | None = None):
     def deco(fn: Callable[[ToolContext, ToolInput], dict]):
         if name in _REGISTRY:
             raise ValueError(f"tool {name} registered twice")
-        _REGISTRY[name] = Tool(name, description, risk, input_model, fn)
+        _REGISTRY[name] = Tool(name, description, risk, input_model, fn, key_for, amount_field)
         return fn
     return deco
 

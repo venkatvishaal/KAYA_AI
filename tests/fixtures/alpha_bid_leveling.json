@@ -1,0 +1,408 @@
+{
+ "specialist": "bid_leveling",
+ "version": "1.0",
+ "input_hash": "a178b0a585462e7b",
+ "findings": [
+  {
+   "claim": "V1 excludes factory witness testing; leveled with allowance USD 18,000",
+   "value": {
+    "scope": "factory witness testing",
+    "allowance_usd": 18000.0
+   },
+   "confidence": 0.9,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "bids/V1_northgate_bid.pdf",
+     "locator": "p.2",
+     "quote": "Factory witness testing by Owner's\nrepresentatives is not included and can be quoted separately on request."
+    }
+   ],
+   "status": "deviation"
+  },
+  {
+   "claim": "V1: estimated delivery 2027-03-08 (11 weeks after receipt of order (ARO), PO 2026-12-21) meets need-by 2027-03-15",
+   "value": {
+    "est_delivery": "2027-03-08",
+    "meets_need_by": true
+   },
+   "confidence": 0.85,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "bids/V1_northgate_bid.pdf",
+     "locator": "p.2",
+     "quote": "Lead time: 11 weeks after receipt of order (ARO)."
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V1: leveled total USD 1,200,000 (base 1,182,000 + allowances 18,000), within budget",
+   "value": {
+    "leveled_usd": 1200000.0,
+    "over_budget": false
+   },
+   "confidence": 0.9,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "bids/V1_northgate_bid.pdf",
+     "locator": "p.1",
+     "quote": "Base price, lump sum: USD 1,182,000"
+    },
+    {
+     "source_type": "file",
+     "source_id": "bids/V1_northgate_bid.pdf",
+     "locator": "p.2",
+     "quote": "Factory witness testing by Owner's\nrepresentatives is not included and can be quoted separately on request."
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V1: price valid until 2027-01-29 (53 days from 2026-12-07)",
+   "value": {
+    "valid_until": "2027-01-29"
+   },
+   "confidence": 0.9,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "bids/V1_northgate_bid.pdf",
+     "locator": "p.2",
+     "quote": "Prices valid for 60 days from proposal date."
+    },
+    {
+     "source_type": "file",
+     "source_id": "bids/V1_northgate_bid.pdf",
+     "locator": "p.1",
+     "quote": "Date: 2026-11-30"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V2: estimated delivery 2027-06-14 (Manufacturing and delivery: 20 weeks after approved drawings, PO 2026-12-21) misses need-by 2027-03-15",
+   "value": {
+    "est_delivery": "2027-06-14",
+    "meets_need_by": false
+   },
+   "confidence": 0.85,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "bids/V2_brightline_bid.pdf",
+     "locator": "p.2",
+     "quote": "Shop drawings: 3 weeks after order.\nManufacturing and delivery: 20 weeks after approved drawings."
+    }
+   ],
+   "status": "deviation"
+  },
+  {
+   "claim": "V2: leveled total USD 1,096,000 (base 1,096,000 + allowances 0), within budget",
+   "value": {
+    "leveled_usd": 1096000.0,
+    "over_budget": false
+   },
+   "confidence": 0.9,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "bids/V2_brightline_bid.pdf",
+     "locator": "p.1",
+     "quote": "TOTAL PRICE: USD 1,096,000"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V2: price valid until 2027-01-14 (38 days from 2026-12-07)",
+   "value": {
+    "valid_until": "2027-01-14"
+   },
+   "confidence": 0.9,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "bids/V2_brightline_bid.pdf",
+     "locator": "p.2",
+     "quote": "Validity: 45 days."
+    },
+    {
+     "source_type": "file",
+     "source_id": "bids/V2_brightline_bid.pdf",
+     "locator": "p.1",
+     "quote": "Date: 2026-11-30"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V3 excludes freight to jobsite; leveled with allowance USD 12,000",
+   "value": {
+    "scope": "freight to jobsite",
+    "allowance_usd": 12000.0
+   },
+   "confidence": 0.9,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "bids/V3_keystone_bid.pdf",
+     "locator": "p.2",
+     "quote": "Equipment is offered FOB factory. Freight to jobsite is by others."
+    }
+   ],
+   "status": "deviation"
+  },
+  {
+   "claim": "V3 excludes startup and commissioning; leveled with allowance USD 15,000",
+   "value": {
+    "scope": "startup and commissioning",
+    "allowance_usd": 15000.0
+   },
+   "confidence": 0.9,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "bids/V3_keystone_bid.pdf",
+     "locator": "p.2",
+     "quote": "Startup, breaker setting and commissioning are by others; our field service is available at our published day rates."
+    }
+   ],
+   "status": "deviation"
+  },
+  {
+   "claim": "V3: estimated delivery 2027-03-01 (10 weeks ARO., PO 2026-12-21) meets need-by 2027-03-15",
+   "value": {
+    "est_delivery": "2027-03-01",
+    "meets_need_by": true
+   },
+   "confidence": 0.85,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "bids/V3_keystone_bid.pdf",
+     "locator": "p.1",
+     "quote": "10 weeks ARO."
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V3: leveled total USD 1,176,000 (base 1,149,000 + allowances 27,000), within budget",
+   "value": {
+    "leveled_usd": 1176000.0,
+    "over_budget": false
+   },
+   "confidence": 0.9,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "bids/V3_keystone_bid.pdf",
+     "locator": "p.1",
+     "quote": "Equipment, lump sum: USD 1,149,000"
+    },
+    {
+     "source_type": "file",
+     "source_id": "bids/V3_keystone_bid.pdf",
+     "locator": "p.2",
+     "quote": "Equipment is offered FOB factory. Freight to jobsite is by others."
+    },
+    {
+     "source_type": "file",
+     "source_id": "bids/V3_keystone_bid.pdf",
+     "locator": "p.2",
+     "quote": "Startup, breaker setting and commissioning are by others; our field service is available at our published day rates."
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V3: price valid until 2026-12-30 (23 days from 2026-12-07)",
+   "value": {
+    "valid_until": "2026-12-30"
+   },
+   "confidence": 0.9,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "bids/V3_keystone_bid.pdf",
+     "locator": "p.2",
+     "quote": "This quote is valid for 30 days from the date above."
+    },
+    {
+     "source_type": "file",
+     "source_id": "bids/V3_keystone_bid.pdf",
+     "locator": "p.1",
+     "quote": "Date: 2026-11-30"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V4: estimated delivery 2027-03-15 (12 weeks ARO, PO 2026-12-21) meets need-by 2027-03-15",
+   "value": {
+    "est_delivery": "2027-03-15",
+    "meets_need_by": true
+   },
+   "confidence": 0.85,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "bids/V4_meridian_bid.pdf",
+     "locator": "p.2",
+     "quote": "Delivery: 12 weeks ARO."
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "claim": "V4: leveled total USD 1,268,000 (base 1,268,000 + allowances 0), over budget by USD 18,000",
+   "value": {
+    "leveled_usd": 1268000.0,
+    "over_budget": true
+   },
+   "confidence": 0.9,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "bids/V4_meridian_bid.pdf",
+     "locator": "p.1",
+     "quote": "Lump sum price: USD 1,268,000"
+    }
+   ],
+   "status": "deviation"
+  },
+  {
+   "claim": "V4: price valid until 2027-01-29 (53 days from 2026-12-07)",
+   "value": {
+    "valid_until": "2027-01-29"
+   },
+   "confidence": 0.9,
+   "citations": [
+    {
+     "source_type": "file",
+     "source_id": "bids/V4_meridian_bid.pdf",
+     "locator": "p.2",
+     "quote": "Validity: 60 days."
+    },
+    {
+     "source_type": "file",
+     "source_id": "bids/V4_meridian_bid.pdf",
+     "locator": "p.1",
+     "quote": "Date: 2026-11-30"
+    }
+   ],
+   "status": "ok"
+  }
+ ],
+ "recommendation": "Recommend V3 (Keystone Switchgear Co. (synthetic)): lowest leveled total USD 1,176,000 among bids that meet need-by 2027-03-15 and budget USD 1,250,000. Check spec compliance before award. V2 is lower (USD 1,096,000) but misses need-by.",
+ "confidence": 1.0,
+ "needs_human": false,
+ "reason_for_human": null,
+ "model": "gemini-3.8-flash",
+ "cost_usd": 0.0,
+ "latency_ms": 422,
+ "data": {
+  "package_id": "SWGR-480",
+  "budget_usd": 1250000.0,
+  "need_by": "2027-03-15",
+  "as_of": "2026-12-07",
+  "po_date": "2026-12-21",
+  "bids": [
+   {
+    "vendor_id": "V1",
+    "vendor_name": "Northgate Electrical Supply (synthetic)",
+    "path": "bids/V1_northgate_bid.pdf",
+    "base_usd": 1182000.0,
+    "exclusions": [
+     {
+      "scope": "Factory witness testing by Owner's representatives",
+      "allowance_scope": "factory witness testing",
+      "allowance_usd": 18000.0,
+      "page": 2,
+      "quote": "Factory witness testing by Owner's\nrepresentatives is not included and can be quoted separately on request."
+     }
+    ],
+    "leveled_usd": 1200000.0,
+    "lead_weeks": 11.0,
+    "lead_basis": "after_order",
+    "est_delivery": "2027-03-08",
+    "meets_need_by": true,
+    "over_budget": false,
+    "valid_until": "2027-01-29",
+    "warranty": "24 months from substantial completion",
+    "confidence": 1.0,
+    "unverified_items_dropped": 0
+   },
+   {
+    "vendor_id": "V2",
+    "vendor_name": "Brightline Power Systems (synthetic)",
+    "path": "bids/V2_brightline_bid.pdf",
+    "base_usd": 1096000.0,
+    "exclusions": [],
+    "leveled_usd": 1096000.0,
+    "lead_weeks": 20.0,
+    "lead_basis": "after_approved_drawings",
+    "est_delivery": "2027-06-14",
+    "meets_need_by": false,
+    "over_budget": false,
+    "valid_until": "2027-01-14",
+    "warranty": "18 months from shipment",
+    "confidence": 1.0,
+    "unverified_items_dropped": 0
+   },
+   {
+    "vendor_id": "V3",
+    "vendor_name": "Keystone Switchgear Co. (synthetic)",
+    "path": "bids/V3_keystone_bid.pdf",
+    "base_usd": 1149000.0,
+    "exclusions": [
+     {
+      "scope": "Freight to jobsite",
+      "allowance_scope": "freight to jobsite",
+      "allowance_usd": 12000.0,
+      "page": 2,
+      "quote": "Equipment is offered FOB factory. Freight to jobsite is by others."
+     },
+     {
+      "scope": "Startup, breaker setting and commissioning",
+      "allowance_scope": "startup and commissioning",
+      "allowance_usd": 15000.0,
+      "page": 2,
+      "quote": "Startup, breaker setting and commissioning are by others; our field service is available at our published day rates."
+     }
+    ],
+    "leveled_usd": 1176000.0,
+    "lead_weeks": 10.0,
+    "lead_basis": "after_order",
+    "est_delivery": "2027-03-01",
+    "meets_need_by": true,
+    "over_budget": false,
+    "valid_until": "2026-12-30",
+    "warranty": "24 months from substantial completion",
+    "confidence": 1.0,
+    "unverified_items_dropped": 0
+   },
+   {
+    "vendor_id": "V4",
+    "vendor_name": "Meridian Electric Works (synthetic)",
+    "path": "bids/V4_meridian_bid.pdf",
+    "base_usd": 1268000.0,
+    "exclusions": [],
+    "leveled_usd": 1268000.0,
+    "lead_weeks": 12.0,
+    "lead_basis": "after_order",
+    "est_delivery": "2027-03-15",
+    "meets_need_by": true,
+    "over_budget": true,
+    "valid_until": "2027-01-29",
+    "warranty": "24 months from substantial completion",
+    "confidence": 1.0,
+    "unverified_items_dropped": 0
+   }
+  ],
+  "recommended_vendor_id": "V3"
+ }
+}

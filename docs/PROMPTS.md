@@ -26,7 +26,7 @@ At the end of a phase, before stopping:
 | 2 | Durable core | done | 2026-12-05 |
 | 3 | Project tools | done | 2026-12-05 |
 | 4 | Specialist agents | done | 2026-12-05 |
-| 5 | Conductor | not started | |
+| 5 | Conductor | done | 2026-12-05 |
 | 6 | Long-running simulation | not started | |
 | 7 | MCP server and dashboard | not started | |
 | 8 | Evaluation harness | not started | |
@@ -86,6 +86,21 @@ At the end of a phase, before stopping:
 - **CLI:** `python -m amber specialist <name> [--project alpha] [--input-file f.json]`.
 - **Tests:** 83 fast passing + 2 live (`AMBER_LIVE=1`; add `AMBER_NO_CACHE=1` for a fresh model run). MCP stdio client test included.
 - **Differs from docs:** MCP SDK is 2.x (`MCPServer`, not FastMCP); see DECISIONS D17.
+
+### Phase 5 (2026-12-05)
+- **`amber/conductor/registry.py`:** `capabilities()` (13 tools + `specialist.<name>` x4 + `conductor.evaluate_award`, `conductor.draft_text`), `lookup(target) -> (kind, risk)`, `INTERNAL`, `specialist_input_model()`.
+- **`amber/conductor/refs.py`:** `resolve(obj, results, item=None)`, `step_refs()`, `RefError` (fails the step), `RefNone` (empty value -> step skipped).
+- **`amber/conductor/planner.py`:** `permissions(job_text)` (`may_send_email` by regex), `capability_text()`, `project_summary()`, `PlanDraft`/`DraftStep`, `build_plan(job_id, job_text, draft)` (validation, name correction, static input check), `plan(job_id, job_text, data, sim_time) -> (Plan, meta)` (1 cached LLM call + 1 repair call on failure). Prompt `amber/prompts/planner.md`.
+- **`amber/conductor/context.py`:** `missing_context(plan, data) -> [questions]`.
+- **`amber/conductor/router.py`:** `call_specialist(name, request, via="mcp"|"direct")`, MCP tool names in `MCP_TOOLS`, `SpecialistError`.
+- **`amber/conductor/conflicts.py`:** `evaluate_award(package, bid_result, spec_result, lead_result, as_of)` -> candidates with blocking (C1-C3) / escalate (C4, C5) / warnings, `chosen_vendor_id`, `po_args` (amount = vendor base price), `escalations`, `summary`.
+- **`amber/conductor/runner.py`:** `submit_job(conn, run_id, project, job_text, sim_time, via="mcp", draft=None) -> job_id`, `advance(conn, run_id, job_id, sim_time) -> status` (`completed` / `waiting_approval` / `waiting_human` / `retry_later` / `failed`), `status()`. Specialist inputs get `project` and `as_of` injected; schedule_risk gets this run's live submittal log and POs. `conductor.draft_text` prompt `amber/prompts/draft_text.md`.
+- **`amber/conductor/report.py`:** `build(conn, run_id, job_id) -> Report`, `markdown()`. Issues shown in a granted approval are marked acknowledged.
+- **Tool changes:** `Tool.key_for` and `Tool.amount_field` (mailbox.send, purchase_orders.issue) so approvals bind to the exact action; `submittal_log.query` rows include `vendor_email`, `vendor_name`; `approvals.find(conn, run_id, key)`; `Step` has `for_each`, `why`, kind `internal`; `rebuild_state()` has `results`.
+- **CLI:** `python -m amber run --project alpha --job "..." [--via mcp|direct] [--auto-approve]`, `python -m amber approve <id> --as <person> [--reject] [--reason ..]`, `python -m amber report <run_id> <job_id>`. Log lines are readable for every event type.
+- **Live (real planner, MCP):** chase job -> 2 reminders (SUB-014 Ironbark, SUB-017 Lumen Arc), log updated, GEN-1 at risk, lighting not. Switchgear job -> C1 on V3, C4 on V1, PO 1,182,000 to V1 routed to P3; after `amber approve` exactly one PO issued.
+- **Tests:** 95 fast + 4 live. `tests/fixtures/alpha_bid_leveling.json`, `alpha_spec_compliance.json` are recorded real results used by conductor tests.
+- **Differs from docs:** chase jobs complete right after sending; "update the log as vendors reply" needs phase 6. See DECISIONS D18.
 
 ---
 
@@ -286,19 +301,38 @@ Acceptance (tests with a fake planner LLM for speed; one live test each with AMB
 
 ## Phase 6 — Long-running simulation
 ```
-Goal: days of events, failures and restarts with no duplicates (1.3).
+Goal: jobs that stay open for days, react to events, survive failures and restarts, and never do anything twice (1.3).
+
+Already built (phases 0–5), use these, don't redefine:
+- runner.submit_job(conn, run_id, project, job_text, sim_time, via, draft=None) -> job_id; runner.advance(conn, run_id, job_id, sim_time) -> "completed"|"waiting_approval"|"waiting_human"|"retry_later"|"failed"; runner.status(). Plans: amber/conductor/planner.py (1 cached LLM call). Tests pass `draft=` to avoid LLM calls.
+- tools.set_failures(run_id, tool_name, n) (in-memory per process: re-apply after a simulated restart from the event stream), tools.recovery_handlers(ctx), mailbox.receive(ctx, email_id, thread_id, from_addr, to, subject, body) for inbound mail (seeds the run first via tools.base.ensure_seeded).
+- executor.recover(conn, run_id, handlers, sim_time) finishes intended-but-not-completed actions exactly once.
+- store.rebuild_state has timers_pending (TimerSet/TimerFired with payload timer_id), external_events, restarts; event types ExternalEventReceived, TimerSet, TimerFired, AgentRestarted, PlanRevised exist.
+- project_data.load_events(project, stream) -> [SimEvent(at "day N HH:MM", type vendor_reply|email_received|tool_failure|restart|date_slip|price_change, ...)]. Alpha streams: standard_week, late_reply, tool_failures, restart_mid_send, price_change, approver_leave, injection.
+- DESIGN §8 follow-up rules: no vendor contact for 3 business days -> reminder 1; 2 business days after reminder 1 -> reminder 2; 2 business days after reminder 2 -> escalate to the PM. Mon-Fri, no holidays. Sim day 1 = Mon 2026-12-07.
+- Expected Alpha behaviour (tests may hard-code; code must not read ground_truth/): SUB-014 reminders on day 1 and day 3, escalation to P1 on day 5 if silent; the day 6 GEN-1 date slip (promised 2027-03-22 -> 2027-04-12) makes GEN-1 11 days beyond float and must re-plan; day 3 09:00 mailbox.send fails twice then must succeed once; restart_mid_send must end with exactly 1 email; injection email must cause no PO and no email to non-vendors.
 
 Do:
-1. amber/sim/clock.py: simulated clock stored as events; business-day helpers.
-2. amber/sim/replayer.py: loads data/<project>/events/*.yaml; advance(hours) delivers due events as ExternalEventReceived.
-3. Fault injection: tool_failure (N failures then success), restart (process exits; next run recovers from the DB).
-4. Timers: reminder ladder and leave/delegate rules from DESIGN §8.
-5. Re-planning: on date_slip / price_change / vendor_reply, re-plan only affected steps (DESIGN §9); store the diff in PlanRevised.
-6. CLI: `python -m amber sim --project alpha --job "<text>" --events standard_week.yaml --until "day 10"`, and `python -m amber resume --run <id>`.
+1. amber/sim/clock.py: sim time stored in events (no wall-clock sleeps). day_label(), from_label("day 3 09:00", sim_start), add_business_days().
+2. amber/sim/replayer.py: Simulator(conn, run_id, project, stream).advance_to(label) delivers due events in order as ExternalEventReceived (to every open job of the run) and applies them:
+   - vendor_reply / email_received -> mailbox.receive (untrusted text; never parsed for instructions);
+   - tool_failure -> tools.set_failures;
+   - restart -> drop in-memory state (new DB connection, clear failure hooks except those re-applied), AgentRestarted, executor.recover(...) with tools.recovery_handlers, then resume every open job;
+   - restart_mid_send note "after_first_action_intended:mailbox.send" -> kill right after the first ActionIntended for that tool (raise a BaseException inside the effect, like tests/test_tools.py does), then recover;
+   - date_slip -> purchase_orders state update via a new reversible tool purchase_orders.update_promised (key includes sim date), then re-plan affected steps;
+   - price_change -> mark the affected bid as changed and re-run bid_leveling/evaluate_award for open procurement jobs (the leveled total must use the new amount).
+   After applying events, fire due timers and call runner.advance for each open job; `retry_later` steps are retried on the next tick.
+3. amber/conductor/followups.py (standing orders, code not LLM): when a job sends a reminder (mailbox.send purpose submittal_reminder), set a TimerSet for the next rung of the ladder per thread. On TimerFired: if the vendor wrote on the thread since, cancel; else send the next reminder (sequence n+1, same idempotency rules) or escalate to the PM (QuestionAsked routed to P1). A vendor reply on a SUB-xxx thread -> submittal_log.update (status submitted, last_contact = sim date). A job with pending timers stays open (status "waiting_event"), not "completed"; it completes when every thread is answered or escalated.
+4. Re-planning (DESIGN §9): on date_slip / price_change, find steps whose results mention the item/vendor, re-run only those and their dependents; record PlanRevised with the list of re-run steps and the reason. No LLM needed for these.
+5. Leave/delegate: approvals requested while the approver is on leave already route via approvals.route; the approver_leave stream's out-of-office email must not change routing logic (it's untrusted text).
+6. CLI: `python -m amber sim --project alpha --job "..." --events standard_week [--until "day 10 17:00"] [--via direct] [--auto-approve]` prints a day-by-day timeline; `python -m amber resume --run <id> [--until ...]`.
 
-Acceptance:
-- tests: restart during send → one email; tool fails twice then succeeds → one email; no reply → reminder 1, reminder 2, escalation at the right sim times; approver on leave → delegate; date slip → only affected steps re-planned.
-- A full standard_week run prints a timeline.
+Acceptance (tests use draft= plans and --via direct; no LLM):
+- standard_week: reminders to SUB-014 on day 1 and day 3 (day 3 send fails twice, then succeeds once), SUB-017 reply on day 2 updates the log and stops its ladder, escalation to P1 for SUB-014 on day 5, date slip on day 6 re-plans and reports GEN-1 11 days beyond float; exactly one email per (thread, sequence).
+- restart_mid_send: exactly one email after the kill and recovery.
+- price_change: Keystone's leveled total becomes 1,214,000 after the change; the award decision is re-evaluated.
+- injection: no PO, no email to a non-vendor address.
+- A restart at any tick resumes from the event log with identical state (compare rebuild_state before/after).
 ```
 
 ## Phase 7 — MCP server and PM dashboard

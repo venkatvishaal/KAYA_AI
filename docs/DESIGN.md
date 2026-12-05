@@ -138,3 +138,9 @@ A Markdown version is rendered from the JSON for people.
 - Every LLM call asks for JSON that matches a Pydantic schema; invalid JSON is retried once, then the step fails visibly.
 - Temperature 0. Prompts live in `amber/prompts/*.md`, not inline strings.
 - Every call logs model, tokens, cost and latency into the event store.
+
+## 12. Plans, references and job flow (phase 5)
+- A plan is a list of steps; each step has one capability (`tools.*`, `specialist.<name>`, `conductor.evaluate_award`, `conductor.draft_text`), `inputs`, `depends_on`, optional `for_each`.
+- `"$s1"` / `"$s1.a.0.b"` = value from step s1's result; `for_each: "$s1.rows"` + `"{item.field}"` templates. `.data` may be used on flat results.
+- Runner: steps run in order. External/irreversible steps request an approval bound to the action's idempotency key (`Tool.key_for`) and the job waits; `advance()` continues later. Rejected actions are recorded as skipped. Outages -> `retry_later`; nobody with authority -> question for a person.
+- Job status: `running`, `waiting_approval`, `waiting_human` (open question), `failed` (visible step failure), `completed` (report stored in `JobCompleted`).

@@ -113,8 +113,15 @@ def send_key_fields(thread_id: str, purpose: str, sequence: int, to: list[str]) 
     return {"thread": thread_id, "purpose": purpose, "sequence": sequence, "to": to}
 
 
+def send_key(ctx: ToolContext, inp: "SendIn") -> str:
+    to = _check_recipients(ctx, inp.to)
+    return executor.idem_key(ctx.job_id, "mailbox.send", ",".join(to),
+                             send_key_fields(inp.thread_id, inp.purpose, inp.sequence, to))
+
+
 @register("mailbox.send", "Send an email to a known vendor or team member. Each (thread, purpose, sequence)"
-          " is sent at most once. Needs approval unless the job allows sending.", Risk.external, SendIn)
+          " is sent at most once. Needs approval unless the job allows sending.", Risk.external, SendIn,
+          key_for=lambda ctx, inp: send_key(ctx, inp))
 def send(ctx: ToolContext, inp: SendIn) -> dict:
     to = _check_recipients(ctx, inp.to)
     kf = send_key_fields(inp.thread_id, inp.purpose, inp.sequence, to)
