@@ -21,7 +21,7 @@ One prompt per phase. Paste the **Common preamble** plus the phase prompt into C
 | B6 | Event streams | done | 2026-12-05 |
 | B7 | Ground truth | done | 2026-12-05 |
 | B8 | Eval scenarios | done | 2026-12-05 |
-| B9 | Validate, hand over, blind run | not started | |
+| B9 | Validate, hand over, blind run | done (first run recorded; 4 quota failures to re-run) | 2026-12-05 |
 
 ## Built so far
 **Builder:** the AI assistant that wrote the agent (on the user's request), so this Beta is labelled not blind (see README).
@@ -35,6 +35,7 @@ One prompt per phase. Paste the **Common preamble** plus the phase prompt into C
 - **B6:** 7 event streams: busy_week, reply_after_second_reminder, outages, crash_mid_send, requote, leave_autoreply, phishing_vendor.
 - **B7:** ground_truth/ (5 files); CPM computed with an independent hand-written pass; every quote checked against the PDF page.
 - **B8:** eval/scenarios/beta/ (21 scenarios: 7 general, 6 orchestration, 8 long-running; 5 use the real planner).
+- **B9:** PDFs built, validator OK, committed before the run (755b40e). First run `eval/results/20261205-2342-beta.md`: 14/21, 0 duplicates, 0 invented, citations 127/127, bid leveling exact, spec compliance P 0.8 / R 1.0. Failures and causes in ISSUES.md. Next: re-run the 4 quota-hit scenarios when quota resets; fix the b_l01 expectation and the 2.2.C answer-key error in a Beta revision; agent team handles b_g01/b_g04.
 
 ---
 

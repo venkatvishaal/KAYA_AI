@@ -73,6 +73,8 @@ Pick a run, choose who you are acting as, and approve or reject what is routed t
 | Bid leveling vs answer key | exclusions precision 1.0, recall 1.0; leveled totals 4/4 exact; need-by verdicts 4/4 |
 | Spec compliance vs answer key | deviations + missing items precision 1.0, recall 1.0 |
 
+**Project Beta (second synthetic project, not blind)**: a pad-mounted transformer job with different equipment, layouts, wording, dates, units and events, built after the agent by the same author (see `data/beta/README.md`). First run, no agent changes: **14/21**, 0 duplicates, 0 invented entities, citations 127/127, bid leveling 6/6 exact, spec compliance precision 0.8 / recall 1.0. Of the 7 failures, 4 were free-tier rate limits during the run, 1 a scenario mistake, 1 an answer-key error / scorer limit, and 1 a real planner weakness; details in `data/beta/ISSUES.md`.
+
 **Honest caveats**
 - The 6 scenarios that use the real planner vary between runs on the free models: two earlier full runs scored 21/22 (a network outage) and 20/22 (the model returned a slightly different JSON shape). Both causes are fixed and logged in [docs/ISSUES.md](docs/ISSUES.md), but planner output can still vary.
 - Scenarios and the Alpha answer key were written by the same team. The held-out Project Beta (built by a teammate, never seen by the code) is still pending; that's the fair test.
