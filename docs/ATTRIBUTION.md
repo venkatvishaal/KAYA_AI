@@ -29,7 +29,7 @@ Exact model names and versions used for the reported results are recorded in `ev
 | `fpdf2` | LGPL-3.0 | Synthetic PDF generation (used as an unmodified library) |
 | `PyYAML` | MIT | YAML |
 | `python-dotenv` | BSD-3-Clause | `.env` loading |
-| `streamlit` | Apache-2.0 | Dashboard |
+| `streamlit` | Apache-2.0 | PM dashboard (`dashboard/app.py`) |
 | `pytest` | MIT | Tests |
 | `pip-audit` | Apache-2.0 | Dependency vulnerability scan |
 | `psycopg` 3 | LGPL-3.0 | PostgreSQL driver (used as an unmodified library) |

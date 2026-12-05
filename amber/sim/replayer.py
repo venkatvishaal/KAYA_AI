@@ -150,10 +150,7 @@ class Simulator:
     def restart(self, reason: str) -> None:
         """The agent process dies and comes back: new connection, nothing in memory, recover from the log."""
         self.restarts += 1
-        try:
-            self.conn.close()
-        except Exception:  # the old connection may already be broken; we are replacing it anyway
-            pass
+        # A fresh connection models the new process; the old one belongs to the caller, so it isn't closed here.
         self.conn = db.connect()
         for job in self.open_jobs():
             store.append(self.conn, self.run_id, job, "AgentRestarted", {"reason": reason}, self.now)

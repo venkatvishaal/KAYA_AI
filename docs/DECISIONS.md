@@ -117,3 +117,11 @@ Format: **Context** (why we had to decide) · **Decision** · **Alternatives** �
   - Vendor price revisions reach bid leveling as cited `price_overrides`.
   - Crashes are simulated with a kill switch right after `ActionIntended`. Restart = new DB connection + `executor.recover` + resume.
 - **Consequences:** A full simulated week uses only the planner call(s) and an optional summary call. Restarts and outages are exactly-once by construction and covered by tests.
+
+### D20 — One service layer behind the MCP server and the dashboard (2026-12-05)
+- **Context:** Amber (over MCP) and a project manager (in the dashboard) must see and do exactly the same things.
+- **Decision:** `amber/service.py` holds every job operation: submit, view, approve/reject, answer, advance the clock, report, log. It validates inputs and raises `ServiceError` with short messages. `amber/server.py` (MCP) and `dashboard/app.py` (Streamlit) are thin wrappers around it.
+  - MCP tools always return one JSON object (lists are wrapped). Expected errors are raised as the SDK's `ToolError`, so the caller sees the reason; anything else is reported as "internal error (Type)", without tracebacks or connection strings.
+  - The dashboard is bound to 127.0.0.1 with usage stats off (`.streamlit/config.toml`). Only the person an approval is routed to gets Approve/Reject buttons. Vendor text is shown with `st.text`.
+  - A simulated restart no longer closes the caller's database connection; it opens its own.
+- **Consequences:** One place to test (`tests/test_server.py`). Dashboard data reads live in `dashboard/data.py` so they are testable without Streamlit.

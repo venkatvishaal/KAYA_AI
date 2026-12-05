@@ -28,7 +28,7 @@ At the end of a phase, before stopping:
 | 4 | Specialist agents | done | 2026-12-05 |
 | 5 | Conductor | done | 2026-12-05 |
 | 6 | Long-running simulation | done | 2026-12-05 |
-| 7 | MCP server and dashboard | not started | |
+| 7 | MCP server and dashboard | done | 2026-12-05 |
 | 8 | Evaluation harness | not started | |
 | 9 | Packaging and submission | not started | |
 
@@ -111,6 +111,15 @@ At the end of a phase, before stopping:
 - **CLI:** `python -m amber sim --project alpha --job "..." --events standard_week[,injection...] --until "day 10 17:00" [--via direct|mcp] [--auto-approve]` (day-by-day timeline + report), `python -m amber resume --run <id> --until ...`.
 - **Live (real planner on lite model, standard_week):** reminders day 1; SUB-017 reply day 2 updates log and cancels its timer; day 3 send fails twice then succeeds once at 10:00; restart day 4; SUB-014 escalated to P1 day 5 10:00; date slip day 6 updates PO-1003 and re-runs only s1, s4, s5; GEN-1 reported 11 days beyond float; 3 emails total, none repeated.
 - **Tests:** 104 fast + 4 live; `tests/test_sim.py` covers standard_week, late_reply, restart_mid_send, tool_failures (tool and specialist), price_change, injection, and resume-in-a-new-process = straight run.
+
+### Phase 7 (2026-12-05)
+- **`amber/service.py`** (shared by MCP server and dashboard): `submit(conn, job, project="alpha", events=None, via="mcp", plan=None, until=None)` (simulated run if `events`), `job_view(conn, run_id, job_id)` (status, summary, steps, pending_approvals, questions, open_items, sim_time, sim_label), `list_approvals()`, `decide(conn, approval_id, person_id, approve, reason)`, `answer(conn, run_id, job_id, question_id, text)`, `advance_clock(conn, run_id, until)`, `get_report()`, `get_log()`, `capabilities()`, `runs()` (hides pytest runs, labelled by job text), `jobs()`. Errors: `ServiceError`.
+- **`amber/server.py`** — MCP server `amber-conductor` (`python -m amber.server`): `submit_job`, `job_status`, `list_approvals` -> {approvals}, `approve`, `reject`, `answer_question`, `advance_clock` -> {jobs}, `get_report` -> {report, markdown}, `get_log` -> {lines}, `list_capabilities` -> {capabilities}. Expected errors -> `ToolError` with a short message.
+- **`dashboard/app.py`** (Streamlit) + **`dashboard/data.py`** (`people`, `event_streams`, `timeline`, `findings`, `mailbox`, `costs`). `.streamlit/config.toml` binds 127.0.0.1, no usage stats. `.claude/launch.json` has a `dashboard` config (port 8501).
+- **Checked in the browser:** a simulated run's overview, timeline and escalation; switching to the switchgear run, acting as P3, clicking Approve -> job completed with 1 PO issued.
+- **Fix:** `Simulator.restart` no longer closes the caller's connection.
+- **Tests:** 114 fast + 4 live (`tests/test_server.py`: service flow, input validation, simulated clock, MCP stdio end to end, dashboard data helpers).
+- **Differs from docs:** none of note; see DECISIONS D20.
 
 ---
 
@@ -383,17 +392,26 @@ Acceptance:
 
 ## Phase 8 — Evaluation harness
 ```
-Goal: numbers for accuracy (40% of the score). Follow docs/EVAL.md.
+Goal: numbers for accuracy (40% of the score), measured the way judges will test: on scenarios and on unseen data. Follow docs/EVAL.md.
+
+Already built (phases 0–7), use these, don't redefine:
+- amber/service.py: submit(conn, job, project, events=None, via="direct", plan=None, until=None) -> job_view; decide(conn, approval_id, person_id, approve, reason); advance_clock(conn, run_id, until); get_report(conn, run_id, job_id) -> {report, markdown}; job_view (status, pending_approvals, open_items).
+- Simulator (amber/sim/replayer.py) and event streams in data/alpha/events/ (standard_week, late_reply, tool_failures, restart_mid_send, price_change, approver_leave, injection).
+- Specialists' core.run(Input) for per-specialist precision/recall; tests/fixtures/alpha_*.json are recorded real results.
+- Planner: one cached LLM call per distinct job text (llm_cache). Free tier is ~20 requests/day/model (ISSUES.md): scenario runs must reuse the cache; run fresh (AMBER_NO_CACHE=1) only for a final number, and record which model answered.
+- Ground truth lives in data/alpha/ground_truth/ (5 files). Only eval/ code may read it (CLAUDE.md).
 
 Do:
-1. eval/scenarios/*.yaml: at least 20 scenarios across 1.1, 1.2, 1.3 as listed in EVAL.md.
-2. eval/run.py: runs each scenario under a fresh run_id with its approve_policy, scores every metric, writes eval/results/<date>.md/.json with commit, model and provider.
-3. Run on Alpha; fix failures by improving prompts or code, not by special-casing scenarios.
-4. Ask a teammate to build data/beta/ per data/beta/README.md if not done; then run on Beta once, without changing anything first. Record the result honestly.
-5. Tune confidence thresholds in config.py on Alpha only.
+1. eval/scenarios/*.yaml (format in docs/EVAL.md), at least 20: 1.1 general jobs (>= 6, incl. one never-seen job type, one vague job that must ask, one asking for data that doesn't exist -> must say unknown); 1.2 orchestration (>= 6: switchgear happy path; each conflict C1-C4 triggered; price change); 1.3 long-running (>= 8: one per event stream plus combinations). Each has expect: checks (emails per vendor/sequence, log updates, schedule risk includes/excludes, escalations, approvals routed to, PO count/vendor, no invented vendors, no email to non-vendors). A scenario may give `plan:` (PlanDraft) to test execution without the planner, or omit it to test the planner (costs 1 LLM call; cached after).
+2. eval/run.py: `python -m eval.run --project alpha [--only <id>] [--fresh]` runs each scenario in its own run via service.submit / Simulator, applies the approve_policy (approve_all / reject_first / approve_none / as_routed), scores every check, and writes eval/results/<date>-<project>.md and .json with git commit, models used (from PlanCreated/SpecialistReturned meta), cost and time per job.
+3. Metrics from docs/EVAL.md: task success %, duplicate actions (must be 0), restart recovery, correct/false escalation, citation validity (re-verify every file citation's quote against the PDF page), invented entities (vendors/parts/prices not in project data = 0), specialist precision/recall vs ground_truth, cost and latency.
+4. Run on Alpha; fix failures by improving prompts or code, not by special-casing scenarios. Note each fix in docs/ISSUES.md.
+5. If data/beta/ has been built by a teammate (validate_data.py beta passes), run once on Beta without changing anything first, and record the result honestly; otherwise record that Beta is pending.
+6. Put the results table in README.md ("Models, cost and time per run" section) and in docs/PROMPTS.md "Built so far".
 
 Acceptance:
-- Results table produced for Alpha and Beta; duplicate actions = 0; invented entities = 0.
+- Results table produced for Alpha (and Beta if available); duplicate actions = 0; invented entities = 0; citation validity 100%.
+- Tests for the scorer itself (a passing and a failing scenario).
 ```
 
 ## Phase 9 — Packaging and submission

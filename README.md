@@ -2,7 +2,7 @@
 
 A general-purpose construction agent for the Kaya AI Grand Challenge, Track 01 (challenges 1.1, 1.2 and 1.3). Give it a job in plain English. It plans the steps, calls specialist agents, catches when they disagree, asks a person before anything it can't undo, and keeps working across days of simulated events and restarts without repeating an action.
 
-> Status: planning. The quickstart, results and cost table will be filled in during phase 9.
+> Status: phases 0-7 built (agent, specialists, simulation, MCP server, dashboard). Evaluation numbers and the one-command demo come in phases 8-9.
 
 ## Docs
 | File | What's in it |
@@ -23,9 +23,9 @@ A general-purpose construction agent for the Kaya AI Grand Challenge, Track 01 (
 | Layer | Choice |
 |---|---|
 | Language | Python 3.12 |
-| LLMs (free tier) | Google Gemini `gemini-3.8-flash` (backup `gemini-3.5-flash`), several keys with automatic switching; Groq and Ollama as fallbacks |
+| LLMs (free tier) | Google Gemini `gemini-3.8-flash` (backups `gemini-3.5-flash`, `gemini-3.5-flash-lite`), several keys with automatic switching; Groq and Ollama as fallbacks |
 | LLM client | `openai` SDK against OpenAI-compatible endpoints |
-| Agent protocol | Model Context Protocol (`mcp` SDK, FastMCP, stdio) |
+| Agent protocol | Model Context Protocol (`mcp` SDK 2.x `MCPServer`, stdio) |
 | Database | PostgreSQL 18 via `psycopg` 3 — event log, outbox, approvals, mock mailbox |
 | Validation | `pydantic` v2 |
 | Documents | `pdfplumber`, `fpdf2` |
@@ -44,6 +44,34 @@ copy .env.example .env          # then add your free Gemini key(s) and a DB pass
 .venv\Scripts\python -m pytest
 ```
 The full one-command demo comes in phase 9.
+
+## Use it
+**Command line**
+```
+.venv\Scripts\python -m amber run --job "Get the 480 V switchgear package for Project Alpha ordered by 2027-03-15 within budget"
+.venv\Scripts\python -m amber approve <approval_id> --as P3
+.venv\Scripts\python -m amber sim --job "Chase every submittal more than a week late, update the log as vendors reply, and tell me which ones put the schedule at risk, you may send reminders" --events standard_week
+```
+
+**From Amber or any MCP client (e.g. Claude Desktop).** Add this to `claude_desktop_config.json` (use your own absolute paths):
+```json
+{
+  "mcpServers": {
+    "amber-conductor": {
+      "command": "C:\\path\\to\\KAYA_AI\\.venv\\Scripts\\python.exe",
+      "args": ["-m", "amber.server"],
+      "cwd": "C:\\path\\to\\KAYA_AI"
+    }
+  }
+}
+```
+Tools: `submit_job`, `job_status`, `list_approvals`, `approve`, `reject`, `answer_question`, `advance_clock`, `get_report`, `get_log`, `list_capabilities`. Each specialist is also its own MCP server: `python -m specialists.<bid_leveling|spec_compliance|lead_time|schedule_risk>.server`.
+
+**Project manager dashboard** (localhost only):
+```
+.venv\Scripts\streamlit run dashboard/app.py
+```
+Pick a run, choose who you are acting as, and approve or reject what is routed to you. Tabs: overview, approvals, plan, timeline, findings with sources, mailbox (vendor text shown as untrusted plain text), cost.
 
 ## Models, cost and time per run
 _Phase 8–9._
