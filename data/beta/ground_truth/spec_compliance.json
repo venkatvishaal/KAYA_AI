@@ -39,6 +39,10 @@
         {
           "req": "2.2.C",
           "note": "bayonet fusing not stated (dead-front, loop feed and tamper-resistant are stated)"
+        },
+        {
+          "req": "2.2.A",
+          "note": "UL classification of the fluid not stated (natural ester and less-flammable are stated)"
         }
       ]
     },
@@ -56,6 +60,10 @@
         {
           "req": "2.2.C",
           "note": "bayonet fusing not stated (dead-front, loop feed and tamper-resistant are stated)"
+        },
+        {
+          "req": "2.2.A",
+          "note": "UL classification of the fluid not stated (natural ester and less-flammable are stated)"
         }
       ]
     },
@@ -67,6 +75,10 @@
         {
           "req": "2.2.C",
           "note": "bayonet fusing not stated (dead-front, loop feed and tamper-resistant are stated)"
+        },
+        {
+          "req": "2.2.A",
+          "note": "UL classification of the fluid not stated (natural ester and less-flammable are stated)"
         }
       ],
       "note": "Compliant but written in other unit styles: '2,500 KVA', '65 deg C', warranty '3 years' (= 36 months)."
@@ -83,6 +95,10 @@
         {
           "req": "2.2.C",
           "note": "bayonet fusing not stated (dead-front, loop feed and tamper-resistant are stated)"
+        },
+        {
+          "req": "2.2.A",
+          "note": "UL classification of the fluid not stated (natural ester and less-flammable are stated)"
         }
       ]
     },
@@ -94,9 +110,14 @@
         {
           "req": "2.2.C",
           "note": "bayonet fusing not stated (dead-front, loop feed and tamper-resistant are stated)"
+        },
+        {
+          "req": "2.2.A",
+          "note": "UL classification of the fluid not stated (natural ester and less-flammable are stated)"
         }
       ]
     }
   },
-  "revision": "2026-12-05 r2: 2.2.C corrected after the first run (answer-key error found; see ISSUES.md). Data unchanged."
+  "revision": "2026-12-06 r3: strictness rule written down and applied to every requirement by reading the data, before running new agent code; adds 2.2.A missing (UL classified) for S11-S15. r2 added 2.2.C. Data unchanged.",
+  "strictness_rule": "Every feature, component, material or certification a requirement lists must be stated in the submittal. Parts implied by a rating string (e.g. 480Y implies wye), tolerances, test methods and reference conditions (e.g. 30 C ambient basis) need not be restated."
 }
