@@ -164,7 +164,7 @@ Goal: the blind result, recorded honestly.
 
 Do:
 1. `.venv\Scripts\python scripts\make_pdfs.py beta` then `.venv\Scripts\python scripts\validate_data.py beta` -> must pass.
-2. Commit everything on beta-data; merge into master (or open a PR). From here the agent team may read Beta.
+2. Commit everything on beta-data; merge into main (or open a PR). From here the agent team may read Beta.
 3. Run once, with no agent changes since the last Alpha run: `.venv\Scripts\python -m eval.run --project beta` (about 30 min on the free tier; if the quota runs out, note it and finish the next day with the cache).
 4. Fill data/beta/ISSUES.md "Blind run summary" and add one row per failed scenario (what was expected, what happened). Add the Beta numbers to the main README "Results" section next to Alpha's, without rounding up.
 5. Only after that: the agent team may fix failures, re-run Alpha and Beta, and record before/after.

@@ -140,7 +140,7 @@ At the end of a phase, before stopping:
 - **Fresh-clone test:** cloned to a temp folder, new venv, `pip install -e ".[dev]"`, copied `.env`, `amber doctor` OK, `amber demo --offline` OK (both jobs completed), `pytest` 120 passed. Caveat: the clone used this machine's Postgres, so the LLM cache was warm; an empty database makes about 9 free-tier extraction calls on the first run.
 
 ## Manual steps left for the team
-1. Create a public GitHub repo and push (`git remote add origin <url>`, `git push -u origin master`). Run the SECURITY.md §11 checklist first.
+1. Create a public GitHub repo and push (`git remote add origin <url>`, `git push -u origin main` (done: github.com/venkatvishaal/KAYA_AI)). Run the SECURITY.md §11 checklist first.
 2. Fill in the team table in README.md and docs/ATTRIBUTION.md; choose the division on Devpost.
 3. Record the demo video from docs/DEMO_SCRIPT.md (run `python -m amber demo` once first so the cache is warm).
 4. Design the deck from docs/DECK.md (screenshots: dashboard approvals tab, timeline, eval table).
