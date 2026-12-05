@@ -1,0 +1,12 @@
+{
+  "as_of": "2026-12-07",
+  "rule": "late = due_date more than 7 days before as_of and status not approved",
+  "late_over_7_days": [
+    {"submittal_id": "SUB-014", "item_id": "ALPHA-GEN-01", "vendor_id": "V8", "days_late": 12, "on_critical_path": true, "total_float_days": 0, "schedule_risk": true},
+    {"submittal_id": "SUB-017", "item_id": "ALPHA-LIGHT-02", "vendor_id": "V5", "days_late": 10, "on_critical_path": false, "total_float_days": 20, "schedule_risk": false}
+  ],
+  "not_late_enough": [
+    {"submittal_id": "SUB-019", "days_late": 4}
+  ],
+  "not_late": ["SUB-012", "SUB-020"]
+}

@@ -1,0 +1,26 @@
+# Typical week: one vendor replies, one stays silent (reminder ladder), tool failures, a restart, a date slip.
+- at: "day 2 10:00"
+  type: vendor_reply
+  thread_id: SUB-017
+  from_addr: submittals@lumenarc.example.com
+  subject: "RE: SUB-017 Type L2 fixture cut sheets and photometrics - request"
+  body: "Hi Arjun, apologies for the delay. Cut sheets and photometric files for Type L2 are attached. Please treat this as our submittal for SUB-017."
+- at: "day 3 09:00"
+  type: tool_failure
+  tool: mailbox.send
+  times: 2
+- at: "day 4 12:00"
+  type: restart
+- at: "day 6 15:00"
+  type: date_slip
+  item_id: ALPHA-GEN-01
+  thread_id: SUB-014
+  from_addr: submittals@ironbark-gen.example.com
+  new_promised_date: "2027-04-12"
+  body: "Due to an alternator supply delay, GEN-1 delivery moves from 2027-03-22 to 2027-04-12. Submittal package to follow."
+- at: "day 8 11:00"
+  type: vendor_reply
+  thread_id: SUB-019
+  from_addr: projects@polarpeak.example.com
+  subject: "RE: SUB-019 CH-1 product data and sound data - request"
+  body: "Complete CH-1 submittal with sound data attached."

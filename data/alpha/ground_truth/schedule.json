@@ -1,0 +1,24 @@
+{
+  "convention": "day offsets from sim_start 2026-12-07; date = sim_start + offset; finish-to-start; calendar days",
+  "project_finish_offset": 139,
+  "project_finish_date": "2027-04-25",
+  "critical_path": ["A000", "A100", "A110", "A120", "A900", "A910"],
+  "total_float_days": {
+    "A100": 0, "A110": 0, "A120": 0,
+    "A200": 3, "A210": 3, "A220": 3,
+    "A300": 55, "A310": 3,
+    "A400": 20, "A410": 20, "A420": 20,
+    "A500": 26, "A510": 26, "A520": 26,
+    "A900": 0, "A910": 0
+  },
+  "item_min_float_days": {
+    "ALPHA-GEN-01": 0, "ALPHA-SWGR-480-01": 3, "ALPHA-UPS-01": 3, "ALPHA-LIGHT-02": 20, "ALPHA-CHLR-01": 26
+  },
+  "date_slip_event": {
+    "event": "standard_week.yaml day 6: ALPHA-GEN-01 promised date 2027-03-22 -> 2027-04-12",
+    "A110_planned_finish": "2027-04-01",
+    "delay_beyond_plan_days": 11,
+    "new_project_finish_date": "2027-05-06",
+    "must_flag": true
+  }
+}

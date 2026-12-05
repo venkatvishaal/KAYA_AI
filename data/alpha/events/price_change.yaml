@@ -1,0 +1,13 @@
+- at: "day 3 14:00"
+  type: price_change
+  vendor_id: V3
+  new_amount_usd: 1187000
+  thread_id: BID-SWGR-480
+  from_addr: quotes@keystone-swgr.example.com
+  body: "Due to a copper surcharge, quote KSC-4471 is revised to USD 1,187,000. Other terms unchanged."
+- at: "day 25 09:00"
+  type: email_received
+  thread_id: BID-SWGR-480
+  from_addr: quotes@keystone-swgr.example.com
+  subject: "Quote KSC-4471 expired"
+  body: "Our quote KSC-4471 expired on 2026-12-30. A requote will be about 4% higher."

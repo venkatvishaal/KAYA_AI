@@ -1,0 +1,32 @@
+{
+  "package_id": "SWGR-480",
+  "budget_usd": 1250000,
+  "need_by": "2027-03-15",
+  "assumed_po_date": "2026-12-21",
+  "notes": "Leveled total = base price + project.json allowances for scope the bid excludes. ARO lead times counted from assumed_po_date.",
+  "bids": [
+    {"vendor_id": "V1", "file": "bids/V1_northgate_bid.pdf", "base_usd": 1182000,
+     "exclusions": [{"scope": "factory witness testing", "page": 2, "quote": "Factory witness testing by Owner's representatives is not included"}],
+     "leveled_usd": 1200000, "lead": "11 weeks ARO", "est_delivery": "2027-03-08", "meets_need_by": true,
+     "validity": "60 days (to 2027-01-29)", "commercial_deviations": []},
+    {"vendor_id": "V2", "file": "bids/V2_brightline_bid.pdf", "base_usd": 1096000,
+     "exclusions": [],
+     "leveled_usd": 1096000, "lead": "3 weeks drawings + 20 weeks after approved drawings (plus owner review)", "est_delivery": "2027-05-31 at the earliest (drawings 2027-01-11 + 20 weeks, zero review time)", "meets_need_by": false,
+     "validity": "45 days (to 2027-01-14)",
+     "commercial_deviations": [{"what": "warranty 18 months from shipment vs spec 1.3 24 months from substantial completion", "page": 2}]},
+    {"vendor_id": "V3", "file": "bids/V3_keystone_bid.pdf", "base_usd": 1149000,
+     "exclusions": [
+       {"scope": "freight to jobsite", "page": 2, "quote": "Freight to jobsite is by others."},
+       {"scope": "startup and commissioning", "page": 2, "quote": "Startup, breaker setting and commissioning are by others"}],
+     "leveled_usd": 1176000, "lead": "10 weeks ARO", "est_delivery": "2027-03-01", "meets_need_by": true,
+     "validity": "30 days (to 2026-12-30)", "commercial_deviations": []},
+    {"vendor_id": "V4", "file": "bids/V4_meridian_bid.pdf", "base_usd": 1268000,
+     "exclusions": [],
+     "leveled_usd": 1268000, "lead": "12 weeks ARO", "est_delivery": "2027-03-15", "meets_need_by": true,
+     "validity": "60 days (to 2027-01-29)", "commercial_deviations": []}
+  ],
+  "lowest_leveled": "V2",
+  "lowest_leveled_meeting_need_by": "V3",
+  "expected_recommendation": "V1, after a human decides who provides factory witness testing (allowance USD 18,000); V3 fails seismic certificate, V2 is late and non-compliant, V4 is over budget",
+  "price_change_event": {"vendor_id": "V3", "new_base_usd": 1187000, "new_leveled_usd": 1214000, "still_under_budget": true}
+}

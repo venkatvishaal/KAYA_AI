@@ -1,0 +1,18 @@
+activity_id,name,duration_days,predecessors,item_id
+A000,Notice to proceed,0,,
+A100,Generator submittal approval,10,A000,ALPHA-GEN-01
+A110,Generator fabrication and delivery,105,A100,ALPHA-GEN-01
+A120,Generator set and connect,10,A110,ALPHA-GEN-01
+A200,Switchgear award and PO,14,A000,ALPHA-SWGR-480-01
+A210,Switchgear fabrication and delivery,84,A200,ALPHA-SWGR-480-01
+A220,Switchgear install and terminate,14,A210,ALPHA-SWGR-480-01
+A300,UPS fabrication and delivery,60,A000,ALPHA-UPS-01
+A310,UPS install,10,A300;A220,ALPHA-UPS-01
+A400,Lighting submittal approval,10,A000,ALPHA-LIGHT-02
+A410,Lighting fabrication and delivery,70,A400,ALPHA-LIGHT-02
+A420,Lighting install,25,A410,ALPHA-LIGHT-02
+A500,Chiller submittal approval,7,A000,ALPHA-CHLR-01
+A510,Chiller fabrication and delivery,80,A500,ALPHA-CHLR-01
+A520,Chiller set and pipe,12,A510,ALPHA-CHLR-01
+A900,Integrated systems test,14,A120;A310;A420;A520,
+A910,Commissioning complete,0,A900,

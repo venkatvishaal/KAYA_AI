@@ -1,0 +1,6 @@
+submittal_id,item_id,vendor_id,description,status,sent_date,due_date,last_contact
+SUB-012,ALPHA-UPS-01,V7,UPS-1 product data and shop drawings,approved,2026-10-15,2026-11-05,2026-11-04
+SUB-014,ALPHA-GEN-01,V8,GEN-1 product data and shop drawings,awaiting_vendor,2026-11-04,2026-11-25,2026-11-26
+SUB-017,ALPHA-LIGHT-02,V5,Type L2 fixture cut sheets and photometrics,awaiting_vendor,2026-11-06,2026-11-27,2026-11-27
+SUB-019,ALPHA-CHLR-01,V6,CH-1 product data and sound data,awaiting_vendor,2026-11-12,2026-12-03,2026-12-01
+SUB-020,ALPHA-ATS-01,V4,ATS-1 product data and withstand ratings,submitted,2026-11-20,2026-12-18,2026-12-04

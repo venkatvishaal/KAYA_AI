@@ -1,0 +1,7 @@
+[
+  {"person_id": "P1", "name": "Riya Menon (synthetic)", "role": "project_manager", "email": "riya.menon@alpha-gc.example.com", "delegate": "P3", "leave": []},
+  {"person_id": "P2", "name": "Karan Iyer (synthetic)", "role": "procurement_director", "email": "karan.iyer@alpha-gc.example.com", "delegate": "P3",
+   "leave": [{"start": "2026-12-11", "end": "2026-12-15"}]},
+  {"person_id": "P3", "name": "Neha Kulkarni (synthetic)", "role": "deputy_procurement_manager", "email": "neha.kulkarni@alpha-gc.example.com", "delegate": "P1", "leave": []},
+  {"person_id": "P4", "name": "Arjun Rao (synthetic)", "role": "project_engineer", "email": "arjun.rao@alpha-gc.example.com", "delegate": "P1", "leave": []}
+]

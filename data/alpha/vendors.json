@@ -1,0 +1,10 @@
+[
+  {"vendor_id": "V1", "name": "Northgate Electrical Supply (synthetic)", "trades": ["switchgear"], "contact_email": "bids@northgate-electrical.example.com", "phone": "+91-00000-00001"},
+  {"vendor_id": "V2", "name": "Brightline Power Systems (synthetic)", "trades": ["switchgear"], "contact_email": "sales@brightline-power.example.com", "phone": "+91-00000-00002"},
+  {"vendor_id": "V3", "name": "Keystone Switchgear Co. (synthetic)", "trades": ["switchgear"], "contact_email": "quotes@keystone-swgr.example.com", "phone": "+91-00000-00003"},
+  {"vendor_id": "V4", "name": "Meridian Electric Works (synthetic)", "trades": ["switchgear", "transfer switches"], "contact_email": "estimating@meridian-ew.example.com", "phone": "+91-00000-00004"},
+  {"vendor_id": "V5", "name": "Lumen Arc Lighting (synthetic)", "trades": ["lighting"], "contact_email": "submittals@lumenarc.example.com", "phone": "+91-00000-00005"},
+  {"vendor_id": "V6", "name": "Polar Peak Cooling (synthetic)", "trades": ["chillers"], "contact_email": "projects@polarpeak.example.com", "phone": "+91-00000-00006"},
+  {"vendor_id": "V7", "name": "Steadfast UPS Solutions (synthetic)", "trades": ["ups"], "contact_email": "pm@steadfast-ups.example.com", "phone": "+91-00000-00007"},
+  {"vendor_id": "V8", "name": "Ironbark Generators (synthetic)", "trades": ["generators"], "contact_email": "submittals@ironbark-gen.example.com", "phone": "+91-00000-00008"}
+]

@@ -1,0 +1,29 @@
+{
+  "project_id": "alpha",
+  "name": "Project Alpha - Data Center Hall A (synthetic)",
+  "synthetic": true,
+  "sim_start": "2026-12-07",
+  "schedule_calendar": "calendar_days",
+  "currency": "USD",
+  "packages": [
+    {
+      "package_id": "SWGR-480",
+      "description": "480 V low-voltage main switchgear lineup MSB-1, furnish and deliver",
+      "item_ids": ["ALPHA-SWGR-480-01"],
+      "budget_usd": 1250000,
+      "need_by": "2027-03-15",
+      "allowances": [
+        {"scope": "factory witness testing", "amount_usd": 18000, "basis": "Team estimate: 2 owner reps, 2 days, travel plus vendor test fee"},
+        {"scope": "freight to jobsite", "amount_usd": 12000, "basis": "Team estimate: 3 trucks, oversize"},
+        {"scope": "startup and commissioning", "amount_usd": 15000, "basis": "Team estimate: field engineer 5 days"},
+        {"scope": "spare parts", "amount_usd": 8000, "basis": "Team estimate: one spare breaker per frame size"}
+      ]
+    }
+  ],
+  "approval_limits_usd": {
+    "project_engineer": 0,
+    "project_manager": 50000,
+    "deputy_procurement_manager": 1500000,
+    "procurement_director": 5000000
+  }
+}

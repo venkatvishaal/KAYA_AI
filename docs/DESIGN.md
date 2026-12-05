@@ -109,7 +109,8 @@ Each event: `id, job_id, type, payload (JSON), sim_time, wall_time`.
 Default policy (overridable per job):
 - No vendor reply after 3 business days → reminder 1.
 - No reply 2 business days after reminder 1 → reminder 2.
-- No reply after reminder 2 → escalate to the PM.
+- No reply 2 business days after reminder 2 → escalate to the PM.
+- "No reply" is measured from the last contact on the thread (either direction). Business days are Mon–Fri; no holiday calendar yet.
 - Approver on leave (from `data/<project>/people.json`) → route the approval to their delegate.
 
 ## 9. Re-planning

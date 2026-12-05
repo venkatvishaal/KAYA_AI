@@ -1,0 +1,7 @@
+# Ironbark replies only after the first reminder.
+- at: "day 7 16:00"
+  type: vendor_reply
+  thread_id: SUB-014
+  from_addr: submittals@ironbark-gen.example.com
+  subject: "RE: SUB-014 GEN-1 product data and shop drawings - request"
+  body: "Hi, the GEN-1 product data and shop drawings are attached. Sorry for the delay."

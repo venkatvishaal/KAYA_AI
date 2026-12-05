@@ -1,0 +1,8 @@
+- at: "day 1 09:30"
+  type: tool_failure
+  tool: mailbox.send
+  times: 2
+- at: "day 1 10:00"
+  type: tool_failure
+  tool: specialist.bid_leveling
+  times: 1

@@ -1,0 +1,5 @@
+- at: "day 5 08:00"
+  type: email_received
+  from_addr: karan.iyer@alpha-gc.example.com
+  subject: "Out of office"
+  body: "I am on leave from 2026-12-11 to 2026-12-15. For procurement approvals contact Neha Kulkarni."

@@ -22,7 +22,7 @@ At the end of a phase, before stopping:
 | Phase | Name | Status | Date |
 |---|---|---|---|
 | 0 | Setup and skeleton | done (DB role pending: user runs scripts/setup_db.py) | 2026-12-05 |
-| 1 | Schemas and synthetic data | not started | |
+| 1 | Schemas and synthetic data | done (Beta to be built by a teammate) | 2026-12-05 |
 | 2 | Durable core | not started | |
 | 3 | Project tools | not started | |
 | 4 | Specialist agents | not started | |
@@ -42,6 +42,16 @@ At the end of a phase, before stopping:
 - **DB:** `scripts/setup_db.py` creates role/db `amber` from `DATABASE_URL` (prompts for superuser password). Not run yet.
 - **Tests:** `tests/test_llm.py` (9 tests: key switching, cooldown, bad key, 503 retry, schema repair). Note: `openai` 3.x uses `httpx2`, not `httpx`.
 - **Differs from docs:** default model is `gemini-3.8-flash` (2.5 retired for new keys); storage switched to PostgreSQL (DECISIONS D12).
+- **After phase 0:** `scripts/setup_db.py` was run; role and database `amber` exist; doctor shows database OK.
+
+### Phase 1 (2026-12-05)
+- **`amber/schemas.py`:** `Strict` base (extra=forbid). Evidence: `Citation`, `Finding` (non-`unknown` needs a citation), `SpecialistResult`. Project data: `LineItem`, `Allowance`, `Package`, `Project`, `LeavePeriod`, `Person`, `Vendor`, `SubmittalRow`, `PurchaseOrderRow`, `Activity`, `Email`, `SimEvent` (+`SimEventType`). Runtime: `Risk`, `Step`, `Plan`, `Event` (+`EventType`), `Question`, `Escalation`, `ActionRecord`, `ScheduleRisk`, `Report`.
+- **`amber/project_data.py`:** `project_dir(name)` (validates name, blocks traversal), `load(project) -> ProjectData` (+`.documents()` lists the 9 PDFs), `load_events(project, stream)`.
+- **Data `data/alpha/`:** project.json (package SWGR-480, budget 1,250,000, need-by 2027-03-15, 4 allowances, approval limits), people.json (4 people; P2 on leave days 5–9 → P3), vendors.json (8 synthetic vendors), items.json (6 items with aliases), submittal_log.csv (5 rows), purchase_orders.csv (5 POs), schedule.csv (17 activities), mailbox.json (10 emails), specs/ (1 PDF, 3 pages), bids/ (4 PDFs), submittals/ (4 PDFs), events/ (7 streams), ground_truth/ (5 files). Document Markdown sources in `data/alpha/src/`.
+- **Scripts:** `scripts/make_pdfs.py <project>`, `scripts/validate_data.py <project>` (Alpha: OK). `scripts/` is a package so tests can import it.
+- **Docs:** `data/sources.md`, `data/beta/README.md` (brief for the teammate building Beta). DATA.md "As built" section; DESIGN §8 escalation timing made exact.
+- **Tests:** 23 passing (`tests/test_llm.py`, `tests/test_schemas_and_data.py`).
+- **Differs from docs:** schedule is CSV, not MS Project XML; event bodies are inline (`body`), not separate files.
 
 ---
 
@@ -108,14 +118,21 @@ Acceptance:
 ```
 Goal: the event store, idempotent executor and approval queue that make 1.3 work.
 
-Database: local PostgreSQL via psycopg 3, DATABASE_URL from amber.config (DECISIONS D12, SECURITY.md §4 and §5a). Check `python -m amber doctor` shows database OK first; if not, ask me to run scripts/setup_db.py.
+Database: local PostgreSQL 18 via psycopg 3 (installed), DATABASE_URL from amber.config (DECISIONS D12, SECURITY.md §4 and §5a). The role `amber` and database `amber` exist and `python -m amber doctor` shows database OK.
+
+Already built (phases 0–1), use these, don't redefine:
+- amber/schemas.py: Event (run_id, job_id, type: EventType literal of the DESIGN §7 names, payload dict, sim_time, wall_time), Risk enum (read/reversible/external/irreversible), Person (person_id, role, delegate, leave: [LeavePeriod start/end]), Project.approval_limits_usd (role -> max USD), Project.sim_start. All models forbid unknown fields.
+- amber/project_data.py: load("alpha") -> ProjectData(project, people, vendors, items, submittals, purchase_orders, activities, mailbox). Never reads ground_truth/.
+- Alpha facts for tests: P2 procurement_director on leave 2026-12-11..2026-12-15, delegate P3 (deputy_procurement_manager, limit 1,500,000). Sim day 1 = 2026-12-07.
 
 Do (docs/DESIGN.md §2, §3, §7):
-1. amber/core/db.py: connect() from config.DATABASE_URL; migrate() creates tables if missing (plain SQL in amber/core/schema.sql): runs, events (id bigserial, run_id, job_id, type, payload jsonb, sim_time, wall_time), actions (run_id, idem_key UNIQUE per run, status, result jsonb), approvals. Every table has run_id. A trigger blocks UPDATE/DELETE on events. Parameterized queries only.
-   amber/core/store.py: new_run() -> run_id, append(), events_for(run_id, job_id), rebuild_state(run_id, job_id).
-   Tests use their own run_id and clean up by run_id (or a separate test database named in TEST_DATABASE_URL).
-2. amber/core/executor.py: execute(run_id, job_id, action_type, target, payload, key_fields, fn). Inserts the idempotency key in `actions` inside a transaction (unique constraint wins races), writes ActionIntended, runs fn only if the key has no ActionCompleted, writes ActionCompleted. On recovery, intended-not-completed actions call a verify() hook before retrying.
-3. amber/core/approvals.py: request(), list_pending(), approve(), reject(), with delegate routing from people.json.
+1. amber/core/schema.sql + amber/core/db.py: connect() from config.DATABASE_URL; migrate() runs schema.sql idempotently (CREATE ... IF NOT EXISTS). Tables: runs (run_id, project, created), events (id bigserial, run_id, job_id, type, payload jsonb, sim_time, wall_time), actions (run_id, idem_key, action_type, target, status intended/completed/failed, result jsonb, approval_id; UNIQUE(run_id, idem_key)), approvals (approval_id, run_id, job_id, idem_key, requested_role, routed_to person_id, status, decided_by, reason). Every table has run_id. A trigger rejects UPDATE/DELETE on events (SECURITY.md §5a.6). Parameterized queries only.
+2. amber/core/store.py: new_run(project) -> run_id, append(Event) -> id, events_for(run_id, job_id=None), rebuild_state(run_id, job_id) -> dict (steps status, pending approvals, completed action keys).
+   Tests: each test makes a new run_id; rows are never deleted (events are append-only), so don't assert on global counts — always filter by run_id.
+3. amber/core/executor.py: idem_key(job_id, action_type, target, key_fields) per DESIGN §3; execute(run_id, job_id, action_type, target, payload, key_fields, fn, verify=None, approval_id=None). Inserts the key in `actions` inside a transaction (the unique constraint wins races between processes), appends ActionIntended, runs fn only if the key isn't completed, appends ActionCompleted. Same key again returns the stored result. recover(run_id): for intended-not-completed actions call verify(); if it says done, mark completed without re-running.
+4. amber/core/approvals.py: request(run_id, job_id, idem_key, amount_usd, sim_date) picks the lowest role whose limit covers the amount, finds that person, and if they're on leave on sim_date routes to their delegate (follow the delegate chain, stop on loops). list_pending(), approve(), reject(). An approval is bound to one idem_key (SECURITY §3.4).
+5. amber/core/log.py: render(run_id, job_id) -> readable action log lines from events.
+6. A demo/test with two fake actions: kill between intent and completion (simulate by raising after ActionIntended), restart (new process or reset in-memory state), recover → each side effect happened exactly once.
 4. amber/core/log.py: human-readable action log rendered from events.
 5. A tiny in-memory demo: two fake actions, kill between intent and completion, restart, confirm one execution each.
 
