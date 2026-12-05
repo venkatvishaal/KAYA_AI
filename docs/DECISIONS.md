@@ -79,3 +79,14 @@ Format: **Context** (why we had to decide) · **Decision** · **Alternatives** �
 - **Context:** Free-tier limits are the main risk (D2). The team has three Gemini keys.
 - **Decision:** `GEMINI_API_KEYS` holds a list; the client uses key 1 until it's rate-limited, then the next, then the backup model, then Groq/Ollama. `gemini-3.8-flash` is the default model, `gemini-3.5-flash` the backup (2.5 is retired for new keys).
 - **Consequences:** Fewer stalls during demos and eval runs. Each key should belong to a different teammate's account to stay within Google's terms.
+
+### D14 — Per-action Postgres advisory lock plus verify-before-retry (2026-12-05)
+- **Context:** "Never do the same thing twice" must hold across crashes and when two processes (conductor, MCP server, dashboard-triggered approvals) touch the same action.
+- **Decision:** Each side effect takes a session-level `pg_try_advisory_lock` on (run_id, idem_key). Postgres releases it automatically if the process dies. If an earlier attempt exists (intended or failed), the tool's `verify()` checks whether the effect already happened before running it again. After `ACTION_MAX_ATTEMPTS` (5) failures the action is escalated, not retried.
+- **Alternatives:** row lock held during the side effect (a crash would roll back the intent record); no lock (two processes could both send).
+- **Consequences:** Exactly-once effects as long as each tool supplies a good `verify()`. Tools without `verify()` are retried after a crash and could repeat; every external or irreversible tool must therefore implement it (phase 3).
+
+### D15 — Approval routing by authority limit, then leave, then delegate (2026-12-05)
+- **Context:** Approvals must go to someone with authority who is actually available (Alpha: director on leave days 5–9).
+- **Decision:** Pick the lowest role whose limit covers the amount (roles with limit 0 never approve; no amount = lowest approving role). If that person is on leave or lacks authority, follow their delegate chain. If nobody qualifies, raise `NoApproverAvailable` so the job escalates instead of routing to someone without authority. Only the routed person may decide, once; an approval is bound to one idempotency key.
+- **Consequences:** Safe and predictable. A real deployment may want an "acting role" override; out of scope.

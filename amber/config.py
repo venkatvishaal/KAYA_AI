@@ -37,3 +37,4 @@ LLM_MAX_TRIES_PER_ENDPOINT = 3
 RATE_LIMIT_COOLDOWN_S = 60
 JOB_MAX_STEPS = 50
 JOB_MAX_LLM_CALLS = 100
+ACTION_MAX_ATTEMPTS = 5  # after this many failed tries a side effect is escalated, not retried

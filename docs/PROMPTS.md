@@ -23,7 +23,7 @@ At the end of a phase, before stopping:
 |---|---|---|---|
 | 0 | Setup and skeleton | done (DB role pending: user runs scripts/setup_db.py) | 2026-12-05 |
 | 1 | Schemas and synthetic data | done (Beta to be built by a teammate) | 2026-12-05 |
-| 2 | Durable core | not started | |
+| 2 | Durable core | done | 2026-12-05 |
 | 3 | Project tools | not started | |
 | 4 | Specialist agents | not started | |
 | 5 | Conductor | not started | |
@@ -52,6 +52,16 @@ At the end of a phase, before stopping:
 - **Docs:** `data/sources.md`, `data/beta/README.md` (brief for the teammate building Beta). DATA.md "As built" section; DESIGN §8 escalation timing made exact.
 - **Tests:** 23 passing (`tests/test_llm.py`, `tests/test_schemas_and_data.py`).
 - **Differs from docs:** schedule is CSV, not MS Project XML; event bodies are inline (`body`), not separate files.
+
+### Phase 2 (2026-12-05)
+- **Database:** `amber/core/schema.sql` (tables `runs`, `events`, `actions`, `approvals`; triggers make `events` append-only incl. TRUNCATE), `amber/core/db.py` `connect()`, `migrate()` (advisory-locked, idempotent). CLI `python -m amber migrate`.
+- **`amber/core/store.py`:** `new_run(conn, project, sim_start, note=None) -> run_id`, `get_run()`, `append(conn, run_id, job_id, type, payload, sim_time) -> id` (type validated), `events_for(conn, run_id, job_id=None) -> list[Event]`, `rebuild_state(conn, run_id, job_id) -> dict` (status, goal, plan, plan_version, steps, actions_completed/intended/failed, approvals_pending/decided, questions_open, timers_pending, conflicts, external_events, restarts, last_sim_time).
+- **`amber/core/executor.py`:** `idem_key()`, `needs_approval(risk, preapproved_external)`, `execute(...)`, `run_keyed(...)` (same with a precomputed key), `pending_actions()`, `recover()`. Exceptions `ApprovalRequired`, `ActionBusy`, `ActionGaveUp`. Per-key Postgres session advisory lock (released automatically if the process dies), outbox row in `actions` (PK run_id+idem_key), verify-before-retry, `config.ACTION_MAX_ATTEMPTS = 5`. New event type `ActionFailed`.
+- **`amber/core/approvals.py`:** `on_leave()`, `route(people, limits, amount, day) -> (role, person_id, reason)` (lowest role whose limit covers the amount; roles with limit 0 never approve; follows delegate chain past leave or too-low limits; raises `NoApproverAvailable`), `request()` (idempotent per key), `approve()`/`reject()` (only the routed person; only once), `list_pending()`, `is_approved()`.
+- **`amber/core/log.py`:** `render(conn, run_id, job_id=None)` → lines like `day 1 09:00  [J1]  done: mailbox.send -> V8`. CLI `python -m amber log <run_id> [--job J]`.
+- **Tests:** 39 passing. `tests/conftest.py` fixtures `conn`, `run_id`, helper `sim(day, hh, mm)`; DB tests skip if Postgres is down. Test rows stay in the DB (append-only), always filter by run_id.
+- **Alpha routing facts:** emails → P1; PO 1.2M → P3 (deputy limit 1.5M); 2M on day 1 → P2; 2M during P2's leave → `NoApproverAvailable` (escalate).
+- **Differs from docs:** see DECISIONS D14, D15.
 
 ---
 
@@ -133,8 +143,6 @@ Do (docs/DESIGN.md §2, §3, §7):
 4. amber/core/approvals.py: request(run_id, job_id, idem_key, amount_usd, sim_date) picks the lowest role whose limit covers the amount, finds that person, and if they're on leave on sim_date routes to their delegate (follow the delegate chain, stop on loops). list_pending(), approve(), reject(). An approval is bound to one idem_key (SECURITY §3.4).
 5. amber/core/log.py: render(run_id, job_id) -> readable action log lines from events.
 6. A demo/test with two fake actions: kill between intent and completion (simulate by raising after ActionIntended), restart (new process or reset in-memory state), recover → each side effect happened exactly once.
-4. amber/core/log.py: human-readable action log rendered from events.
-5. A tiny in-memory demo: two fake actions, kill between intent and completion, restart, confirm one execution each.
 
 Acceptance:
 - tests: same key twice → one side effect; crash between intent and completion → exactly one side effect after recovery; state rebuilt from events equals state before restart; approval to an approver on leave goes to the delegate.
@@ -144,15 +152,37 @@ Acceptance:
 ```
 Goal: risk-tagged tools over the project data.
 
-Do:
-1. amber/tools/base.py: a Tool has name, risk (DESIGN §2), input/output schemas, run(). A registry lists them.
-2. Tools: mailbox (list_threads, read, draft [reversible], send [external, via executor]), files (list, read_pdf_pages with page numbers), submittal_log (query, update [reversible, stores before value]), purchase_orders (query, issue [irreversible]), schedule (load, critical_path, float_for(item_id)).
-3. schedule.py: CPM forward/backward pass in plain Python; supports finish-to-start with lag at least.
-4. items.py: resolve(alias) -> LineItem using items.json aliases, with fuzzy match only as a suggestion that needs confirmation (confidence < 0.7).
-5. Mock mailbox is stored in Postgres (tables with run_id); send() is idempotent through the executor; injected failures come later from the simulator, so add a failure hook now.
+Already built (phases 0–2), use these, don't redefine:
+- amber/project_data.py: load(project) -> ProjectData (.project, .people, .vendors, .items, .submittals, .purchase_orders, .activities, .mailbox, .documents(), .root); load_events().
+- amber/core/db.py: connect() (autocommit, dict rows; use `with conn.transaction():`), migrate() runs amber/core/schema.sql (add new tables there with CREATE TABLE IF NOT EXISTS, every table has run_id).
+- amber/core/store.py: new_run(conn, project, sim_start) -> run_id, append(conn, run_id, job_id, type, payload, sim_time), events_for(), rebuild_state(), get_run().
+- amber/core/executor.py: execute(conn, run_id, job_id, action_type, target, payload, key_fields, fn, *, risk, sim_time, approval_id=None, preapproved_external=False, verify=None) -> dict. fn(payload)->dict does the effect; verify(payload)->dict|None says whether it already happened. Raises ApprovalRequired / ActionBusy / ActionGaveUp. idem_key(job_id, action_type, target, key_fields). recover(conn, run_id, handlers={action_type: (fn, verify)}, sim_time).
+- amber/core/approvals.py: request(conn, run_id, job_id, idem_key, summary, amount_usd, people, limits, sim_time) -> approval_id; approve()/reject(conn, approval_id, decided_by, sim_time); route(); list_pending(); is_approved().
+- amber/schemas.py: Risk, Citation, LineItem, Activity, Email, SubmittalRow, PurchaseOrderRow.
+- tests/conftest.py: fixtures `conn`, `run_id` (fresh run for project alpha, sim_start 2026-12-07) and helper sim(day, hh, mm) -> datetime.
 
-Acceptance:
-- tests: CPM on a hand-checked 6-activity network; float for the two late submittals in Alpha matches ground truth; send() twice with the same key sends once; issue() refuses to run without an approval id.
+Do:
+1. amber/tools/base.py: Tool = name, description, risk (Risk), input model, output model, run(ctx, input). ctx holds conn, run_id, job_id, project data, sim_time and approval_id/preapproved flags. Registry: register(), get(name), list() returning name/description/risk/input JSON schema (the planner in phase 5 reads this). Risk comes from the tool definition only.
+2. Run-scoped state in Postgres (add to schema.sql): mailbox_messages (run_id, email_id, thread_id, from_addr, to jsonb, sent_at, subject, body, direction in/out), submittal_state (run_id, submittal_id, row jsonb, updated_sim_time), po_issued (run_id, po_number, ...). On first use in a run, seed them from project_data (mailbox.json, submittal_log.csv).
+3. Tools:
+   - mailbox.list_threads [read], mailbox.read_thread [read], mailbox.draft [reversible], mailbox.send [external → executor.execute with key_fields e.g. {thread, purpose, reminder_no}; verify() checks mailbox_messages for the same idem key]. Recipients must be in vendors.json or people.json (SECURITY §2.5); reject anything else.
+   - files.list [read], files.read_pdf(path, pages=None) -> list of {page, text} using pdfplumber; paths must resolve inside data/<project>/ (SECURITY §4.2), size/page limits (SECURITY §4.3).
+   - submittal_log.query [read] (filters: status, late_by_days >= N as of sim date), submittal_log.update [reversible, records before/after in the event payload].
+   - purchase_orders.query [read], purchase_orders.issue [irreversible, needs approval_id; amount from input, vendor must exist].
+   - schedule.cpm [read], schedule.float_for(item_id) [read].
+4. amber/tools/schedule.py: CPM forward/backward pass in plain Python; finish-to-start with optional lag ("A100+5"); returns ES/EF/LS/LF/total float per activity, project finish offset, critical path; date = sim_start + offset.
+5. amber/tools/items.py: resolve(text) -> (LineItem | None, confidence). Exact alias/id match (case/space-insensitive) = 1.0; fuzzy (difflib) only as a suggestion with confidence < 0.7.
+6. Failure hook: a per-run dict of {tool_name: remaining_failures} that the simulator (phase 6) will set; when > 0 the tool raises ToolUnavailable before doing anything.
+7. Every tool result that states a fact includes Citations (source_id like "submittal_log.csv#SUB-014", "schedule.csv#A110", "bids/V1_northgate_bid.pdf" + locator "p.2").
+
+Acceptance (tests; tool code must not read ground_truth/, tests may hard-code expected values):
+- CPM on a hand-checked 6-activity network incl. a lag.
+- Alpha CPM: finish offset 139 (2027-04-25); total float A100=0, A400=20, A200=3, A500=26; critical path A000-A100-A110-A120-A900-A910.
+- submittal_log.query late_by_days>=7 on day 1 returns exactly SUB-014 and SUB-017.
+- mailbox.send twice with the same key sends once; send to an address not in vendors/people is rejected; send with the failure hook set to 2 fails twice then succeeds once.
+- purchase_orders.issue refuses without an approved approval bound to it.
+- files.read_pdf rejects "../" and absolute paths; V2 product data page 1 contains "50 kA".
+- items.resolve("msb-1") -> ALPHA-SWGR-480-01 with 1.0.
 ```
 
 ## Phase 4 — Specialist agents

@@ -56,9 +56,24 @@ def main() -> int:
     p = argparse.ArgumentParser(prog="amber")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("doctor", help="check Python, LLM keys and database")
+    sub.add_parser("migrate", help="create or update database tables")
+    lg = sub.add_parser("log", help="print the action log of a run")
+    lg.add_argument("run_id")
+    lg.add_argument("--job")
     args = p.parse_args()
     if args.cmd == "doctor":
         return doctor()
+    if args.cmd == "migrate":
+        from amber.core import db
+        with db.connect() as conn:
+            db.migrate(conn)
+        print("database schema up to date")
+        return 0
+    if args.cmd == "log":
+        from amber.core import db, log
+        with db.connect() as conn:
+            print("\n".join(log.render(conn, args.run_id, args.job)))
+        return 0
     return 2
 
 

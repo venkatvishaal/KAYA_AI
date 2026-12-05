@@ -77,6 +77,9 @@ key = sha256(job_id | action_type | target | normalized_payload_fields)
 - `normalized_payload_fields` are the fields that define "the same action", e.g. for a reminder: vendor + submittal id + reminder number.
 - The executor writes `ActionIntended(key)` before acting and `ActionCompleted(key)` after. On restart, an intended-but-not-completed action is checked against the mock system (did the email land?) before retrying.
 - A second request with the same key returns the first result.
+- Each attempt holds a Postgres session advisory lock on (run_id, key); a second process gets `ActionBusy`. A crash releases the lock automatically.
+- Failed attempts are recorded (`ActionFailed`) and retried; after `ACTION_MAX_ATTEMPTS` the action is escalated.
+- Every `external` or `irreversible` tool must provide `verify(payload)` so a retry after a crash can confirm the effect instead of repeating it (DECISIONS D14).
 
 ## 4. Confidence policy
 - Specialists compute confidence from evidence, not from asking the LLM "how sure are you". Example: share of required spec fields found with an exact quote; agreement between two extraction passes.
@@ -101,7 +104,7 @@ key = sha256(job_id | action_type | target | normalized_payload_fields)
 A conflict never blocks silently: it creates an `Escalation` in the approval queue with both findings side by side.
 
 ## 7. Events (append-only)
-`JobSubmitted, PlanCreated, PlanRevised, QuestionAsked, QuestionAnswered, StepStarted, StepCompleted, StepFailed, SpecialistCalled, SpecialistReturned, ConflictDetected, ApprovalRequested, ApprovalGranted, ApprovalRejected, ActionIntended, ActionCompleted, ExternalEventReceived, TimerSet, TimerFired, JobCompleted, AgentRestarted`
+`JobSubmitted, PlanCreated, PlanRevised, QuestionAsked, QuestionAnswered, StepStarted, StepCompleted, StepFailed, SpecialistCalled, SpecialistReturned, ConflictDetected, ApprovalRequested, ApprovalGranted, ApprovalRejected, ActionIntended, ActionCompleted, ActionFailed, ExternalEventReceived, TimerSet, TimerFired, JobCompleted, AgentRestarted`
 
 Each event: `id, job_id, type, payload (JSON), sim_time, wall_time`.
 
