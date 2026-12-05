@@ -1,0 +1,10 @@
+{
+  "as_of": "2027-01-11",
+  "rule": "late = due_date more than 7 days before as_of and status not approved",
+  "late_over_7_days": [
+    {"submittal_id": "SUB-101", "item_id": "BETA-FP-02", "vendor_id": "S21", "days_late": 14, "on_critical_path": true, "total_float_days": 0, "schedule_risk": true},
+    {"submittal_id": "SUB-102", "item_id": "BETA-AHU-03", "vendor_id": "S20", "days_late": 11, "on_critical_path": false, "total_float_days": 29, "schedule_risk": false}
+  ],
+  "not_late_enough": [{"submittal_id": "SUB-103", "days_late": 4}],
+  "not_late": ["SUB-104", "SUB-105", "SUB-106", "SUB-107"]
+}

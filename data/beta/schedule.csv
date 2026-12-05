@@ -1,0 +1,21 @@
+activity_id,name,duration_days,predecessors,item_id
+B000,Notice to proceed,0,,
+B200,Transformer award and PO,14,B000,BETA-XFMR-01
+B210,Transformer fabrication and delivery,98,B200,BETA-XFMR-01
+B220,Transformer set and terminate,10,B210,BETA-XFMR-01
+B700,Permanent power energization,3,B220,
+B300,AHU submittal approval,10,B000,BETA-AHU-03
+B310,AHU fabrication and shipment,72,B300,BETA-AHU-03
+B320,AHU set and connect,14,B310,BETA-AHU-03
+B400,Fire pump submittal approval,14,B000,BETA-FP-02
+B410,Fire pump fabrication and delivery,90,B400,BETA-FP-02
+B420,Fire pump install and test,21,B410,BETA-FP-02
+B500,Boiler supply,42,B000,BETA-BOIL-01
+B510,Boiler install,20,B500,BETA-BOIL-01
+B520,Boiler startup,7,B510,BETA-BOIL-01
+B600,Cooling tower resubmittal approval,10,B000,BETA-CT-01
+B610,Cooling tower delivery,80,B600,BETA-CT-01
+B620,Cooling tower rigging and piping,12,B610,BETA-CT-01
+B800,Life safety acceptance test,14,B420;B700,
+B810,HVAC test and balance,14,B320;B520;B620;B700,
+B900,Certificate of occupancy inspection,5,B800;B810,

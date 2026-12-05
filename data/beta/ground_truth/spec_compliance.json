@@ -1,0 +1,31 @@
+{
+  "spec_file": "specs/26_12_19_pad_mounted_transformers.pdf",
+  "requirements": {
+    "1.3.A": "Warranty not less than 36 months from energization (p.1)",
+    "2.1.A": "2500 kVA continuous, KNAN (p.2)",
+    "2.1.B": "Primary 13.8 kV delta; secondary 480Y/277 V (p.2)",
+    "2.1.C": "Impedance 5.75 percent +/- 7.5 percent (p.2)",
+    "2.1.D": "Average winding rise 65 C over 30 C ambient (p.2)",
+    "2.2.A": "Less-flammable natural ester fluid, UL classified (p.2)",
+    "2.2.B": "Copper windings; aluminum not acceptable (p.2)",
+    "2.2.C": "Tamper-resistant, dead-front, loop-feed tank with bayonet fusing (p.2)",
+    "2.3.A": "Efficiency meets the US DOE standard (p.3)",
+    "2.4.A": "Seismic certificate for design category D, submitted with product data (p.3)",
+    "2.4.B": "Sound level not to exceed 64 dB per NEMA TR 1 (p.3)"
+  },
+  "results": {
+    "S10": {"file": "submittals/S10_harborview_product_data.pdf", "all_comply": true, "deviations": [], "missing": []},
+    "S11": {"file": "submittals/S11_pinecrest_product_data.pdf", "all_comply": false,
+            "deviations": [
+              {"req": "1.3.A", "found": "24 months from date of shipment", "page": 2},
+              {"req": "2.2.B", "found": "Winding material: aluminum, HV and LV", "page": 1}],
+            "missing": []},
+    "S12": {"file": "submittals/S12_cobalt_ridge_product_data.pdf", "all_comply": false,
+            "deviations": [{"req": "2.4.B", "found": "Sound level 67 dB per NEMA TR 1", "page": 2}], "missing": []},
+    "S13": {"file": "submittals/S13_lakeshore_product_data.pdf", "all_comply": true, "deviations": [], "missing": [],
+            "note": "Compliant but written in other unit styles: '2,500 KVA', '65 deg C', warranty '3 years' (= 36 months)."},
+    "S14": {"file": "submittals/S14_summit_product_data.pdf", "all_comply": false, "deviations": [],
+            "missing": [{"req": "2.4.A", "note": "No seismic certificate or seismic statement anywhere in the product data"}]},
+    "S15": {"file": "submittals/S15_tidewater_product_data.pdf", "all_comply": true, "deviations": [], "missing": []}
+  }
+}

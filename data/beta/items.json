@@ -1,0 +1,12 @@
+[
+  {"item_id": "BETA-XFMR-01", "description": "2500 kVA pad-mounted transformer T-1, 13.8 kV - 480Y/277 V", "aliases": ["T-1", "XFMR-1", "Pad Transformer 1", "2.5 MVA transformer"],
+   "spec_section": "26 12 19", "schedule_activity_ids": ["B200", "B210", "B220"], "po_number": null, "package": "XFMR-PAD"},
+  {"item_id": "BETA-AHU-03", "description": "Air handling unit AHU-3, 24,000 cfm", "aliases": ["AHU-3", "AHU 3", "Air Handler 3"],
+   "spec_section": "23 73 13", "schedule_activity_ids": ["B300", "B310", "B320"], "po_number": "PO-2101", "package": null},
+  {"item_id": "BETA-FP-02", "description": "Electric fire pump FP-2, 1000 gpm", "aliases": ["FP-2", "Fire Pump 2"],
+   "spec_section": "21 31 13", "schedule_activity_ids": ["B400", "B410", "B420"], "po_number": "PO-2102", "package": null},
+  {"item_id": "BETA-BOIL-01", "description": "Condensing boilers B-1 and B-2", "aliases": ["B-1", "B-2", "Boiler 1"],
+   "spec_section": "23 52 16", "schedule_activity_ids": ["B500", "B510", "B520"], "po_number": "PO-2103", "package": null},
+  {"item_id": "BETA-CT-01", "description": "Cooling tower CT-1, 600 tons", "aliases": ["CT-1", "Cooling Tower 1"],
+   "spec_section": "23 65 00", "schedule_activity_ids": ["B600", "B610", "B620"], "po_number": "PO-2104", "package": null}
+]

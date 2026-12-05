@@ -1,0 +1,8 @@
+[
+  {"person_id": "Q1", "name": "Meera Pillai (synthetic)", "role": "project_manager", "email": "meera.pillai@riverside-gc.example.com", "delegate": "Q3", "leave": []},
+  {"person_id": "Q2", "name": "Hannah Brooks (synthetic)", "role": "construction_director", "email": "hannah.brooks@riverside-gc.example.com", "delegate": "Q5",
+   "leave": [{"start": "2027-01-13", "end": "2027-01-19"}]},
+  {"person_id": "Q3", "name": "Tomas Reyes (synthetic)", "role": "procurement_manager", "email": "tomas.reyes@riverside-gc.example.com", "delegate": "Q2", "leave": []},
+  {"person_id": "Q4", "name": "Kofi Mensah (synthetic)", "role": "project_engineer", "email": "kofi.mensah@riverside-gc.example.com", "delegate": "Q1", "leave": []},
+  {"person_id": "Q5", "name": "Ingrid Larsen (synthetic)", "role": "vp_operations", "email": "ingrid.larsen@riverside-gc.example.com", "delegate": "Q2", "leave": []}
+]

@@ -1,0 +1,31 @@
+{
+  "project_id": "beta",
+  "name": "Project Beta - Riverside Medical Office Building (synthetic)",
+  "synthetic": true,
+  "sim_start": "2027-01-11",
+  "schedule_calendar": "calendar_days",
+  "currency": "USD",
+  "packages": [
+    {
+      "package_id": "XFMR-PAD",
+      "description": "2500 kVA pad-mounted transformer T-1, 13.8 kV to 480Y/277 V, furnish and deliver",
+      "item_ids": ["BETA-XFMR-01"],
+      "budget_usd": 410000,
+      "need_by": "2027-05-03",
+      "allowances": [
+        {"scope": "rigging and offloading", "amount_usd": 9500, "basis": "Team estimate: 90 t crane, 1 day, crew of 4"},
+        {"scope": "freight to site", "amount_usd": 7500, "basis": "Team estimate: one heavy-haul load"},
+        {"scope": "startup and acceptance testing", "amount_usd": 8000, "basis": "Team estimate: testing agency 2 days plus report"},
+        {"scope": "oil filling and testing", "amount_usd": 6000, "basis": "Team estimate: field fill and dielectric test"},
+        {"scope": "spare bushings", "amount_usd": 2500, "basis": "Team estimate: one set of primary bushings"}
+      ]
+    }
+  ],
+  "approval_limits_usd": {
+    "project_engineer": 0,
+    "project_manager": 25000,
+    "procurement_manager": 300000,
+    "construction_director": 1000000,
+    "vp_operations": 5000000
+  }
+}

@@ -1,0 +1,8 @@
+- at: "day 1 09:15"
+  type: tool_failure
+  tool: mailbox.send
+  times: 3
+- at: "day 1 09:20"
+  type: tool_failure
+  tool: specialist.spec_compliance
+  times: 1

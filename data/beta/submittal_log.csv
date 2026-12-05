@@ -1,0 +1,8 @@
+submittal_id,item_id,vendor_id,description,status,sent_date,due_date,last_contact
+SUB-101,BETA-FP-02,S21,"FP-2 product data, pump curves and controller drawings",awaiting_vendor,2026-12-07,2026-12-28,2026-12-29
+SUB-102,BETA-AHU-03,S20,AHU-3 product data and fan curves,awaiting_vendor,2026-12-10,2026-12-31,2027-01-04
+SUB-103,BETA-CT-01,S23,CT-1 resubmittal after review comments,revise_resubmit,2026-12-21,2027-01-07,2027-01-06
+SUB-104,BETA-BOIL-01,S22,B-1 and B-2 product data,approved,2026-11-09,2026-11-30,2026-11-27
+SUB-105,BETA-AHU-03,S20,AHU-3 sound power data,submitted,2026-12-28,2027-01-20,2027-01-08
+SUB-106,BETA-FP-02,S21,FP-2 controller wiring diagrams,not_sent,,2027-01-25,
+SUB-107,BETA-CT-01,S23,CT-1 anchorage calculations,approved,2026-11-16,2026-12-07,2026-12-04
