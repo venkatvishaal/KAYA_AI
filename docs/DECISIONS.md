@@ -90,3 +90,9 @@ Format: **Context** (why we had to decide) · **Decision** · **Alternatives** �
 - **Context:** Approvals must go to someone with authority who is actually available (Alpha: director on leave days 5–9).
 - **Decision:** Pick the lowest role whose limit covers the amount (roles with limit 0 never approve; no amount = lowest approving role). If that person is on leave or lacks authority, follow their delegate chain. If nobody qualifies, raise `NoApproverAvailable` so the job escalates instead of routing to someone without authority. Only the routed person may decide, once; an approval is bound to one idempotency key.
 - **Consequences:** Safe and predictable. A real deployment may want an "acting role" override; out of scope.
+
+### D16 — What counts as "the same action" for each tool (2026-12-05)
+- **Context:** The idempotency key decides what is a repeat. Too broad and real work is skipped; too narrow and duplicates slip through.
+- **Decision:** `mailbox.send` key = thread + purpose + sequence number + recipients (not the body, so a reworded reminder is still the same reminder). `purchase_orders.issue` key = package + item + vendor (not the amount, so a changed price can't create a second PO). `submittal_log.update` key = submittal + changes + sim date (a status that flips back on a later day still applies). Every external/irreversible tool carries its key in the stored payload so `verify()` after a restart is exact.
+- **Alternatives:** hashing the whole payload (a reworded email would be sent again).
+- **Consequences:** The planner must set `sequence` deliberately (reminder 1, 2, ...). Tool outputs are plain dicts with citations rather than Pydantic output models, to keep tools small; the planner reads input schemas from `catalog()`.

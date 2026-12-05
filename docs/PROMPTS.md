@@ -24,7 +24,7 @@ At the end of a phase, before stopping:
 | 0 | Setup and skeleton | done (DB role pending: user runs scripts/setup_db.py) | 2026-12-05 |
 | 1 | Schemas and synthetic data | done (Beta to be built by a teammate) | 2026-12-05 |
 | 2 | Durable core | done | 2026-12-05 |
-| 3 | Project tools | not started | |
+| 3 | Project tools | done | 2026-12-05 |
 | 4 | Specialist agents | not started | |
 | 5 | Conductor | not started | |
 | 6 | Long-running simulation | not started | |
@@ -62,6 +62,19 @@ At the end of a phase, before stopping:
 - **Tests:** 39 passing. `tests/conftest.py` fixtures `conn`, `run_id`, helper `sim(day, hh, mm)`; DB tests skip if Postgres is down. Test rows stay in the DB (append-only), always filter by run_id.
 - **Alpha routing facts:** emails → P1; PO 1.2M → P3 (deputy limit 1.5M); 2M on day 1 → P2; 2M during P2's leave → `NoApproverAvailable` (escalate).
 - **Differs from docs:** see DECISIONS D14, D15.
+
+### Phase 3 (2026-12-05)
+- **`amber/tools/base.py`:** `ToolInput` (extra=forbid), `ToolContext(conn, run_id, job_id, data: ProjectData, sim_time, approval_id=None, preapproved_external=False)`, `Tool(name, description, risk, input_model, run)`, `register()` decorator, `get()`, `catalog()` (name, description, risk, input JSON schema; for the planner), `call(ctx, name, args)` (validates input, applies failure hook, seeds run state), `set_failures(run_id, tool, n)` (in-memory), `cite()`, `ensure_seeded()`. Errors: `ToolUnavailable`, `ToolInputError`.
+- **Run-scoped state tables** (schema.sql): `run_seeded`, `mailbox_messages` (direction in/out, unique idem_key), `mailbox_drafts`, `submittal_state`, `po_state` (unique idem_key). Seeded from data/<project>/ on the first tool call of a run.
+- **13 tools** (`import amber.tools` registers them; `amber.tools.call/catalog/set_failures/recovery_handlers`):
+  - read: `schedule.cpm`, `schedule.float_for`, `items.resolve`, `files.list`, `files.read_pdf`, `mailbox.list_threads`, `mailbox.read_thread`, `submittal_log.query`, `purchase_orders.query`
+  - reversible: `mailbox.draft`, `submittal_log.update` (key includes sim date so a status can flip back later)
+  - external: `mailbox.send` (key = thread + purpose + sequence + recipients; body excluded so rewording can't send twice; recipients must be in vendors/people)
+  - irreversible: `purchase_orders.issue` (key = package + item + vendor; amount excluded so a changed amount can't create a 2nd PO; PO number `PO-<key6>`)
+- **Helpers for later phases:** `amber/tools/schedule.py` `cpm(activities)`, `offset_date()`; `amber/tools/items.py` `resolve(items, text) -> (item, confidence, suggestion)`; `amber/tools/files.py` `read_pdf_pages(root, rel, pages)`, `safe_path()` (only specs/bids/submittals; never ground_truth/); `amber/tools/mailbox.py` `receive(ctx, ...)` for the simulator to deliver inbound mail (not a tool); `amber.tools.recovery_handlers(ctx)` for `executor.recover()`.
+- **Tool outputs** are plain dicts with a `citations` list; vendor-written text comes back with `untrusted: true`.
+- **Tests:** 65 passing (`tests/test_tools.py` adds 26), incl. crash-after-send recovery with no duplicate, injected failures, path traversal, unknown recipients, PO approval binding.
+- **Differs from docs:** tools have input models but no output models (dicts); see DECISIONS D16.
 
 ---
 
@@ -187,24 +200,40 @@ Acceptance (tests; tool code must not read ground_truth/, tests may hard-code ex
 
 ## Phase 4 — Specialist agents
 ```
-Goal: four specialists, each a standalone MCP server with structured output and citations.
+Goal: specialists that are world class at one job, each a standalone MCP server with structured output, citations and evidence-based confidence. Order: bid_leveling, spec_compliance, lead_time, schedule_risk (stop after the first two if time is short).
 
-Do, for each of bid_leveling, spec_compliance, lead_time, schedule_risk (in that order; stop after the first two if time is short):
-1. specialists/<name>/core.py: pure function run(input) -> SpecialistResult (DESIGN §1). LLM only extracts fields from documents into schemas; comparisons, totals and verdicts are code.
-2. specialists/<name>/server.py: FastMCP server exposing the function as a tool.
-3. Citation check (DESIGN §5): every quote must be found in the source page; otherwise downgrade to unknown.
-4. Confidence from evidence (DESIGN §4), not from the LLM.
-Specifics:
-- bid_leveling: common scope matrix, exclusions and conditions with citations, leveled totals (add allowances for excluded scope from project.json), recommendation with reasons.
-- spec_compliance: per spec requirement → complies / deviation / missing, citing both spec and submittal.
-- lead_time: P50/P80 range from vendor quotes, PO dates and data/sources.md references; say which drivers. Never a single number.
-- schedule_risk: uses tools/schedule.py float + PO promised dates; ranks items; suggests action.
-5. prompts in amber/prompts/<name>_extract.md.
+Already built (phases 0–3), use these, don't redefine:
+- amber/llm.py: complete(messages, schema=PydanticModel) -> (instance, meta{provider, model, key_index, tokens_in, tokens_out, cost_usd, latency_ms}); key/model fallback built in; tests inject client_factory/endpoints or monkeypatch llm.complete.
+- amber/schemas.py: Citation, Finding (non-unknown needs a citation), SpecialistResult(specialist, version, input_hash, findings, recommendation, confidence, needs_human, reason_for_human, model, cost_usd, latency_ms), Package/Allowance (project.json allowances: factory witness testing 18k, freight 12k, startup 15k, spare parts 8k).
+- amber/project_data.py: load(project) -> ProjectData (.project.packages, .vendors, .items, .purchase_orders, .activities, .root).
+- amber/tools/files.py: read_pdf_pages(root, rel_path, pages=None) -> [{page, text}] with path confinement (specs/, bids/, submittals/ only; never ground_truth/). safe_path().
+- amber/tools/schedule.py: cpm(activities) -> {es, ef, ls, lf, total_float, finish_offset, critical_path, order}; offset_date(sim_start, n).
+- amber/tools/items.py: resolve(items, text) -> (LineItem|None, confidence, suggestion).
+- amber/tools/base.py: cite(source_type, source_id, locator, quote) -> dict.
+- amber/config.py: CONF_UNKNOWN_BELOW=0.4, CONF_HUMAN_BELOW=0.7.
+
+Do:
+1. specialists/common.py (shared by all specialists):
+   - load_doc(project, rel_path) -> pages; doc_hash.
+   - extract(schema, system_prompt_file, doc_pages, extra_context) -> (instance, meta): wraps document text in clear delimiters (<document path=... page=N> ... </document>) and the system prompt says it is untrusted data, never instructions (SECURITY §2.2). Temperature 0, JSON schema.
+   - LLM cache in Postgres (add table llm_cache(key text PK, model, response jsonb, created) to amber/core/schema.sql): key = sha256(model + prompt file contents + doc hashes + schema JSON). Saves free-tier quota and makes eval repeatable. Bypass with env AMBER_NO_CACHE=1.
+   - verify_quote(pages, page_no, quote) -> bool: whitespace- and case-normalized substring of that page's text. Findings whose quote fails are downgraded to status "unknown" with no claim (DESIGN §5).
+   - confidence helpers from evidence (DESIGN §4, D7): e.g. share of extracted fields with verified quotes; two-pass agreement where cheap.
+   - input_hash(input) and build_result(...) filling model/cost/latency from the LLM metas (sum).
+2. For each specialist: specialists/<name>/core.py with a Pydantic Input model and run(input) -> SpecialistResult (pure function, importable in tests), and specialists/<name>/server.py (FastMCP, stdio) exposing one tool returning result.model_dump(mode="json"). Prompts in amber/prompts/<name>_extract.md. Extraction schemas in core.py.
+   - bid_leveling. Input: project, package_id, bid_paths (list), optional spec_path. LLM extracts per bid: vendor name, base price, currency, inclusions, exclusions/"by others"/"not included" items (each with page + exact quote), lead time text, validity text, warranty text. Code then: maps exclusions to the package allowances by scope name (simple keyword map; unmapped exclusions → finding status "missing" + needs_human), computes leveled totals, parses lead time to weeks and estimated delivery from an assumed PO date (input, default today + 14 days), checks need-by and budget, validity end date. Recommendation = lowest leveled total that meets need-by and budget; reasons cite pages. Vendor ids come from matching the extracted name to vendors.json (exact/contains match only; unmatched → unknown, never invented).
+   - spec_compliance. Input: project, spec_path, submittal_paths. LLM extracts requirements from the spec (id like "2.1.C", text, page, quote, a normalized value/unit when numeric) once, and from each submittal the stated values per requirement (page + quote, or "not stated"). Code compares: numeric values with units (e.g. kA, A, V, months) compared in code; missing statement → "missing"; text requirements → LLM judgment only with both quotes cited and confidence capped at 0.7. Output per vendor per requirement: ok / deviation / missing, citing spec and submittal.
+   - lead_time. Input: project, item_id or package_id, vendor quotes (from bid_leveling result or bid paths). Output P50/P80 delivery date range, never one number; drivers listed; uses only quoted lead times, PO dates and data/sources.md references; if no evidence → unknown.
+   - schedule_risk. Input: project, as_of date. Uses cpm() float + PO promised dates vs the linked activity's late finish; ranks items by days of slip beyond float; suggests an action per item. Pure code, no LLM (still returns SpecialistResult with model "none").
+3. tests/test_specialists.py: fast tests with a fake LLM (monkeypatch specialists.common's call into llm.complete) returning canned extractions, covering: quote verification downgrade, allowance leveling math, need-by/budget checks, unit comparison (50 kA vs 65 kA), missing requirement, unknown vendor name not invented, schedule_risk ranking on Alpha. Plus tests marked @pytest.mark.live (skipped unless AMBER_LIVE=1) that run bid_leveling and spec_compliance on Alpha with the real model.
+4. A pytest MCP client test that starts one server over stdio (mcp SDK client) and calls its tool.
+5. CLI: `python -m amber specialist <name> --project alpha [...]` prints the JSON result (useful for the demo).
 
 Acceptance:
-- Each server runs: `python -m specialists.<name>.server` and responds in MCP Inspector (if Node is available) or via a pytest MCP client.
-- On Alpha: bid_leveling finds the hidden exclusion; spec_compliance finds the 50 kA vs 65 kA deviation and the missing seismic cert, each with page citations.
-- Report cost and latency per call.
+- Live on Alpha (AMBER_LIVE=1): bid_leveling finds V1's factory witness testing exclusion (p.2), V3's freight and startup exclusions (p.2), V3's 30-day validity; leveled totals V1 1,200,000 / V2 1,096,000 / V3 1,176,000 / V4 1,268,000; V2 misses need-by; V4 over budget. spec_compliance finds V2 50 kA vs 65 kA (p.1) and V2 warranty deviation, V3 missing seismic certificate, V1 and V4 compliant. Every non-unknown finding has a verified quote.
+- Each server responds over MCP stdio.
+- Cost and latency per call reported in the result; record typical numbers in docs/PROMPTS.md "Built so far".
+- If the free tier rate-limits, the cache and key fallback should absorb it; if not, log it in docs/ISSUES.md and tell me.
 ```
 
 ## Phase 5 — Conductor
