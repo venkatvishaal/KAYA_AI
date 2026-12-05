@@ -30,7 +30,7 @@ At the end of a phase, before stopping:
 | 6 | Long-running simulation | done | 2026-12-05 |
 | 7 | MCP server and dashboard | done | 2026-12-05 |
 | 8 | Evaluation harness | done | 2026-12-05 |
-| 9 | Packaging and submission | not started | |
+| 9 | Packaging and submission | done (manual team steps listed below) | 2026-12-05 |
 
 ## Built so far
 ### Phase 0 (2026-12-05)
@@ -131,6 +131,22 @@ At the end of a phase, before stopping:
 - **Tests:** 120 fast + 4 live; `tests/test_eval.py` proves the scorer fails on wrong counts, duplicates, invented entities and fake quotes, and that all scenarios are well-formed.
 - **Beta:** still pending (only `data/beta/README.md`); not run.
 - **See:** DECISIONS D21.
+
+### Phase 9 (2026-12-05)
+- **`python -m amber demo [--offline] [--via mcp|direct]`** (`amber/__main__.py` `_demo_cli`, timeline printer `_print_sim`): (1) switchgear procurement with conflicts C1/C4, approval by P3, 1 PO; (2) chase job through standard_week + injection (replies, outage retries, restart, escalation, date slip re-plan). `--offline` uses `eval/plans.py`; exit code 1 and a clear message if model calls fail.
+- **README** rewritten for judges: what it does, 10-minute quickstart (key, Postgres via setup_db.py or Docker, doctor, demo, pytest), MCP + dashboard usage, results table, models/cost/time, tech stack, docs index, known limits, team table (TBD).
+- **docs/DEMO_SCRIPT.md** (5-minute script with timestamps), **docs/DECK.md** (10-slide outline). PLAN.md submission checklist updated.
+- **Security checklist:** `pip-audit` -> no known vulnerabilities; full git-history secret scan -> no keys or DB passwords; `.env` not tracked; licenses checked from installed metadata and match ATTRIBUTION.md (mcp MIT, openai Apache-2.0, pydantic MIT, pdfplumber MIT, fpdf2 LGPL-3.0, PyYAML MIT, python-dotenv BSD-3, streamlit Apache-2.0, pytest MIT, pip-audit Apache-2.0, psycopg LGPL-3.0).
+- **Fresh-clone test:** cloned to a temp folder, new venv, `pip install -e ".[dev]"`, copied `.env`, `amber doctor` OK, `amber demo --offline` OK (both jobs completed), `pytest` 120 passed. Caveat: the clone used this machine's Postgres, so the LLM cache was warm; an empty database makes about 9 free-tier extraction calls on the first run.
+
+## Manual steps left for the team
+1. Create a public GitHub repo and push (`git remote add origin <url>`, `git push -u origin master`). Run the SECURITY.md §11 checklist first.
+2. Fill in the team table in README.md and docs/ATTRIBUTION.md; choose the division on Devpost.
+3. Record the demo video from docs/DEMO_SCRIPT.md (run `python -m amber demo` once first so the cache is warm).
+4. Design the deck from docs/DECK.md (screenshots: dashboard approvals tab, timeline, eval table).
+5. Submit on Devpost before Dec 6, 2026 11:45pm IST: track, repo link, video, deck, team.
+6. Optional but valuable: a teammate builds data/beta/ (brief in data/beta/README.md), then `python -m eval.run --project beta` after writing Beta scenarios.
+7. Rotate the Gemini keys that were pasted in chat; use keys from separate Google accounts for more quota.
 
 ---
 
