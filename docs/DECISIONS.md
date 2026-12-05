@@ -125,3 +125,13 @@ Format: **Context** (why we had to decide) · **Decision** · **Alternatives** �
   - The dashboard is bound to 127.0.0.1 with usage stats off (`.streamlit/config.toml`). Only the person an approval is routed to gets Approve/Reject buttons. Vendor text is shown with `st.text`.
   - A simulated restart no longer closes the caller's database connection; it opens its own.
 - **Consequences:** One place to test (`tests/test_server.py`). Dashboard data reads live in `dashboard/data.py` so they are testable without Streamlit.
+
+### D21 — Evaluation harness design (2026-12-05)
+- **Context:** Accuracy is 40% of the score and judges run their own examples. We need repeatable numbers that a broken agent can't pass, within ~20 free LLM requests per day per model.
+- **Decision:**
+  - 22 YAML scenarios under `eval/scenarios/<project>/`, grouped 1.1 / 1.2 / 1.3. Most give a named plan (`eval/plans.py`) so they test execution without spending quota; 6 omit it to test the real planner (cached per job text).
+  - Every scenario runs in its own simulated run with an approval policy applied each simulated morning.
+  - Checks are code (`eval/score.py`). The cross-run metrics (duplicate side effects, invented vendors/recipients, citation quotes re-verified against the PDF page) are computed for every scenario.
+  - Specialist precision/recall is measured against `ground_truth/`, which only `eval/` reads.
+  - The scorer has its own tests showing it fails on wrong counts, duplicates, invented entities and fake quotes.
+- **Consequences:** A full run with planner scenarios takes about 30 min on the free tier (mostly model latency); without them about 25 s. Results are written per run with the git commit and the models that answered.

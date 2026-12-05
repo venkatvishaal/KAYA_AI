@@ -235,3 +235,9 @@ def test_bad_reference_fails_loudly_and_empty_value_skips(conn, run_id):
         assumptions=[], missing_context=[])
     job = runner.submit_job(conn, run_id, "alpha", "Order the switchgear", sim(1), via="direct", draft=draft)
     assert runner.status(conn, run_id, job) == "failed" and pos_issued(conn, run_id) == []
+
+
+def test_plan_draft_tolerates_shape_drift():
+    d = PlanDraft.model_validate({"steps": [{"id": "s1", "target": "specialist.schedule_risk"}]})
+    p = planner.build_plan("J", "x", d)
+    assert p.steps[0].step_id == "s1" and p.steps[0].for_each is None and p.assumptions == []

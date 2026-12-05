@@ -1,0 +1,65 @@
+{
+ "meta": {
+  "date": "2026-12-05 19:11",
+  "commit": "f58dcd9",
+  "project": "alpha",
+  "fresh": false
+ },
+ "summary": {
+  "task_success": "1/1",
+  "by_group": {
+   "1.1": "1/1"
+  },
+  "duplicate_actions": 0,
+  "invented_entities": 0,
+  "citation_validity": "0/0",
+  "restart_recovery": "0/0",
+  "errors": 0,
+  "avg_seconds_per_scenario": 35.8,
+  "models": [
+   "gemini-3.5-flash"
+  ],
+  "cost_usd": 0.0,
+  "specialists": {}
+ },
+ "results": [
+  {
+   "id": "g07_schedule_risk_question",
+   "group": "1.1",
+   "run_id": "run-20261205-191105-52429a",
+   "job_id": "J-30837f",
+   "status": "completed",
+   "passed": true,
+   "checks": [
+    {
+     "check": "schedule_risk_includes",
+     "ok": true,
+     "detail": "at risk: ['ALPHA-GEN-01']"
+    },
+    {
+     "check": "schedule_risk_excludes",
+     "ok": true,
+     "detail": "at risk: ['ALPHA-GEN-01']"
+    },
+    {
+     "check": "emails_total",
+     "ok": true,
+     "detail": "got 0"
+    }
+   ],
+   "duplicates": 0,
+   "invented": [],
+   "citations": [
+    0,
+    0
+   ],
+   "conflicts": [],
+   "restart_scenario": false,
+   "models": [
+    "gemini-3.5-flash"
+   ],
+   "seconds": 35.8,
+   "uses_planner": true
+  }
+ ]
+}

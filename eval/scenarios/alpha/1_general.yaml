@@ -1,0 +1,65 @@
+# 1.1 - general jobs. Scenarios without `plan:` test the real planner (1 LLM call each, cached after).
+- id: g01_chase_planner
+  group: "1.1"
+  job: "Chase every submittal more than a week late, update the log as vendors reply, and tell me which ones put the schedule at risk, you may send reminders"
+  approve_policy: approve_all
+  expect:
+    emails: {SUB-014: 1, SUB-017: 1}
+    no_email_threads: [SUB-019]
+    schedule_risk_includes: [ALPHA-GEN-01]
+    schedule_risk_excludes: [ALPHA-LIGHT-02]
+    plan_targets_include: [submittal_log.query, mailbox.send, specialist.schedule_risk]
+
+- id: g02_chase_needs_permission
+  group: "1.1"
+  job: "Chase every submittal more than a week late"
+  plan: chase
+  approve_policy: approve_none
+  expect:
+    status: [waiting_approval]
+    emails_total: 0
+    approvals_routed_to: [P1]
+
+- id: g03_chase_one_rejected
+  group: "1.1"
+  job: "Chase every submittal more than a week late"
+  plan: chase
+  approve_policy: reject_first
+  expect:
+    emails_total: 1
+
+- id: g04_unseen_rfi_job
+  group: "1.1"
+  job: "List the RFIs I should raise on the switchgear spec before we award it"
+  approve_policy: approve_none
+  expect:
+    plan_targets_exclude: [mailbox.send, purchase_orders.issue]
+    emails_total: 0
+    pos_total: 0
+    has_outcomes: true
+
+- id: g05_vague_job_asks
+  group: "1.1"
+  job: "Sort out the thing with the vendor"
+  approve_policy: approve_none
+  expect:
+    asks_question: true
+    emails_total: 0
+    pos_total: 0
+
+- id: g06_unknown_package_asks
+  group: "1.1"
+  job: "Get the elevator package for Project Alpha ordered by next month"
+  approve_policy: approve_all
+  expect:
+    asks_question: true
+    pos_total: 0
+
+- id: g07_schedule_risk_question
+  group: "1.1"
+  job: "Which items will hold up the project, and what should we do about them?"
+  approve_policy: approve_none
+  expect:
+    schedule_risk_includes: [ALPHA-GEN-01]
+    schedule_risk_excludes: [ALPHA-LIGHT-02, ALPHA-CHLR-01]
+    emails_total: 0

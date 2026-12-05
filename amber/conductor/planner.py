@@ -3,7 +3,7 @@ import json
 import re
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 from amber import config, tools
 from amber.conductor import refs, registry
@@ -13,20 +13,21 @@ from specialists.common import extract
 
 
 class DraftStep(BaseModel):
+    """Lenient on shape (models drop empty fields or say "id"); build_plan() still validates every step in code."""
     model_config = ConfigDict(extra="ignore")
-    step_id: str
+    step_id: str = Field(validation_alias=AliasChoices("step_id", "id"))
     target: str
-    inputs: dict = Field(description="parameters for the target; may contain $step references")
-    depends_on: list[str]
-    for_each: str | None = Field(description='"$<step>.<list>" to run once per item, else null')
-    why: str
+    inputs: dict = Field(default_factory=dict, description="parameters for the target; may contain $step references")
+    depends_on: list[str] = []
+    for_each: str | None = Field(default=None, description='"$<step>.<list>" to run once per item, else null')
+    why: str = ""
 
 
 class PlanDraft(BaseModel):
     model_config = ConfigDict(extra="ignore")
     steps: list[DraftStep]
-    assumptions: list[str]
-    missing_context: list[str]
+    assumptions: list[str] = []      # an omitted list simply means none
+    missing_context: list[str] = []
 
     @field_validator("assumptions", "missing_context", mode="before")
     @classmethod

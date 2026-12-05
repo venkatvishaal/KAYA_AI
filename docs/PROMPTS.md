@@ -29,7 +29,7 @@ At the end of a phase, before stopping:
 | 5 | Conductor | done | 2026-12-05 |
 | 6 | Long-running simulation | done | 2026-12-05 |
 | 7 | MCP server and dashboard | done | 2026-12-05 |
-| 8 | Evaluation harness | not started | |
+| 8 | Evaluation harness | done | 2026-12-05 |
 | 9 | Packaging and submission | not started | |
 
 ## Built so far
@@ -120,6 +120,17 @@ At the end of a phase, before stopping:
 - **Fix:** `Simulator.restart` no longer closes the caller's connection.
 - **Tests:** 114 fast + 4 live (`tests/test_server.py`: service flow, input validation, simulated clock, MCP stdio end to end, dashboard data helpers).
 - **Differs from docs:** none of note; see DECISIONS D20.
+
+### Phase 8 (2026-12-05)
+- **`eval/plans.py`:** `PLANS = {"chase", "procure"}` (PlanDraft dicts using Alpha's public ids).
+- **`eval/scenarios/alpha/`:** `1_general.yaml` (7), `2_orchestration.yaml` (6), `3_long_running.yaml` (9). Keys: id, group, job, plan?, events?, start?, until?, resume_at?, approve_policy (approve_all / approve_none / reject_first), expect.
+- **`eval/score.py`:** `facts(conn, run_id, job_id)`, `check(expect, facts)` (checks: status, emails, emails_total, no_email_threads, approvals_routed_to, pos, pos_total, conflicts/escalations, candidate_blocking(_any), asks_question, plan_targets_include/exclude, schedule_risk_includes/excludes/reason, log_status, leveled_usd, plan_revised, restarts, retries_at_least, has_outcomes), `duplicates()`, `citations()` (re-verifies quotes on the PDF page), `invented()`, `specialist_accuracy(project)` (reads ground_truth, eval only).
+- **`eval/run.py`:** `python -m eval.run --project alpha [--only id] [--no-planner] [--fresh]` -> `eval/results/<date>-<project>.md/.json` (commit, models, per-scenario checks, seconds).
+- **Results:** final full run `eval/results/20261205-1915-alpha.md`: 22/22, 0 duplicates, 0 invented, citations 196/196, restarts 4/4, specialists P/R 1.0. Earlier full runs 21/22 (network outage) and 20/22 (planner JSON shape drift) - both fixed (`DraftStep`/`PlanDraft` lenient on shape, `build_plan` still validates).
+- **Live example (g04, never-seen job "List the RFIs I should raise on the switchgear spec"):** planner chose spec_compliance + draft_text and produced 3 RFIs, each citing spec page and submittal page (V2 warranty, V2 50 kA, V3 seismic).
+- **Tests:** 120 fast + 4 live; `tests/test_eval.py` proves the scorer fails on wrong counts, duplicates, invented entities and fake quotes, and that all scenarios are well-formed.
+- **Beta:** still pending (only `data/beta/README.md`); not run.
+- **See:** DECISIONS D21.
 
 ---
 
@@ -416,16 +427,28 @@ Acceptance:
 
 ## Phase 9 — Packaging and submission
 ```
-Goal: something judges can run in minutes, plus the video and deck material.
+Goal: something judges can run in minutes from a fresh clone, plus the demo video script and deck outline.
+
+Already built (phases 0–8), use these, don't redefine:
+- CLI: python -m amber doctor | migrate | run | approve | report | sim | resume | log | specialist (amber/__main__.py).
+- MCP: python -m amber.server (conductor), python -m specialists.<name>.server (4 specialists). Dashboard: streamlit run dashboard/app.py (localhost).
+- Evaluation: python -m eval.run --project alpha [--no-planner] [--only id] [--fresh]; latest full results in eval/results/ and README.
+- Named plans in eval/plans.py ("chase", "procure") run without the planner LLM; service.submit(..., plan=...) accepts them.
+- Setup: scripts/setup_db.py (Postgres role + db), .env.example, pyproject.toml (pip install -e ".[dev]").
 
 Do:
-1. README.md: what it is, 3-command quickstart (install, set free API key, run demo), how to connect via MCP, models used, cost and time per run (from eval), results table, data sources, limits.
-2. One command demo: `python -m amber demo` runs the switchgear job on Alpha with standard_week events and opens the dashboard.
-3. docs/DEMO_SCRIPT.md: 5-minute video script — the job in plain English, plan, specialists, conflict caught, approval, kill and restart with no duplicate, vendor slip and re-plan, final report, eval table.
-4. docs/DECK.md: 8–10 slide outline — problem, user, what it does, architecture, trust (citations, confidence, approvals), long-running reliability, results, cost, roadmap for Round 2.
-5. Fresh-clone test: clone into a temp folder, follow the README exactly, fix anything that breaks.
+1. `python -m amber demo [--offline]`: runs the two showcase jobs on Alpha and prints the timeline and reports:
+   (a) switchgear procurement (conflicts C1/C4, approval routed to P3, auto-approve for the demo, 1 PO);
+   (b) the chase job through the standard_week + injection streams (reminders, reply, outage retries, restart, escalation, date slip re-plan).
+   --offline uses eval/plans.py plans and the LLM cache only (no API key needed if the cache is warm; say so clearly if it isn't).
+2. README: replace the dev quickstart with a judge quickstart (install, free Gemini key, Postgres via setup_db.py or the Docker one-liner in TOOLS.md, `python -m amber doctor`, `python -m amber demo`), the results table from phase 8, models + cost (USD 0, free tier) + time per run, data sources, known limits (free-tier rate limits, lite-model planner quality, Beta pending), team table.
+3. docs/DEMO_SCRIPT.md: 5-minute video script (timestamps): problem -> job in plain English -> plan -> specialists over MCP -> conflict caught (V3 seismic, V1 witness testing) -> approval routed to P3 in the dashboard -> PO issued once -> simulated week: reply, outage retries, kill and restart with no duplicate, escalation, date slip re-plan -> eval table -> close.
+4. docs/DECK.md: 8–10 slides: problem; who uses it; what it does (1.1/1.2/1.3); architecture; trust (citations re-verified, confidence, approvals bound to actions, injection-safe); reliability (event log, exactly-once, restarts); results (eval table); cost/speed (free tier, cache); roadmap for Round 2.
+5. Security checklist (docs/SECURITY.md §11): pip-audit (record findings in ISSUES.md), secret scan of the whole history (`git log -p | grep` for key patterns), confirm .env and .streamlit secrets aren't tracked. Verify each license in docs/ATTRIBUTION.md on PyPI.
+6. Fresh-clone test: clone into a temp folder, follow the README exactly (own venv, separate test DB name), run doctor, demo --offline, pytest; fix anything that breaks.
+7. Final handoff: PROMPTS.md status all done; Built so far updated; list the manual steps left for the team (GitHub push, team names, video recording, deck design, Devpost form, Beta dataset).
 
 Acceptance:
-- Fresh clone runs the demo with only a free API key.
-- All tests and the eval pass.
+- Fresh clone runs `python -m amber demo` with only a free API key and Postgres.
+- All tests pass; eval numbers in README match the latest results file.
 ```

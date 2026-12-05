@@ -1,0 +1,72 @@
+{
+ "meta": {
+  "date": "2026-12-05 19:06",
+  "commit": "f58dcd9",
+  "project": "alpha",
+  "fresh": false
+ },
+ "summary": {
+  "task_success": "1/1",
+  "by_group": {
+   "1.1": "1/1"
+  },
+  "duplicate_actions": 0,
+  "invented_entities": 0,
+  "citation_validity": "5/5",
+  "restart_recovery": "0/0",
+  "errors": 0,
+  "avg_seconds_per_scenario": 270.0,
+  "models": [
+   "gemini-3.5-flash-lite",
+   "gemini-3.8-flash"
+  ],
+  "cost_usd": 0.0,
+  "specialists": {}
+ },
+ "results": [
+  {
+   "id": "g04_unseen_rfi_job",
+   "group": "1.1",
+   "run_id": "run-20261205-190225-f51a58",
+   "job_id": "J-f2cfa8",
+   "status": "completed",
+   "passed": true,
+   "checks": [
+    {
+     "check": "plan_targets_exclude",
+     "ok": true,
+     "detail": "got ['specialist.spec_compliance', 'conductor.draft_text']"
+    },
+    {
+     "check": "emails_total",
+     "ok": true,
+     "detail": "got 0"
+    },
+    {
+     "check": "pos_total",
+     "ok": true,
+     "detail": "got 0"
+    },
+    {
+     "check": "has_outcomes",
+     "ok": true,
+     "detail": "4 outcomes"
+    }
+   ],
+   "duplicates": 0,
+   "invented": [],
+   "citations": [
+    5,
+    5
+   ],
+   "conflicts": [],
+   "restart_scenario": false,
+   "models": [
+    "gemini-3.5-flash-lite",
+    "gemini-3.8-flash"
+   ],
+   "seconds": 270.0,
+   "uses_planner": true
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "meta": {
+  "date": "2026-12-05 19:12",
+  "commit": "f58dcd9",
+  "project": "alpha",
+  "fresh": false
+ },
+ "summary": {
+  "task_success": "1/1",
+  "by_group": {
+   "1.2": "1/1"
+  },
+  "duplicate_actions": 0,
+  "invented_entities": 0,
+  "citation_validity": "20/20",
+  "restart_recovery": "0/0",
+  "errors": 0,
+  "avg_seconds_per_scenario": 62.8,
+  "models": [
+   "gemini-3.5-flash",
+   "gemini-3.5-flash-lite",
+   "gemini-3.8-flash"
+  ],
+  "cost_usd": 0.0,
+  "specialists": {}
+ },
+ "results": [
+  {
+   "id": "o04_procure_planner",
+   "group": "1.2",
+   "run_id": "run-20261205-191143-c847c4",
+   "job_id": "J-50386a",
+   "status": "completed",
+   "passed": true,
+   "checks": [
+    {
+     "check": "plan_targets_include",
+     "ok": true,
+     "detail": "got ['specialist.bid_leveling', 'specialist.spec_compliance', 'specialist.lead_time', 'conductor.evaluate_award', 'purchase_orders.issue']"
+    },
+    {
+     "check": "conflicts",
+     "ok": true,
+     "detail": "got ['C1_award_noncompliant', 'C4_scope_gap', 'needs_human']"
+    },
+    {
+     "check": "pos",
+     "ok": true,
+     "detail": "got [('V1', 1182000.0)]"
+    }
+   ],
+   "duplicates": 0,
+   "invented": [],
+   "citations": [
+    20,
+    20
+   ],
+   "conflicts": [
+    "C1_award_noncompliant",
+    "C4_scope_gap",
+    "needs_human"
+   ],
+   "restart_scenario": false,
+   "models": [
+    "gemini-3.5-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-3.8-flash"
+   ],
+   "seconds": 62.8,
+   "uses_planner": true
+  }
+ ]
+}

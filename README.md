@@ -73,8 +73,32 @@ Tools: `submit_job`, `job_status`, `list_approvals`, `approve`, `reject`, `answe
 ```
 Pick a run, choose who you are acting as, and approve or reject what is routed to you. Tabs: overview, approvals, plan, timeline, findings with sources, mailbox (vendor text shown as untrusted plain text), cost.
 
+## Results (evaluation on Project Alpha)
+`python -m eval.run --project alpha` runs 22 scenarios (7 general jobs, 6 specialist-orchestration, 9 long-running) and scores them in code. Latest full run: `eval/results/20261205-1915-alpha.md` (commit f58dcd9 + phase 8 changes).
+
+| Metric | Result |
+|---|---|
+| Task success | **22/22** (1.1: 7/7, 1.2: 6/6, 1.3: 9/9) |
+| Duplicate side effects (emails, POs) | **0** |
+| Invented vendors / recipients / PO vendors | **0** |
+| Citation quotes re-verified on the cited PDF page | **196/196** |
+| Restart / crash recovery scenarios | 4/4 |
+| Bid leveling vs answer key | exclusions precision 1.0, recall 1.0; leveled totals 4/4 exact; need-by verdicts 4/4 |
+| Spec compliance vs answer key | deviations + missing items precision 1.0, recall 1.0 |
+
+**Honest caveats**
+- The 6 scenarios that use the real planner vary between runs on the free models: two earlier full runs scored 21/22 (a network outage) and 20/22 (the model returned a slightly different JSON shape). Both causes are fixed and logged in [docs/ISSUES.md](docs/ISSUES.md), but planner output can still vary.
+- Scenarios and the Alpha answer key were written by the same team. The held-out Project Beta (built by a teammate, never seen by the code) is still pending; that's the fair test.
+
 ## Models, cost and time per run
-_Phase 8–9._
+| What | Model (free tier) | Cost | Time |
+|---|---|---|---|
+| Planner | `gemini-3.8-flash`, falls back to `gemini-3.5-flash`, then `gemini-3.5-flash-lite` | USD 0 | ~30 s - 5 min fresh (free-tier latency), instant when cached |
+| Bid leveling (4 bids) | same chain | USD 0 | ~2 min fresh, ~0.2 s cached |
+| Spec compliance (spec + 4 submittals) | same chain | USD 0 | ~40 s - 2 min fresh, ~0.2 s cached |
+| Schedule risk, lead time, conflict rules, CPM, approvals, follow-ups | none (code) | USD 0 | milliseconds |
+
+Free tier limit: about 20 requests per day per model, shared by keys in one Google project. Every extraction and plan is cached in Postgres, so repeat runs cost nothing.
 
 ## Data sources
 All data is synthetic or modelled on public sources; see [docs/DATA.md](docs/DATA.md) and `data/sources.md`.
