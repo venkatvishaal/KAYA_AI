@@ -56,7 +56,8 @@ def _apply_policy(sim: Simulator, job_id: str, policy: str, state: dict) -> None
 
 def run_scenario(conn, project: str, sc: dict) -> dict:
     started = time.monotonic()
-    draft = PlanDraft.model_validate(PLANS[sc["plan"]]) if sc.get("plan") else None
+    plan = sc.get("plan")  # a name from eval/plans.py, or an inline PlanDraft (other projects use their own ids)
+    draft = PlanDraft.model_validate(PLANS[plan] if isinstance(plan, str) else plan) if plan else None
     policy, state = sc.get("approve_policy", "approve_all"), {}
     sim = Simulator.new(conn, project, sc.get("events", []), via="direct")
     job_id = sim.start_job(sc["job"], at=sc.get("start", "day 1 09:00"), draft=draft)

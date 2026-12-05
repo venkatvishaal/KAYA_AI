@@ -64,3 +64,12 @@ def test_scenarios_are_well_formed():
     for s in scenarios:
         assert s["group"] in ("1.1", "1.2", "1.3") and s.get("expect"), s["id"]
         assert not [c for c in score.check(s["expect"], fake_facts()) if c["detail"] == "unknown check"], s["id"]
+
+
+def test_scenario_plan_can_be_inline(conn):
+    from eval.plans import PLANS
+    from eval.run import run_scenario
+    sc = {"id": "inline", "group": "1.1", "job": "Chase late submittals", "plan": PLANS["chase"],
+          "approve_policy": "approve_none", "expect": {"emails_total": 0}}
+    r = run_scenario(conn, "alpha", sc)
+    assert r["passed"] and r["status"] == "waiting_approval"

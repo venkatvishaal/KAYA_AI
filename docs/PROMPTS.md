@@ -145,7 +145,7 @@ At the end of a phase, before stopping:
 3. Record the demo video from docs/DEMO_SCRIPT.md (run `python -m amber demo` once first so the cache is warm).
 4. Design the deck from docs/DECK.md (screenshots: dashboard approvals tab, timeline, eval table).
 5. Submit on Devpost before Dec 6, 2026 11:45pm IST: track, repo link, video, deck, team.
-6. Optional but valuable: a teammate builds data/beta/ (brief in data/beta/README.md), then `python -m eval.run --project beta` after writing Beta scenarios.
+6. Optional but valuable: a teammate builds Project Beta following data/beta/PLAN.md and data/beta/PROMPTS.md (phases B0–B9), ending with the blind run `python -m eval.run --project beta`.
 7. Rotate the Gemini keys that were pasted in chat; use keys from separate Google accounts for more quota.
 
 ---

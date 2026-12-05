@@ -9,7 +9,9 @@ python -m eval.run --project beta     # held out
 ```
 Writes `eval/results/<date>.md` and `.json`.
 
-## Scenario format (`eval/scenarios/*.yaml`)
+## Scenario format (`eval/scenarios/<project>/*.yaml`)
+`plan:` may be a name from `eval/plans.py` (Alpha ids) or an inline PlanDraft (any project). Project Beta's guide: `data/beta/SCENARIOS.md`.
+
 ```yaml
 id: chase_late_submittals_01
 project: alpha
