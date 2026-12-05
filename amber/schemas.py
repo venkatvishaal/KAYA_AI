@@ -209,7 +209,7 @@ EventType = Literal[
     "StepStarted", "StepCompleted", "StepFailed", "SpecialistCalled", "SpecialistReturned",
     "ConflictDetected", "ApprovalRequested", "ApprovalGranted", "ApprovalRejected",
     "ActionIntended", "ActionCompleted", "ActionFailed", "ExternalEventReceived", "TimerSet", "TimerFired",
-    "JobCompleted", "AgentRestarted",
+    "JobCompleted", "AgentRestarted", "RetryScheduled",
 ]
 
 

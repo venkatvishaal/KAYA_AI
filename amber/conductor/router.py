@@ -18,6 +18,14 @@ class SpecialistError(RuntimeError):
     pass
 
 
+# shortcut: process-wide injected outages (simulator only); per-run if several runs ever share a process
+_FAILURES: dict[str, int] = {}
+
+
+def set_failures(name: str, times: int) -> None:
+    _FAILURES[name] = times
+
+
 def _direct(name: str, request: dict) -> dict:
     core = importlib.import_module(f"specialists.{name}.core")
     return core.run(core.Input.model_validate(request)).model_dump(mode="json")
@@ -42,6 +50,10 @@ async def _mcp(name: str, request: dict) -> dict:
 def call_specialist(name: str, request: dict, via: str = "mcp") -> dict:
     if name not in SPECIALISTS:
         raise SpecialistError(f"unknown specialist {name!r}")
+    if _FAILURES.get(name, 0) > 0:
+        from amber.tools.base import ToolUnavailable
+        _FAILURES[name] -= 1
+        raise ToolUnavailable(f"specialist {name} unavailable (injected failure)")
     if via == "direct":
         return _direct(name, request)
     if via == "mcp":

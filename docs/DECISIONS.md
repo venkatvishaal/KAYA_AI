@@ -107,3 +107,13 @@ Format: **Context** (why we had to decide) · **Decision** · **Alternatives** �
 - **Decision:** The planner makes one cached call (plus one repair call only if validation fails). Steps pass data with `$step.path` references and `for_each` + `{item.field}` templates, resolved in code (no evaluation). Capability names that are slightly wrong are corrected only when exactly one real capability matches. The conductor adds two internal capabilities: `conductor.evaluate_award` (conflict rules, code) and `conductor.draft_text` (a reviewed draft, 1 LLM call). Permissions like "you may send reminders" are read from the job text by code.
 - **Safety rules:** risk comes from the registry; a reference to something that doesn't exist fails the step visibly; only a reference to an empty value (e.g. no acceptable vendor) skips it. Specialist doubts and conflicts don't block reading steps; they are attached to the approval request of the next risky action and shown as acknowledged once that approval is granted.
 - **Consequences:** A job costs 1–3 LLM calls. Plans from the small lite model need these guards (live runs showed a made-up capability name, a made-up parameter and a plan that only drafted instead of sending); the prompt and validation now handle each.
+
+### D19 — Simulator, standing follow-ups and partial re-planning (2026-12-05)
+- **Context:** 1.3 needs jobs that stay open for days, react to replies, failures, restarts and changes, and never repeat an action, without spending LLM quota on every event.
+- **Decision:**
+  - The simulator (`amber/sim/replayer.py`) owns simulated time: it delivers scripted events, fires follow-up timers, and retries outages every 30 minutes, one attempt per tick. Its model of the outside world (clock, pending retry, injected outages) is saved in the run row, so a new process resumes identically.
+  - The follow-up ladder is code (`amber/conductor/followups.py`): it is derived from sent reminders and inbound mail, with deterministic timer ids, and escalates as a non-blocking issue routed to the PM. Jobs with open follow-ups stay in `waiting_event`.
+  - Date slips and price changes re-run only the read steps whose results mention the changed item, PO or vendor, plus their read dependents (`PlanRevised` lists them). Side-effect steps are never re-run.
+  - Vendor price revisions reach bid leveling as cited `price_overrides`.
+  - Crashes are simulated with a kill switch right after `ActionIntended`. Restart = new DB connection + `executor.recover` + resume.
+- **Consequences:** A full simulated week uses only the planner call(s) and an optional summary call. Restarts and outages are exactly-once by construction and covered by tests.

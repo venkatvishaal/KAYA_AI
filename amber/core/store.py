@@ -54,14 +54,19 @@ def rebuild_state(conn: psycopg.Connection, run_id: str, job_id: str) -> dict:
             case "JobSubmitted":
                 s["status"], s["goal"] = "running", p.get("goal")
             case "PlanCreated" | "PlanRevised":
-                s["plan"], s["plan_version"] = p.get("plan"), s["plan_version"] + 1
+                s["plan"], s["plan_version"] = p.get("plan") or s["plan"], s["plan_version"] + 1
+                for sid in p.get("rerun", []):
+                    s["steps"][sid] = "pending"
+                    s["results"].pop(sid, None)
+                if e.type == "PlanRevised" and p.get("rerun") and s["status"] == "completed":
+                    s["status"] = "running"
             case "StepStarted":
                 s["steps"][p["step_id"]] = "running"
             case "StepCompleted":
                 s["steps"][p["step_id"]] = "skipped" if p.get("skipped") else "done"
                 s["results"][p["step_id"]] = p.get("result")
             case "StepFailed":
-                s["steps"][p["step_id"]] = "failed"
+                s["steps"][p["step_id"]] = "retrying" if p.get("retry") else "failed"
             case "ActionIntended":
                 _add(s["actions_intended"], p["key"])
                 _discard(s["actions_failed"], p["key"])

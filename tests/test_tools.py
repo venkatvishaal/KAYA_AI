@@ -221,4 +221,4 @@ def test_catalog_risks():
     risks = {t["name"]: t["risk"] for t in tools.catalog()}
     assert risks["mailbox.send"] == "external" and risks["purchase_orders.issue"] == "irreversible"
     assert risks["submittal_log.update"] == "reversible" and risks["files.read_pdf"] == "read"
-    assert len(risks) == 13
+    assert len(risks) == 14

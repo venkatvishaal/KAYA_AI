@@ -28,7 +28,8 @@ class SubmittalQueryIn(ToolInput):
     min_days_late: int | None = Field(default=None, ge=0, description="only rows at least this many days past due")
 
 
-@register("submittal_log.query", "Query the submittal log. days_late is computed as of today's (sim) date.",
+@register("submittal_log.query", "Query the submittal log. Returns rows: submittal_id (= its email thread_id), item_id, "
+          "vendor_id, vendor_name, vendor_email, description, status, due_date, last_contact, days_late (as of today).",
           Risk.read, SubmittalQueryIn)
 def submittal_query(ctx: ToolContext, inp: SubmittalQueryIn) -> dict:
     as_of = ctx.sim_time.date()
@@ -93,7 +94,8 @@ class PoQueryIn(ToolInput):
     vendor_id: str | None = None
 
 
-@register("purchase_orders.query", "Query purchase orders (amount, promised delivery date).", Risk.read, PoQueryIn)
+@register("purchase_orders.query", "Query purchase orders. Returns rows: po_number, item_id, vendor_id, amount_usd, issued, "
+          "promised_date.", Risk.read, PoQueryIn)
 def po_query(ctx: ToolContext, inp: PoQueryIn) -> dict:
     rows = [r["row"] for r in ctx.conn.execute("SELECT row FROM po_state WHERE run_id = %s ORDER BY po_number",
                                                (ctx.run_id,))]
@@ -159,5 +161,36 @@ def po_issue(ctx: ToolContext, inp: PoIssueIn) -> dict:
     return {**result, "idem_key": idem}
 
 
+class PoUpdatePromisedIn(ToolInput):
+    po_number: str
+    promised_date: date
+    source: str = Field(max_length=200, description="where the new date came from, e.g. an email id")
+
+
+def _po_update_fns(ctx: ToolContext):
+    def fn(payload: dict) -> dict:
+        row = ctx.conn.execute("SELECT row FROM po_state WHERE run_id = %s AND po_number = %s",
+                               (ctx.run_id, payload["po_number"])).fetchone()["row"]
+        after = {**row, "promised_date": payload["promised_date"]}
+        ctx.conn.execute("UPDATE po_state SET row = %s WHERE run_id = %s AND po_number = %s",
+                         (Jsonb(after), ctx.run_id, payload["po_number"]))
+        return {"po_number": payload["po_number"], "before": row, "after": after, "source": payload["source"]}
+    return fn, None
+
+
+@register("purchase_orders.update_promised", "Record a new promised delivery date on a PO (records before and after).",
+          Risk.reversible, PoUpdatePromisedIn)
+def po_update_promised(ctx: ToolContext, inp: PoUpdatePromisedIn) -> dict:
+    if not ctx.conn.execute("SELECT 1 FROM po_state WHERE run_id = %s AND po_number = %s",
+                            (ctx.run_id, inp.po_number)).fetchone():
+        raise ToolInputError(f"unknown PO {inp.po_number}")
+    payload = inp.model_dump(mode="json")
+    fn, _ = _po_update_fns(ctx)
+    return executor.execute(ctx.conn, ctx.run_id, ctx.job_id, "purchase_orders.update_promised", inp.po_number,
+                            payload, {"po_number": inp.po_number, "promised_date": payload["promised_date"],
+                                      "on": ctx.sim_time.date()}, fn, risk=Risk.reversible, sim_time=ctx.sim_time)
+
+
 def recovery_handlers(ctx: ToolContext) -> dict:
-    return {"submittal_log.update": _submittal_fns(ctx), "purchase_orders.issue": _po_fns(ctx)}
+    return {"submittal_log.update": _submittal_fns(ctx), "purchase_orders.issue": _po_fns(ctx),
+            "purchase_orders.update_promised": _po_update_fns(ctx)}

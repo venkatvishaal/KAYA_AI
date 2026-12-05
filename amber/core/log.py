@@ -28,7 +28,7 @@ def _describe(type_: str, p: dict) -> str:
             return f"rejected by {p['by']}" + (f": {p['reason']}" if p.get("reason") else "")
         case "AgentRestarted":
             return "agent restarted; resuming from saved state"
-        case "PlanCreated" | "PlanRevised":
+        case "PlanCreated" | "PlanRevised" if not p.get("rerun"):
             steps = p.get("plan", {}).get("steps", [])
             return ("plan revised: " if type_ == "PlanRevised" else "plan: ") + " -> ".join(s["target"] for s in steps)
         case "StepStarted":
@@ -48,6 +48,18 @@ def _describe(type_: str, p: dict) -> str:
             return f"question for a person: {p.get('text', '')}"
         case "JobCompleted":
             return "job completed"
+        case "RetryScheduled":
+            return f"could not do {p.get('what')}: {p.get('error')}; will retry"
+        case "ExternalEventReceived":
+            what = p.get("thread_id") or p.get("item_id") or p.get("vendor_id") or p.get("tool") or ""
+            return f"event: {p.get('type')} {what} {('from ' + p['from_addr']) if p.get('from_addr') else ''}".strip()
+        case "TimerSet":
+            return f"timer set: {p.get('action')} on {p.get('thread_id')} due {p.get('due', '')[:16].replace('T', ' ')}"
+        case "TimerFired":
+            return f"timer {('cancelled (' + p.get('reason', '') + ')') if p.get('cancelled') else 'fired: ' + p.get('action', '')}" \
+                   f" on {p.get('thread_id')}"
+        case "PlanRevised" if p.get("rerun"):
+            return f"re-plan ({p.get('reason')}): re-running {', '.join(p['rerun'])}"
         case _:
             detail = p.get("summary") or p.get("step_id") or p.get("message") or ""
             return f"{type_} {detail}".strip()

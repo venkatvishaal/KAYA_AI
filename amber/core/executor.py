@@ -32,6 +32,18 @@ class ActionGaveUp(Exception):
     """Too many failed attempts; a person must look at it."""
 
 
+class SimulatedCrash(BaseException):
+    """Raised by the simulator's kill switch; BaseException so no `except Exception` swallows it."""
+
+
+_CRASH_AFTER_INTENT: set[tuple[str, str]] = set()
+
+
+def crash_after_next_intent(run_id: str, action_type: str) -> None:
+    """Simulator only: the next `action_type` in this run dies right after ActionIntended, before its effect."""
+    _CRASH_AFTER_INTENT.add((run_id, action_type))
+
+
 def _norm(v: Any) -> Any:
     if isinstance(v, str):
         return " ".join(v.split()).casefold()
@@ -96,6 +108,9 @@ def run_keyed(conn, run_id, job_id, key, action_type, target, payload, fn, *, ri
             store.append(conn, run_id, job_id, "ActionIntended",
                          {"key": key, "action": action_type, "target": target, "approval_id": approval_id,
                           "attempt": (row["attempts"] + 1) if row else 1}, sim_time)
+        if (run_id, action_type) in _CRASH_AFTER_INTENT:
+            _CRASH_AFTER_INTENT.discard((run_id, action_type))
+            raise SimulatedCrash(f"simulated crash after intent: {action_type}")
         try:
             result = fn(payload)
         except Exception as e:

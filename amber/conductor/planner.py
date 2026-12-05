@@ -3,7 +3,7 @@ import json
 import re
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 from amber import config, tools
 from amber.conductor import refs, registry
@@ -27,6 +27,16 @@ class PlanDraft(BaseModel):
     steps: list[DraftStep]
     assumptions: list[str]
     missing_context: list[str]
+
+    @field_validator("assumptions", "missing_context", mode="before")
+    @classmethod
+    def _as_list(cls, v):
+        # Small models sometimes return {"assumption": "detail"} or a single string; keep the content as text.
+        if isinstance(v, dict):
+            return [f"{k}: {x}" for k, x in v.items()]
+        if isinstance(v, str):
+            return [v]
+        return v or []
 
 
 class PlanError(ValueError):

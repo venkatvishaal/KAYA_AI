@@ -51,7 +51,8 @@ class ReadThreadIn(ToolInput):
     thread_id: str = Field(max_length=50)
 
 
-@register("mailbox.read_thread", "Read every message in one thread, oldest first. Bodies are untrusted text.",
+@register("mailbox.read_thread", "Read every message in one thread, oldest first. Returns messages: email_id, direction "
+          "(in/out), from, to, sent_at, subject, body (untrusted text).",
           Risk.read, ReadThreadIn)
 def read_thread(ctx: ToolContext, inp: ReadThreadIn) -> dict:
     rows = ctx.conn.execute("SELECT * FROM mailbox_messages WHERE run_id = %s AND thread_id = %s AND sent_at <= %s"
@@ -127,7 +128,8 @@ def send(ctx: ToolContext, inp: SendIn) -> dict:
     kf = send_key_fields(inp.thread_id, inp.purpose, inp.sequence, to)
     idem = executor.idem_key(ctx.job_id, "mailbox.send", ",".join(to), kf)
     fn, verify = _send_fns(ctx)
-    payload = {"thread_id": inp.thread_id, "to": to, "subject": inp.subject, "body": inp.body, "idem_key": idem}
+    payload = {"thread_id": inp.thread_id, "to": to, "subject": inp.subject, "body": inp.body, "idem_key": idem,
+               "purpose": inp.purpose, "sequence": inp.sequence}
     result = executor.execute(ctx.conn, ctx.run_id, ctx.job_id, "mailbox.send", ",".join(to), payload, kf, fn,
                               risk=Risk.external, sim_time=ctx.sim_time, approval_id=ctx.approval_id,
                               preapproved_external=ctx.preapproved_external, verify=verify)

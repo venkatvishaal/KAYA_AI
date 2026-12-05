@@ -27,6 +27,8 @@ class Input(BaseModel):
     as_of: date | None = Field(default=None, description="today; defaults to the project's sim start")
     po_date: date | None = Field(default=None, description="planned PO date; defaults to as_of + 14 days")
     drawing_review_days: int = Field(default=14, ge=0, le=90)
+    price_overrides: dict[str, dict] = Field(default_factory=dict, description=(
+        "vendor_id -> {amount_usd, source}: revised prices received after the bid (e.g. by email)"))
 
 
 class QuotedNumber(Quoted):
@@ -86,7 +88,9 @@ def _date_in(q: Quoted | None) -> date | None:
     return None
 
 
-def _level_one(path, pages, ex: BidExtraction, pkg, pd, po_date, as_of, review_days) -> tuple[dict, list[Finding]]:
+def _level_one(path, pages, ex: BidExtraction, pkg, pd, po_date, as_of, review_days,
+               overrides: dict | None = None) -> tuple[dict, list[Finding]]:
+    overrides = overrides or {}
     ok = lambda q: q is not None and verify_quote(pages, q.page, q.quote)  # noqa: E731
     checks, findings = [], []
     name = locate(pages, ex.vendor_name)
@@ -102,6 +106,15 @@ def _level_one(path, pages, ex: BidExtraction, pkg, pd, po_date, as_of, review_d
     base = ex.price.value if price_ok else None
     if base is None:
         findings.append(Finding(claim=f"{who}: base price could not be verified", confidence=0.0, status="unknown"))
+
+    override = overrides.get(vid) if vid else None
+    if override and base is not None:
+        findings.append(Finding(
+            claim=f"{who}: price revised from USD {base:,.0f} to USD {override['amount_usd']:,.0f}",
+            value={"old_usd": base, "new_usd": override["amount_usd"]}, confidence=0.9, status="ok",
+            citations=[{"source_type": "email", "source_id": override.get("source") or "email", "locator": None,
+                        "quote": None}]))
+        base = override["amount_usd"]
 
     excl, dropped, cites = [], 0, []
     used, seen_lines = set(), set()
@@ -195,7 +208,7 @@ def run(inp: Input) -> SpecialistResult:
         ex, meta = extract(BidExtraction, "bid_leveling_extract", [(path, pages)],
                            extra=f"Package being bid: {pkg.description}")
         metas.append(meta)
-        bid, f = _level_one(path, pages, ex, pkg, pd, po_date, as_of, inp.drawing_review_days)
+        bid, f = _level_one(path, pages, ex, pkg, pd, po_date, as_of, inp.drawing_review_days, inp.price_overrides)
         bids.append(bid)
         findings += f
 

@@ -106,7 +106,7 @@ def test_unknown_ids_become_questions(conn, run_id):
 def test_chase_job_with_permission(conn, run_id):
     job = runner.submit_job(conn, run_id, "alpha", "Chase every submittal more than a week late and tell me which "
                             "ones put the schedule at risk, you may send reminders", sim(1), via="direct", draft=CHASE)
-    assert runner.status(conn, run_id, job) == "completed"
+    assert runner.status(conn, run_id, job) == "waiting_event"  # stays open for replies and follow-ups
     sent = emails_out(conn, run_id)
     assert [(r["thread_id"], r["to_addrs"]) for r in sent] == [
         ("SUB-014", ["submittals@ironbark-gen.example.com"]), ("SUB-017", ["submittals@lumenarc.example.com"])]
@@ -128,7 +128,7 @@ def test_chase_job_without_permission_asks_first(conn, run_id):
     assert len(pending) == 2 and {a["routed_to"] for a in pending} == {"P1"}
     approvals.approve(conn, pending[0]["approval_id"], "P1", sim(1, 10))
     approvals.reject(conn, pending[1]["approval_id"], "P1", sim(1, 10), reason="already called them")
-    assert runner.advance(conn, run_id, job, sim(1, 10)) == "completed"
+    assert runner.advance(conn, run_id, job, sim(1, 10)) == "waiting_event"
     assert len(emails_out(conn, run_id)) == 1
 
 

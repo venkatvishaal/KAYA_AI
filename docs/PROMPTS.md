@@ -27,7 +27,7 @@ At the end of a phase, before stopping:
 | 3 | Project tools | done | 2026-12-05 |
 | 4 | Specialist agents | done | 2026-12-05 |
 | 5 | Conductor | done | 2026-12-05 |
-| 6 | Long-running simulation | not started | |
+| 6 | Long-running simulation | done | 2026-12-05 |
 | 7 | MCP server and dashboard | not started | |
 | 8 | Evaluation harness | not started | |
 | 9 | Packaging and submission | not started | |
@@ -101,6 +101,16 @@ At the end of a phase, before stopping:
 - **Live (real planner, MCP):** chase job -> 2 reminders (SUB-014 Ironbark, SUB-017 Lumen Arc), log updated, GEN-1 at risk, lighting not. Switchgear job -> C1 on V3, C4 on V1, PO 1,182,000 to V1 routed to P3; after `amber approve` exactly one PO issued.
 - **Tests:** 95 fast + 4 live. `tests/fixtures/alpha_bid_leveling.json`, `alpha_spec_compliance.json` are recorded real results used by conductor tests.
 - **Differs from docs:** chase jobs complete right after sending; "update the log as vendors reply" needs phase 6. See DECISIONS D18.
+
+### Phase 6 (2026-12-05)
+- **`amber/sim/clock.py`:** `from_label("day N HH:MM", sim_start)`, `day_label()`, `add_business_days()`.
+- **`amber/sim/replayer.py`:** `Simulator.new(conn, project, streams, via="direct", auto_approve=False)`, `Simulator.resume(conn, run_id)`, `.start_job(text, at=None, draft=None) -> job_id`, `.advance_to(label|datetime)`, `.tick()`, `.restart(reason)`, `.jobs()`, `.open_jobs()`, `.restarts`, `SIM_JOB = "SIM"`. Applies vendor_reply/email_received (mailbox, untrusted), tool_failure (tools or `specialist.*`), restart (incl. kill switch note), date_slip (new tool `purchase_orders.update_promised` + re-plan), price_change (re-plan; bid leveling gets `price_overrides`). World state (clock, retry_at, outages) saved in `runs.note` JSON.
+- **`amber/conductor/followups.py`:** `reminder_threads()`, `next_action()`, `open_threads()`, `next_due()`, `tick(ctx, send_step)`, `record_reply(ctx, thread, kind, send_tool)`. Ladder per DESIGN §8; escalation = `ConflictDetected` rule `no_reply` routed to P1.
+- **`amber/conductor/replan.py`:** `replan(conn, run_id, job_id, terms, reason, sim_time) -> rerun step ids` (`PlanRevised` with `rerun`; reopens completed jobs).
+- **Other changes:** `executor.SimulatedCrash`, `crash_after_next_intent()`; mailbox.send payload stores `purpose`, `sequence`; `router.set_failures()`; runner returns/reports `waiting_event`; step state `retrying`; event type `RetryScheduled`; `bid_leveling.Input.price_overrides`; tool descriptions document query output fields; planner tolerates dict/str `assumptions`; `DraftOut` tolerates other field names; tools catalog now 14 tools.
+- **CLI:** `python -m amber sim --project alpha --job "..." --events standard_week[,injection...] --until "day 10 17:00" [--via direct|mcp] [--auto-approve]` (day-by-day timeline + report), `python -m amber resume --run <id> --until ...`.
+- **Live (real planner on lite model, standard_week):** reminders day 1; SUB-017 reply day 2 updates log and cancels its timer; day 3 send fails twice then succeeds once at 10:00; restart day 4; SUB-014 escalated to P1 day 5 10:00; date slip day 6 updates PO-1003 and re-runs only s1, s4, s5; GEN-1 reported 11 days beyond float; 3 emails total, none repeated.
+- **Tests:** 104 fast + 4 live; `tests/test_sim.py` covers standard_week, late_reply, restart_mid_send, tool_failures (tool and specialist), price_change, injection, and resume-in-a-new-process = straight run.
 
 ---
 
@@ -337,16 +347,38 @@ Acceptance (tests use draft= plans and --via direct; no LLM):
 
 ## Phase 7 — MCP server and PM dashboard
 ```
-Goal: Amber (or any MCP client) can drive the conductor; a PM can see and approve.
+Goal: Amber (or any MCP client, e.g. Claude Desktop) can drive the conductor; a project manager can see and approve everything.
+
+Already built (phases 0–6), use these, don't redefine:
+- runner.submit_job(conn, run_id, project, job_text, sim_time, via="mcp"|"direct", draft=None) -> job_id; runner.advance(...) -> status; runner.status(conn, run_id, job_id) -> running|waiting_approval|waiting_human|waiting_event|retry_later|failed|completed.
+- Simulator.new(conn, project, streams, via, auto_approve) / Simulator.resume(conn, run_id); .start_job(text, at), .advance_to("day N HH:MM"), .jobs(), .open_jobs(); SIM_JOB.
+- approvals.list_pending(conn, run_id, job_id=None), approve(conn, approval_id, person_id, sim_time, reason), reject(...); only the routed person may decide (rows have routed_to, requested_role, summary, amount_usd).
+- report.build(conn, run_id, job_id) -> Report; report.markdown(); log.render(conn, run_id, job_id=None) -> lines; store.rebuild_state() (plan, steps, results, approvals_pending, questions_open, conflicts, timers_pending, last_sim_time); store.events_for().
+- `python -m amber run|approve|report|sim|resume|log|doctor|specialist` already exist (amber/__main__.py); keep them working.
+- MCP SDK 2.x: `from mcp.server.mcpserver import MCPServer`; see specialists/common.make_server and tests/test_specialists.test_schedule_risk_over_mcp_stdio for a stdio client test.
 
 Do:
-1. amber/server.py (FastMCP): submit_job, job_status, list_approvals, approve, reject, advance_clock, get_report, get_log. All return JSON.
-2. dashboard/app.py (Streamlit) reading the Postgres database for a chosen run_id: approval queue with approve/reject buttons (batch approve), plan with step status, conflicts side by side, timeline of sim days, action log, cost/latency.
-3. Config snippet in README for connecting from Claude Desktop.
+1. amber/server.py — MCPServer "amber-conductor" (stdio), tools returning JSON:
+   - submit_job(job: str, project: str = "alpha", simulate_events: list[str] = [], via: "mcp"|"direct" = "mcp") -> {run_id, job_id, status, pending_approvals, questions}
+   - job_status(run_id, job_id) -> status, plan steps with status, pending approvals, open questions, open issues
+   - list_approvals(run_id) ; approve(approval_id, approver_person_id, reason) ; reject(...)  (both continue the job and return new status)
+   - answer_question(run_id, job_id, question_id, answer) -> QuestionAnswered + advance (answer is untrusted text stored for the record; it never changes risk levels)
+   - advance_clock(run_id, until "day N HH:MM") (simulated runs only)
+   - get_report(run_id, job_id) -> Report JSON + markdown ; get_log(run_id, job_id=None)
+   - list_capabilities() -> registry.capabilities() names, risks, descriptions
+   Validate every input (project name via project_data.project_dir, ids exist, run belongs to project). Errors are short messages, no tracebacks or DATABASE_URL (SECURITY §8).
+2. dashboard/app.py — Streamlit, reads Postgres, bound to 127.0.0.1 (SECURITY §6.4):
+   - sidebar: pick run and job; "acting as" person picker (from people.json) — only that person's routed approvals have Approve/Reject buttons; batch approve.
+   - tabs: Overview (status, summary, open items incl. acknowledged issues), Plan (steps with status and why), Approvals (summary with conflicts side by side, amount, route reason), Timeline (sim days from log.render, grouped by day), Findings (with clickable citations: file + page), Mailbox (threads; vendor text shown as untrusted, never rendered as HTML), Cost (model, latency, cached vs fresh from SpecialistReturned and PlanCreated meta).
+   - New job form (project, job text, event streams, simulate until) that calls the same functions as the MCP server.
+   - approving in the dashboard calls approvals.approve + runner.advance (or Simulator.resume().tick() for simulated runs).
+3. README: how to connect Amber Conductor from Claude Desktop (claude_desktop_config.json snippet using the venv python and `-m amber.server`), and how to start the dashboard (`.venv\Scripts\streamlit run dashboard/app.py --server.address 127.0.0.1`).
+4. Tests: MCP stdio client test for submit_job (with `via="direct"`; the planner LLM is too costly for tests, so allow an optional `plan` JSON argument for tests/demos only, validated by planner.build_plan), approve flow over MCP, error messages contain no secrets. Dashboard: a smoke test that imports dashboard/app.py helpers (keep data-loading helpers in dashboard/data.py so they're testable without Streamlit).
 
 Acceptance:
-- The switchgear job can be run end to end through the MCP server only.
-- `streamlit run dashboard/app.py` shows a live run; approving in the dashboard unblocks the agent.
+- The switchgear job can be run end to end through the MCP server only (submit -> list_approvals -> approve -> get_report shows 1 PO to V1).
+- `streamlit run dashboard/app.py` shows a live run; approving in the dashboard unblocks the agent; vendor email text is displayed as plain text.
+- All existing tests still pass.
 ```
 
 ## Phase 8 — Evaluation harness

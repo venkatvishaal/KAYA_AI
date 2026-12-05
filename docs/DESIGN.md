@@ -104,7 +104,7 @@ key = sha256(job_id | action_type | target | normalized_payload_fields)
 A conflict never blocks silently: it creates an `Escalation` in the approval queue with both findings side by side.
 
 ## 7. Events (append-only)
-`JobSubmitted, PlanCreated, PlanRevised, QuestionAsked, QuestionAnswered, StepStarted, StepCompleted, StepFailed, SpecialistCalled, SpecialistReturned, ConflictDetected, ApprovalRequested, ApprovalGranted, ApprovalRejected, ActionIntended, ActionCompleted, ActionFailed, ExternalEventReceived, TimerSet, TimerFired, JobCompleted, AgentRestarted`
+`JobSubmitted, PlanCreated, PlanRevised, QuestionAsked, QuestionAnswered, StepStarted, StepCompleted, StepFailed, SpecialistCalled, SpecialistReturned, ConflictDetected, ApprovalRequested, ApprovalGranted, ApprovalRejected, ActionIntended, ActionCompleted, ActionFailed, ExternalEventReceived, TimerSet, TimerFired, JobCompleted, AgentRestarted, RetryScheduled`
 
 Each event: `id, job_id, type, payload (JSON), sim_time, wall_time`.
 
@@ -144,3 +144,9 @@ A Markdown version is rendered from the JSON for people.
 - `"$s1"` / `"$s1.a.0.b"` = value from step s1's result; `for_each: "$s1.rows"` + `"{item.field}"` templates. `.data` may be used on flat results.
 - Runner: steps run in order. External/irreversible steps request an approval bound to the action's idempotency key (`Tool.key_for`) and the job waits; `advance()` continues later. Rejected actions are recorded as skipped. Outages -> `retry_later`; nobody with authority -> question for a person.
 - Job status: `running`, `waiting_approval`, `waiting_human` (open question), `failed` (visible step failure), `completed` (report stored in `JobCompleted`).
+
+## 13. Long-running jobs (phase 6)
+- Job statuses add `waiting_event`: all steps done but follow-ups still open (reminder ladder). It completes when every chased thread is answered or escalated; a later re-plan can reopen it.
+- Follow-up timers: TimerSet when the next rung is known; TimerFired when it runs or is cancelled (vendor replied). Escalation = `ConflictDetected` rule `no_reply`, routed to the PM, non-blocking.
+- Outages: tool -> `RetryScheduled` (follow-ups) or `StepFailed` with `retry` (steps; step state `retrying`); retried after 30 simulated minutes.
+- Events from the outside (`ExternalEventReceived`) are logged on the `SIM` job and on every open job; vendor text goes to the mailbox as untrusted data only.

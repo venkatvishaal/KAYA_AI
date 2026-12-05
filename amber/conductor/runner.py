@@ -8,7 +8,7 @@ import secrets
 from dataclasses import replace
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic import BaseModel, ConfigDict, ValidationError, model_validator
 
 from amber import llm, project_data, tools
 from amber.conductor import conflicts, context, planner, refs, registry, report, router
@@ -29,6 +29,16 @@ class _Halt(Exception):
 class DraftOut(BaseModel):
     model_config = ConfigDict(extra="ignore")
     text: str
+
+    @model_validator(mode="before")
+    @classmethod
+    def _any_text_field(cls, data):
+        # Models sometimes name the field "summary"/"draft"; a draft is reviewed by a person anyway.
+        if isinstance(data, dict) and "text" not in data:
+            first = next((v for v in data.values() if isinstance(v, str) and v.strip()), None)
+            if first:
+                return {"text": first}
+        return data
 
 
 def _job_meta(conn, run_id: str, job_id: str) -> dict:
@@ -76,6 +86,9 @@ def status(conn, run_id: str, job_id: str) -> str:
         return "waiting_approval"
     if any(v == "failed" for v in s["steps"].values()):
         return "failed"
+    plan_ids = [st["step_id"] for st in (s["plan"] or {}).get("steps", [])]
+    if plan_ids and all(s["steps"].get(i) in ("done", "skipped") for i in plan_ids):
+        return "waiting_event"
     return "running"
 
 
@@ -99,6 +112,9 @@ def advance(conn, run_id: str, job_id: str, sim_time: datetime) -> str:
         if st not in ("done", "skipped"):
             return st
         s["steps"][step.step_id] = st
+    from amber.conductor import followups
+    if followups.open_threads(conn, run_id, job_id):
+        return "waiting_event"
     rep = report.build(conn, run_id, job_id)
     store.append(conn, run_id, job_id, "JobCompleted", {"report": rep.model_dump(mode="json")}, sim_time)
     return "completed"
@@ -163,6 +179,12 @@ def _specialist(ctx: ToolContext, name: str, args: dict, meta: dict) -> dict:
     request = {**{k: v for k, v in args.items() if v is not None}, "project": meta["project"]}
     if name in ("bid_leveling", "schedule_risk"):
         request.setdefault("as_of", ctx.sim_time.date().isoformat())
+    if name == "bid_leveling":
+        changes = {e.payload["vendor_id"]: {"amount_usd": e.payload["new_amount_usd"], "source": e.payload.get("email_id")}
+                   for e in store.events_for(ctx.conn, ctx.run_id, "SIM")
+                   if e.type == "ExternalEventReceived" and e.payload.get("type") == "price_change"}
+        if changes:
+            request["price_overrides"] = {**changes, **request.get("price_overrides", {})}
     if name == "schedule_risk":  # use this run's live log and POs, not the original CSVs
         request["submittals"] = tools.call(ctx, "submittal_log.query", {})["rows"]
         request["purchase_orders"] = tools.call(ctx, "purchase_orders.query", {})["rows"]

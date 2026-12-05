@@ -52,6 +52,41 @@ def _check_db() -> str:
         return f"FAIL {type(e).__name__}: {str(e).splitlines()[0][:100]}"
 
 
+def _sim_cli(args) -> int:
+    from amber.conductor import report, runner
+    from amber.core import approvals, db, log
+    from amber.sim.replayer import SIM_JOB, Simulator
+
+    with db.connect() as conn:
+        db.migrate(conn)
+        if args.cmd == "sim":
+            sim = Simulator.new(conn, args.project, [s.strip() for s in args.events.split(",") if s.strip()],
+                                via=args.via, auto_approve=args.auto_approve)
+            sim.start_job(args.job, at="day 1 09:00")
+        else:
+            sim = Simulator.resume(conn, args.run)
+        sim.advance_to(args.until)
+        day = None
+        for line in log.render(sim.conn, sim.run_id):
+            if "about to " in line or " started (" in line:
+                continue  # keep the timeline readable; full detail: python -m amber log <run>
+            d = line.split("  ")[0].rsplit(" ", 1)[0]
+            if d != day:
+                print(f"\n=== {d} ===")
+                day = d
+            print("  " + line.split("  ", 1)[1])
+        for job in sim.jobs():
+            if job == SIM_JOB:
+                continue
+            print("\n" + report.markdown(sim.conn, sim.run_id, job))
+            print(f"\nstatus: {runner.status(sim.conn, sim.run_id, job)}   run: {sim.run_id}   job: {job}"
+                  f"   restarts: {sim.restarts}")
+            for a in approvals.list_pending(sim.conn, sim.run_id, job):
+                print(f"pending approval {a['approval_id']} for {a['routed_to']}: python -m amber approve "
+                      f"{a['approval_id']} --as {a['routed_to']}")
+    return 0
+
+
 def _job_cli(args) -> int:
     from datetime import datetime, time
 
@@ -118,7 +153,19 @@ def main() -> int:
     rp = sub.add_parser("report", help="print a job's report")
     rp.add_argument("run_id")
     rp.add_argument("job_id")
+    sm = sub.add_parser("sim", help="run a job through simulated days of events, failures and restarts")
+    sm.add_argument("--project", default="alpha")
+    sm.add_argument("--job", required=True)
+    sm.add_argument("--events", default="standard_week", help="comma-separated event streams in data/<project>/events/")
+    sm.add_argument("--until", default="day 10 17:00")
+    sm.add_argument("--via", choices=["mcp", "direct"], default="direct")
+    sm.add_argument("--auto-approve", action="store_true")
+    rs = sub.add_parser("resume", help="continue a simulated run (e.g. after stopping the process)")
+    rs.add_argument("--run", required=True)
+    rs.add_argument("--until", default="day 10 17:00")
     args = p.parse_args()
+    if args.cmd in ("sim", "resume"):
+        return _sim_cli(args)
     if args.cmd in ("run", "approve", "report"):
         return _job_cli(args)
     if args.cmd == "specialist":
