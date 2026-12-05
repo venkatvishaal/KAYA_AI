@@ -20,7 +20,7 @@ Parts of the planning, documentation and code were written with AI coding assist
 Exact model names and versions used for the reported results are recorded in `eval/results/` and the README.
 
 ## Software libraries
-| Library | License (verify before submission) | Use |
+| Library | License (checked 2026-12-05 from installed package metadata) | Use |
 |---|---|---|
 | `mcp` 2.x (Model Context Protocol Python SDK) | MIT | MCP servers and test client |
 | `openai` (Python client) | Apache-2.0 | LLM client |

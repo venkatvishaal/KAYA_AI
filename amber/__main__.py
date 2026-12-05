@@ -66,25 +66,73 @@ def _sim_cli(args) -> int:
         else:
             sim = Simulator.resume(conn, args.run)
         sim.advance_to(args.until)
-        day = None
-        for line in log.render(sim.conn, sim.run_id):
-            if "about to " in line or " started (" in line:
-                continue  # keep the timeline readable; full detail: python -m amber log <run>
-            d = line.split("  ")[0].rsplit(" ", 1)[0]
-            if d != day:
-                print(f"\n=== {d} ===")
-                day = d
-            print("  " + line.split("  ", 1)[1])
-        for job in sim.jobs():
-            if job == SIM_JOB:
-                continue
-            print("\n" + report.markdown(sim.conn, sim.run_id, job))
-            print(f"\nstatus: {runner.status(sim.conn, sim.run_id, job)}   run: {sim.run_id}   job: {job}"
-                  f"   restarts: {sim.restarts}")
-            for a in approvals.list_pending(sim.conn, sim.run_id, job):
-                print(f"pending approval {a['approval_id']} for {a['routed_to']}: python -m amber approve "
-                      f"{a['approval_id']} --as {a['routed_to']}")
+        _print_sim(sim)
     return 0
+
+
+def _print_sim(sim) -> None:
+    """Day-by-day timeline, then each job's report."""
+    from amber.conductor import report, runner
+    from amber.core import approvals, log
+    from amber.sim.replayer import SIM_JOB
+
+    day = None
+    for line in log.render(sim.conn, sim.run_id):
+        if "about to " in line or " started (" in line:
+            continue  # keep the timeline readable; full detail: python -m amber log <run>
+        d = line.split("  ")[0].rsplit(" ", 1)[0]
+        if d != day:
+            print(f"\n=== {d} ===")
+            day = d
+        print("  " + line.split("  ", 1)[1])
+    for job in sim.jobs():
+        if job == SIM_JOB:
+            continue
+        print("\n" + report.markdown(sim.conn, sim.run_id, job))
+        print(f"\nstatus: {runner.status(sim.conn, sim.run_id, job)}   run: {sim.run_id}   job: {job}"
+              f"   restarts: {sim.restarts}")
+        for a in approvals.list_pending(sim.conn, sim.run_id, job):
+            print(f"pending approval {a['approval_id']} for {a['routed_to']}: python -m amber approve "
+                  f"{a['approval_id']} --as {a['routed_to']}")
+
+
+PROCURE_JOB = "Get the 480 V switchgear package for Project Alpha ordered by 2027-03-15 within budget"
+CHASE_JOB = ("Chase every submittal more than a week late, update the log as vendors reply, and tell me which ones "
+             "put the schedule at risk, you may send reminders")
+
+
+def _demo_cli(args) -> int:
+    """The two showcase jobs on Project Alpha, approvals given by the routed person (demo only)."""
+    from amber.conductor.planner import PlanDraft
+    from amber.core import db, store
+    from amber.sim.replayer import Simulator
+    from eval.plans import PLANS
+
+    def plan(name):
+        return PlanDraft.model_validate(PLANS[name]) if args.offline else None
+
+    with db.connect() as conn:
+        db.migrate(conn)
+        sims = []
+        for title, job, name, streams, until in [
+            ("1/2  Order the 480 V switchgear (specialists, conflicts, approval)", PROCURE_JOB, "procure", [], None),
+            ("2/2  Chase late submittals through a simulated week (replies, outage, restart, injection email, "
+             "date slip)", CHASE_JOB, "chase", ["standard_week", "injection"], "day 10 17:00")]:
+            print("\n" + "#" * 100 + f"\n# DEMO {title}\n" + "#" * 100)
+            sim = Simulator.new(conn, "alpha", streams, via=args.via, auto_approve=True)
+            sim.start_job(job, at="day 1 09:00", draft=plan(name))
+            if until:
+                sim.advance_to(until)
+            _print_sim(sim)
+            sims.append(sim)
+        failed = [e for s in sims for e in store.events_for(s.conn, s.run_id)
+                  if e.type in ("StepFailed", "QuestionAsked") and "LLM" in str(e.payload)]
+        if failed:
+            print("\nSome model calls failed. Add a free Gemini key to .env (python -m amber doctor checks it), "
+                  "or run with --offline on a machine whose LLM cache is warm.")
+        print("\nNext: see it in the dashboard:  .venv\\Scripts\\streamlit run dashboard/app.py"
+              "\n      measure it:              .venv\\Scripts\\python -m eval.run --project alpha --no-planner")
+    return 1 if failed else 0
 
 
 def _job_cli(args) -> int:
@@ -163,7 +211,12 @@ def main() -> int:
     rs = sub.add_parser("resume", help="continue a simulated run (e.g. after stopping the process)")
     rs.add_argument("--run", required=True)
     rs.add_argument("--until", default="day 10 17:00")
+    dm = sub.add_parser("demo", help="run the two showcase jobs on Project Alpha (approvals given automatically)")
+    dm.add_argument("--offline", action="store_true", help="use ready-made plans instead of the planner LLM")
+    dm.add_argument("--via", choices=["mcp", "direct"], default="mcp", help="how specialists are called")
     args = p.parse_args()
+    if args.cmd == "demo":
+        return _demo_cli(args)
     if args.cmd in ("sim", "resume"):
         return _sim_cli(args)
     if args.cmd in ("run", "approve", "report"):

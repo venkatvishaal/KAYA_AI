@@ -2,48 +2,35 @@
 
 A general-purpose construction agent for the Kaya AI Grand Challenge, Track 01 (challenges 1.1, 1.2 and 1.3). Give it a job in plain English. It plans the steps, calls specialist agents, catches when they disagree, asks a person before anything it can't undo, and keeps working across days of simulated events and restarts without repeating an action.
 
-> Status: phases 0-7 built (agent, specialists, simulation, MCP server, dashboard). Evaluation numbers and the one-command demo come in phases 8-9.
+**What it does**
+- **Any job, end to end (1.1):** a job in plain English becomes a checked plan of steps over 14 tools, 4 specialist agents and 2 internal steps. Unclear or impossible jobs get a question instead of a guess.
+- **A conductor for specialists (1.2):** bid leveling, spec compliance, lead time and schedule risk each run as their own MCP server. Conflict rules in code catch it when they disagree; for example, the cheapest on-time bid is missing its seismic certificate, so the next bid is chosen and its excluded scope is flagged.
+- **Work that takes days (1.3):** jobs stay open, chase silent vendors on a business-day ladder, update the log when vendors reply, retry outages, survive crashes and restarts, and re-plan only what a date slip or price change touches. An append-only Postgres event log and idempotency keys mean no email or PO is ever sent twice.
+- **Trust:** every finding cites a file + page + exact quote (re-verified in code) or a row. Confidence comes from evidence. Anything irreversible needs an approval bound to that exact action, routed by authority limit and leave. Vendor text is treated as untrusted data (a prompt-injection email in the demo is ignored).
 
-## Docs
-| File | What's in it |
-|---|---|
-| [docs/PLAN.md](docs/PLAN.md) | Phases, scope, definition of done, submission checklist |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Components, flows, why each choice |
-| [docs/DESIGN.md](docs/DESIGN.md) | Schemas, risk and approval rules, idempotency, conflict rules, confidence policy |
-| [docs/DATA.md](docs/DATA.md) | Synthetic projects, planted problems, event streams, sources |
-| [docs/EVAL.md](docs/EVAL.md) | Scenarios and metrics |
-| [docs/TOOLS.md](docs/TOOLS.md) | Free-tier stack and fallbacks |
-| [docs/PROMPTS.md](docs/PROMPTS.md) | One prompt per phase, status, and what's built so far |
-| [docs/ISSUES.md](docs/ISSUES.md) | Problems and free-tier limits hit |
-| [docs/DECISIONS.md](docs/DECISIONS.md) | Design decisions log (why each choice, alternatives) |
-| [docs/SECURITY.md](docs/SECURITY.md) | Mandatory security rules and pre-push checklist |
-| [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md) | Models, libraries, licenses, data sources, AI assistance |
-
-## Tech stack
-| Layer | Choice |
-|---|---|
-| Language | Python 3.12 |
-| LLMs (free tier) | Google Gemini `gemini-3.8-flash` (backups `gemini-3.5-flash`, `gemini-3.5-flash-lite`), several keys with automatic switching; Groq and Ollama as fallbacks |
-| LLM client | `openai` SDK against OpenAI-compatible endpoints |
-| Agent protocol | Model Context Protocol (`mcp` SDK 2.x `MCPServer`, stdio) |
-| Database | PostgreSQL 18 via `psycopg` 3 — event log, outbox, approvals, mock mailbox |
-| Validation | `pydantic` v2 |
-| Documents | `pdfplumber`, `fpdf2` |
-| Dashboard | Streamlit |
-| Tests / security | `pytest`, `pip-audit` |
-
-Details and reasons: [docs/TOOLS.md](docs/TOOLS.md), [docs/DECISIONS.md](docs/DECISIONS.md).
-
-## Quickstart (development)
+## Quickstart for judges (about 10 minutes)
+Needs Python 3.12, PostgreSQL (local install or Docker) and a free Google AI Studio API key (https://aistudio.google.com). Commands are for Windows; on macOS/Linux use `.venv/bin/python` instead of `.venv\Scripts\python`.
 ```
+git clone <this repo> && cd <repo>
 python -m venv .venv
 .venv\Scripts\python -m pip install -e ".[dev]"
-copy .env.example .env          # then add your free Gemini key(s) and a DB password
+copy .env.example .env
+```
+Edit `.env`: put your key in `GEMINI_API_KEYS=` and replace `CHANGE_ME` in `DATABASE_URL` with a password of your choice. Then create the database, either with your local Postgres superuser:
+```
 .venv\Scripts\python scripts\setup_db.py
+```
+or with Docker (use the same password as in `.env`):
+```
+docker run -d --name amber-pg -e POSTGRES_USER=amber -e POSTGRES_PASSWORD=<your password> -e POSTGRES_DB=amber -p 127.0.0.1:5432:5432 postgres:18
+```
+Check everything and run the demo:
+```
 .venv\Scripts\python -m amber doctor
+.venv\Scripts\python -m amber demo
 .venv\Scripts\python -m pytest
 ```
-The full one-command demo comes in phase 9.
+`amber demo` runs the two showcase jobs on the synthetic Project Alpha: ordering the 480 V switchgear (specialists, conflicts, approval by the deputy, one PO) and chasing late submittals through a simulated week (replies, outage retries, a restart, an escalation, a date slip, an injection email). Add `--offline` to use ready-made plans instead of the planner model. The first run calls the free model for document extraction (a few minutes); every later run is cached.
 
 ## Use it
 **Command line**
@@ -100,5 +87,48 @@ Pick a run, choose who you are acting as, and approve or reject what is routed t
 
 Free tier limit: about 20 requests per day per model, shared by keys in one Google project. Every extraction and plan is cached in Postgres, so repeat runs cost nothing.
 
+## Tech stack
+| Layer | Choice |
+|---|---|
+| Language | Python 3.12 |
+| LLMs (free tier) | Google Gemini `gemini-3.8-flash` (backups `gemini-3.5-flash`, `gemini-3.5-flash-lite`), several keys with automatic switching; Groq and Ollama as fallbacks |
+| LLM client | `openai` SDK against OpenAI-compatible endpoints |
+| Agent protocol | Model Context Protocol (`mcp` SDK 2.x `MCPServer`, stdio) |
+| Database | PostgreSQL 18 via `psycopg` 3 — event log, outbox, approvals, mock mailbox, LLM cache |
+| Validation | `pydantic` v2 |
+| Documents | `pdfplumber`, `fpdf2` |
+| Dashboard | Streamlit |
+| Tests / security | `pytest`, `pip-audit` |
+
+Details and reasons: [docs/TOOLS.md](docs/TOOLS.md), [docs/DECISIONS.md](docs/DECISIONS.md).
+
+## Docs
+| File | What's in it |
+|---|---|
+| [docs/PLAN.md](docs/PLAN.md) | Phases, scope, definition of done, submission checklist |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Components, flows, why each choice |
+| [docs/DESIGN.md](docs/DESIGN.md) | Schemas, risk and approval rules, idempotency, conflict rules, confidence policy, plans, long-running jobs |
+| [docs/DATA.md](docs/DATA.md) | Synthetic projects, planted problems, event streams, sources |
+| [docs/EVAL.md](docs/EVAL.md) | Scenarios and metrics |
+| [docs/TOOLS.md](docs/TOOLS.md) | Free-tier stack and fallbacks |
+| [docs/PROMPTS.md](docs/PROMPTS.md) | One build prompt per phase, status, and what was built |
+| [docs/ISSUES.md](docs/ISSUES.md) | Problems and free-tier limits hit, and how each was handled |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Design decisions log (why each choice, alternatives) |
+| [docs/SECURITY.md](docs/SECURITY.md) | Security rules and pre-push checklist |
+| [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md) | Models, libraries, licenses, data sources, AI assistance |
+| [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | 5-minute demo video script |
+| [docs/DECK.md](docs/DECK.md) | Pitch deck outline |
+
+## Known limits
+- Free-tier models: about 20 requests per day per model, with variable latency. The planner's output can vary between runs (see Results caveats). The cache and the 3-model fallback absorb most of it.
+- Synthetic data only. Real email, PO systems and schedules (e.g. Primavera P6) are mocked; the tools are the integration points for Round 2.
+- Lead time P80 uses a stated 25% buffer, because there is no delivery history yet; it always asks a person to confirm.
+- One project at a time per run; one Postgres database; the dashboard is localhost only.
+
+## Team
+| Name | Affiliation | Role |
+|---|---|---|
+| _TBD_ | _college or company_ | |
+
 ## Data sources
-All data is synthetic or modelled on public sources; see [docs/DATA.md](docs/DATA.md) and `data/sources.md`.
+All data is synthetic or modelled on public sources; see [docs/DATA.md](docs/DATA.md) and `data/sources.md`. Libraries, models and licenses: [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md).
