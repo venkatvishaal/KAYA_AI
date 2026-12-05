@@ -23,8 +23,14 @@ def main() -> int:
     admin = input("Postgres superuser [postgres]: ").strip() or "postgres"
     admin_pw = getpass.getpass(f"Password for {admin}: ")
 
-    with psycopg.connect(host=u.hostname, port=u.port or 5432, user=admin, password=admin_pw,
-                         dbname="postgres", autocommit=True) as conn:
+    try:
+        conn = psycopg.connect(host=u.hostname, port=u.port or 5432, user=admin, password=admin_pw,
+                               dbname="postgres", autocommit=True)
+    except psycopg.OperationalError as e:
+        print(f"Could not log in as '{admin}': {str(e).splitlines()[0][-80:]}")
+        print("Use the superuser created when Postgres was installed (usually 'postgres') and its password.")
+        return 1
+    with conn:
         if conn.execute("select 1 from pg_roles where rolname = %s", (role,)).fetchone():
             conn.execute(sql.SQL("alter role {} with login password {}").format(
                 sql.Identifier(role), sql.Literal(password)))
