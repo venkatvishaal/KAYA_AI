@@ -1,6 +1,6 @@
 # Amber Conductor
 
-A general-purpose construction agent for the Kaya AI Grand Challenge, Track 01 (challenges 1.1, 1.2 and 1.3), **Student division**. Give it a job in plain English. It plans the steps, calls specialist agents, catches when they disagree, asks a person before anything it can't undo, and keeps working across days of simulated events and restarts without repeating an action.
+A general-purpose construction agent for the Kaya AI Grand Challenge, Track 01 , **Student division**. Give it a job in plain English. It plans the steps, calls specialist agents, catches when they disagree, asks a person before anything it can't undo, and keeps working across days of simulated events and restarts without repeating an action.
 
 **What it does**
 - **Any job, end to end (1.1):** a job in plain English becomes a checked plan of steps over 14 tools, 4 specialist agents and 2 internal steps. Unclear or impossible jobs get a question instead of a guess.
@@ -144,10 +144,11 @@ Details and reasons: [docs/TOOLS.md](docs/TOOLS.md), [docs/DECISIONS.md](docs/DE
 - Bid lead times are understood only when stated in **weeks**, counted from the order ("12 weeks ARO", "11 weeks after receipt of order") or from drawing approval ("20 weeks after approved drawings", plus the stated drawing weeks and a 14-day review). Lead times in days or months, or a fixed ship date ("ship by 1 March"), aren't converted: the bid's lead time is reported as unverified and the bid isn't awarded automatically. Bid and price-validity dates are read in ISO and common written forms.
 - One project at a time per run; one Postgres database; the dashboard is localhost only.
 
-## Team
+## Team AMBER-CON
 | Name | Affiliation | Role |
 |---|---|---|
-| _TBD_ | _college or company_ | |
+| VENKATVISHAAL T S  | SASTRA DEEMED UNIVERSITY|STUDENT|
+| SAIRAMKRITHIK S | SASTRA DEEMED UNIVERSITY|STUDENT |
 
 ## Data sources
 All data is synthetic or modelled on public sources; see [docs/DATA.md](docs/DATA.md) and `data/sources.md`. Libraries, models and licenses: [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md).
