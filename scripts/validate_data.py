@@ -30,8 +30,8 @@ def check(project: str) -> list[str]:
         need(p.delegate is None or p.delegate in person_ids, f"person {p.person_id}: unknown delegate {p.delegate}")
         need(p.role in pd.project.approval_limits_usd, f"person {p.person_id}: role {p.role} has no approval limit")
     for it in pd.items:
-        for a in it.schedule_activity_ids:
-            need(a in activity_ids, f"item {it.item_id}: unknown activity {a}")
+        for a in [*it.schedule_activity_ids, it.delivery_activity, it.award_activity]:
+            need(a is None or a in activity_ids, f"item {it.item_id}: unknown activity {a}")
         need(it.po_number is None or it.po_number in po_numbers, f"item {it.item_id}: unknown PO {it.po_number}")
     for s in pd.submittals:
         need(s.item_id in item_ids, f"{s.submittal_id}: unknown item {s.item_id}")

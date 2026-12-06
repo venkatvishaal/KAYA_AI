@@ -1,8 +1,9 @@
 """Schedule and delivery risk: which items will really hold up the project, ranked, with a suggested action.
 
 Pure code (no LLM): critical path float + late submittals + PO promised dates vs the schedule.
-Convention: an item's delivery activity has "deliver", "supply" or "shipment" in its name; its award activity
-has "award", "PO" or "purchase" (docs/DATA.md).
+An item's delivery and award activities come from items.json (`delivery_activity`, `award_activity`); if those
+aren't set, from the activity names ("deliver", "supply", "shipment"; "award", "PO", "purchase"), which is
+weaker evidence: such findings get confidence 0.7 and say so (docs/DATA.md).
 """
 import re
 import time
@@ -15,7 +16,7 @@ from amber.schemas import Finding, SpecialistResult
 from amber.tools.schedule import cpm, offset_date
 from specialists.common import input_hash, sum_meta
 
-VERSION = "1.0"
+VERSION = "1.1"
 DELIVERY = re.compile(r"deliver|supply|shipment", re.I)
 AWARD = re.compile(r"award|\bPO\b|purchase", re.I)
 
@@ -33,6 +34,14 @@ def _row_cite(kind: str, csv: str, key: str, locator: str) -> dict:
     return {"source_type": kind, "source_id": f"{csv}#{key}", "locator": locator, "quote": None}
 
 
+def _activity(acts, by_id, explicit, pattern):
+    """(activity, matched_by_name). An explicit id from items.json wins over the name convention."""
+    if explicit:
+        return by_id.get(explicit), False
+    hit = next((a for a in acts if pattern.search(a.name)), None)
+    return hit, hit is not None
+
+
 def _worst(current: int | None, new: int) -> int:
     return new if current is None else max(current, new)
 
@@ -47,9 +56,12 @@ def run(inp: Input) -> SpecialistResult:
     pos = inp.purchase_orders if inp.purchase_orders is not None else [p.model_dump(mode="json") for p in pd.purchase_orders]
     need_by = {i: pkg.need_by for pkg in pd.project.packages for i in pkg.item_ids}
 
+    by_id = {a.activity_id: a for a in pd.activities}
     items, findings = [], []
     for it in pd.items:
-        acts = [a for a in pd.activities if a.item_id == it.item_id]
+        linked = {*it.schedule_activity_ids, it.delivery_activity, it.award_activity}
+        acts = [a for a in pd.activities if a.item_id == it.item_id or a.activity_id in linked]
+        by_name = False
         if not acts:
             continue
         min_float = min(r["total_float"][a.activity_id] for a in acts)
@@ -72,9 +84,10 @@ def run(inp: Input) -> SpecialistResult:
                     risks.append(f"{s['submittal_id']} is {late} days late but within {min_float} days float")
                     actions.append(f"Chase {s['submittal_id']}; {min_float - late} days of float left")
 
-        deliv = next((a for a in acts if DELIVERY.search(a.name)), None)
+        deliv, guessed = _activity(acts, by_id, it.delivery_activity, DELIVERY)
         po = next((p for p in pos if p["item_id"] == it.item_id), None)
         if po and deliv:
+            by_name |= guessed
             planned = offset_date(start, r["ef"][deliv.activity_id])
             slip = (date.fromisoformat(po["promised_date"]) - planned).days
             beyond = slip - r["total_float"][deliv.activity_id]
@@ -90,8 +103,9 @@ def run(inp: Input) -> SpecialistResult:
                 else:
                     risks.append(f"{po['po_number']} is {slip} days after plan but within float")
         elif not po and it.item_id in need_by:
-            award = next((a for a in acts if AWARD.search(a.name)), None)
+            award, guessed = _activity(acts, by_id, it.award_activity, AWARD)
             if award:
+                by_name |= guessed
                 order_by = offset_date(start, r["lf"][award.activity_id])
                 left = (order_by - as_of).days
                 cites.append(_row_cite("schedule", "schedule.csv", award.activity_id, f"late finish {order_by}"))
@@ -102,11 +116,12 @@ def run(inp: Input) -> SpecialistResult:
         if not risks:
             continue
         rd = risk_days if risk_days is not None else -min_float
+        note = " (delivery/award activity matched by name; set it in items.json)" if by_name else ""
         items.append({"item_id": it.item_id, "description": it.description, "min_float_days": min_float,
                       "on_critical_path": min_float == 0, "risk_days": rd, "at_risk": rd > 0,
-                      "reasons": risks, "actions": actions})
-        findings.append(Finding(claim=f"{it.item_id}: " + "; ".join(risks), value={"risk_days": rd, "at_risk": rd > 0},
-                                confidence=0.9, status="deviation" if rd > 0 else "ok",
+                      "reasons": risks, "actions": actions, **({"activity_matched_by_name": True} if by_name else {})})
+        findings.append(Finding(claim=f"{it.item_id}: " + "; ".join(risks) + note, value={"risk_days": rd, "at_risk": rd > 0},
+                                confidence=0.7 if by_name else 0.9, status="deviation" if rd > 0 else "ok",
                                 citations=cites or [_row_cite("schedule", "schedule.csv", acts[0].activity_id, "float")]))
 
     items.sort(key=lambda x: -x["risk_days"])

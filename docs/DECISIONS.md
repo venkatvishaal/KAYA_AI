@@ -161,3 +161,21 @@ Format: **Context** (why we had to decide) · **Decision** · **Alternatives** �
 - **Context:** Judges may have no API key or no quota left, and fresh model answers vary, so our numbers weren't reproducible by others.
 - **Decision:** Export the Postgres `llm_cache` to `data/llm_cache.jsonl` (answers only) and load it in `amber migrate`. `eval.run --cache-only` (env `AMBER_CACHE_ONLY=1`) fails on a cache miss instead of calling a model. Prompt line endings are normalised before hashing so keys match on every OS. Setup is one script (`scripts/setup.ps1`) plus a Postgres-only `docker-compose.yml`; the app stays in a venv so the same commands work with or without Docker.
 - **Consequences:** Anyone reproduces the README numbers exactly with no key. A cache-only run replays our recorded answers; it shows the pipeline is deterministic given those answers, not that fresh answers would score the same (`--fresh` tests that, using quota). The cache must be re-exported after prompt or input changes (`amber cache export`).
+
+### D27 — Ratings imply parts, by a fixed table (2026-12-06)
+- **Context:** The per-part check (D23) called "indoor" missing when a submittal said "NEMA 1", which means indoor by definition; Alpha spec precision was 0.667.
+- **Decision:** A table in code summarises what each NEMA 250 enclosure type and IEC 60529 IP digit means. A listed part counts as stated if every significant word of it is implied by a rating the submittal states. The table was written from the standards' definitions, before Project Gamma was scored with it.
+- **Consequences:** Alpha precision 0.667 -> 1.0 (recall 1.0), Beta unchanged (0.929/0.929; its errors aren't about ratings). Only enclosure ratings are covered; other designations (UL listings, NFPA types) aren't.
+
+### D28 — Explicit delivery/award activities per item (2026-12-06)
+- **Decision:** items.json may name `delivery_activity` and `award_activity`; schedule_risk uses them, and falls back to activity names only when they're missing, marking those findings "matched by name" with confidence 0.7 instead of 0.9.
+- **Consequences:** Real schedules with any naming work; Alpha sets the fields, Beta still uses names (so both paths stay tested).
+
+### D29 — The planner never falls back to the lite model (2026-12-06)
+- **Context:** Most planner variance came from rate limits pushing the planner onto `gemini-3.5-flash-lite`, which plans differently.
+- **Decision:** `PLANNER_SKIP_MODELS` (default the lite model) is excluded from planner calls; the planner waits for a stronger model or fails visibly. Document extraction may still use lite.
+- **Consequences:** Fewer different plans for the same job; on a day when every stronger model is rate-limited, new jobs stop with a clear error instead of a weaker plan. Not yet measured over repeated fresh runs.
+
+### D30 — Import real schedules and PO lists instead of live connections (2026-12-06)
+- **Decision:** `amber import-schedule` (Primavera P6 `.xer`) and `amber import-pos` (any CSV with a column map) write the project files, keep a `.bak`, and validate. Live API connections stay out of scope for now; email stays mocked, and a real connection must be draft-only.
+- **Consequences:** A PM can run the agent on their own schedule and PO list today. The XER reader is tested on files written to the published format, not on a real P6 export; non-finish-to-start links are simplified with a warning.

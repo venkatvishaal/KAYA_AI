@@ -62,6 +62,8 @@ class LineItem(Strict):
     aliases: list[str] = []
     spec_section: str | None = None
     schedule_activity_ids: list[str] = []
+    delivery_activity: str | None = None   # schedule activity that ends with delivery to site
+    award_activity: str | None = None      # schedule activity that ends with the PO being issued
     po_number: str | None = None
     package: str | None = None
 

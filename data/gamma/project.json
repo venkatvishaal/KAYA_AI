@@ -1,0 +1,22 @@
+{
+  "project_id": "gamma",
+  "name": "Lakeview Annex fire pump (Gamma, synthetic)",
+  "synthetic": true,
+  "sim_start": "2027-01-04",
+  "schedule_calendar": "calendar_days",
+  "currency": "USD",
+  "packages": [
+    {
+      "package_id": "PKG-1",
+      "description": "Electric-motor-driven fire pump set with controller and jockey pump",
+      "item_ids": ["GAM-FP-01"],
+      "budget_usd": 140000,
+      "need_by": "2027-07-15",
+      "allowances": [
+        {"scope": "freight to site", "amount_usd": 6000, "basis": "Synthetic estimate"},
+        {"scope": "startup and commissioning", "amount_usd": 8000, "basis": "Synthetic estimate"}
+      ]
+    }
+  ],
+  "approval_limits_usd": {"project_engineer": 0, "project_manager": 50000, "director": 1000000}
+}

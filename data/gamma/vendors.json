@@ -1,0 +1,5 @@
+[
+  {"vendor_id": "G1", "name": "Harbor Flow Systems", "trades": ["fire pumps"], "contact_email": "sales@harborflow.example.com", "phone": null},
+  {"vendor_id": "G2", "name": "Cedarline Pumpworks", "trades": ["fire pumps"], "contact_email": "quotes@cedarline.example.com", "phone": null},
+  {"vendor_id": "G3", "name": "Tallgrass Hydraulics", "trades": ["fire pumps"], "contact_email": "bids@tallgrass.example.com", "phone": null}
+]

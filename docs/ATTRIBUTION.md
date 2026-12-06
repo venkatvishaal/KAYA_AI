@@ -42,6 +42,9 @@ Dev-only tools: MCP Inspector (`@modelcontextprotocol/inspector`), Claude Deskto
 - All project data (Project Alpha, Project Beta) is synthetic and written by the team. See `docs/DATA.md`.
 - Vendor and person names are fictional; any resemblance to real companies or people is unintended. Emails use the reserved `example.com` domain.
 - MasterFormat® is a registered trademark of the Construction Specifications Institute (CSI). We use section numbering for realism only.
+- Enclosure-rating meanings in `specialists/spec_compliance/core.py` are plain-word summaries of the NEMA 250 enclosure type definitions (National Electrical Manufacturers Association) and the IEC 60529 IP code digits; no text is copied.
+- The Primavera P6 `.xer` reader follows the publicly documented XER layout (`%T` table, `%F` fields, `%R` rows; TASK and TASKPRED tables). Primavera is a trademark of Oracle.
+- Project Gamma (`data/gamma/`, fire pumps) was written by an AI teammate (a Claude Sonnet subagent) that was not shown the agent's code or prompts; see `data/gamma/README.md`.
 - Public pages used as models for spec fields or lead-time ranges are listed with URL and access date in `data/sources.md`. Their text is paraphrased, not copied.
 
 ## Ideas and techniques

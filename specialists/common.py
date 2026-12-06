@@ -101,7 +101,7 @@ def _cache_conn():
 
 
 def extract(schema: type[BaseModel], prompt_name: str, docs: list[tuple[str, list[dict]]],
-            extra: str = "") -> tuple[BaseModel, dict]:
+            extra: str = "", skip_models: list[str] | None = None) -> tuple[BaseModel, dict]:
     # \r\n -> \n: a Windows checkout (git autocrlf) must hit the same cache keys as the LF files in the repo
     system = (PROMPTS / f"{prompt_name}.md").read_text(encoding="utf-8").replace("\r\n", "\n") + "\n\n" + UNTRUSTED_NOTE
     user = (extra + "\n\n" if extra else "") + "\n\n".join(render_doc(p, pages) for p, pages in docs)
@@ -115,7 +115,9 @@ def extract(schema: type[BaseModel], prompt_name: str, docs: list[tuple[str, lis
                 return schema.model_validate(row["response"]), {**row["meta"], "cached": True, "latency_ms": 0}
         if os.getenv("AMBER_CACHE_ONLY") == "1":
             raise llm.LLMError(f"{prompt_name}: answer not in the LLM cache (cache-only mode, no model call made)")
-        out, meta = llm.complete([{"role": "system", "content": system}, {"role": "user", "content": user}], schema)
+        eps = [e for e in llm.endpoints_from_config() if e.model not in (skip_models or [])]
+        out, meta = llm.complete([{"role": "system", "content": system}, {"role": "user", "content": user}], schema,
+                                 endpoints=eps)
         if conn:
             from psycopg.types.json import Jsonb
             conn.execute("INSERT INTO llm_cache (cache_key, model, response, meta) VALUES (%s,%s,%s,%s)"

@@ -132,11 +132,11 @@ def plan(job_id: str, job_text: str, data: ProjectData, sim_time: datetime) -> t
     """One LLM call; if the plan fails validation, one repair call that includes the error."""
     user = (f"Capabilities:\n{capability_text()}\n\nProject summary:\n{project_summary(data, sim_time)}\n\n"
             f"<job>\n{job_text[:4000]}\n</job>")
-    draft, meta = extract(PlanDraft, "planner", [], extra=user)
+    draft, meta = extract(PlanDraft, "planner", [], extra=user, skip_models=config.PLANNER_SKIP_MODELS)
     try:
         return build_plan(job_id, job_text, draft), meta
     except PlanError as e:
         retry = (user + f"\n\nYour previous plan was rejected by validation: {e}\n"
                  f"Previous plan: {draft.model_dump_json()[:6000]}\nReturn a corrected plan.")
-        draft, meta2 = extract(PlanDraft, "planner", [], extra=retry)
+        draft, meta2 = extract(PlanDraft, "planner", [], extra=retry, skip_models=config.PLANNER_SKIP_MODELS)
         return build_plan(job_id, job_text, draft), {**meta2, "repaired": True}

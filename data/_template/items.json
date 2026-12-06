@@ -10,6 +10,8 @@
       "A100",
       "A110"
     ],
+    "delivery_activity": "A110",
+    "award_activity": "A100",
     "po_number": null,
     "package": "PKG-1"
   }

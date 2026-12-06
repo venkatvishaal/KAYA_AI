@@ -349,3 +349,53 @@ def test_shipped_cache_file_is_valid_and_has_no_secrets():
     lines = common.CACHE_FILE.read_text(encoding="utf-8").splitlines()
     assert lines and all(re.fullmatch(r"[0-9a-f]{64}", json.loads(x)["cache_key"]) for x in lines)
     assert not re.search(r"AIza[0-9A-Za-z_-]{20}|gsk_[0-9A-Za-z]{20}|api_key", "\n".join(lines))
+
+
+def test_schedule_risk_explicit_activities_beat_name_matching(monkeypatch):
+    from dataclasses import replace
+    from amber import project_data as pdm
+    from specialists.schedule_risk import core as sr
+    real = pdm.load("alpha")
+    # rename the activities so the name convention finds nothing; explicit ids in items.json still work
+    acts = [a.model_copy(update={"name": f"Step {a.activity_id}"}) for a in real.activities]
+    renamed = replace(real, activities=acts)
+    monkeypatch.setattr(sr.project_data, "load", lambda p: renamed)
+    gen = next(i for i in sr.run(sr.Input(project="alpha")).data["items"] if i["item_id"] == "ALPHA-GEN-01")
+    assert gen["at_risk"] and "activity_matched_by_name" not in gen
+    # without explicit ids, fall back to names (here none match) -> the PO slip can't be placed on the schedule
+    items = [i.model_copy(update={"delivery_activity": None, "award_activity": None}) for i in real.items]
+    bare = replace(renamed, items=items)
+    monkeypatch.setattr(sr.project_data, "load", lambda p: bare)
+    r = sr.run(sr.Input(project="alpha"))
+    assert all("PO-1003" not in f.claim for f in r.findings)
+    monkeypatch.setattr(sr.project_data, "load", lambda p: replace(real, items=items))
+    r = sr.run(sr.Input(project="alpha"))
+    gen = next(f for f in r.findings if f.claim.startswith("ALPHA-GEN-01"))
+    assert gen.confidence == 0.7 and "matched by name" in gen.claim
+
+
+def test_planner_calls_skip_the_lite_model(monkeypatch):
+    from specialists import common
+    eps = [common.llm.Endpoint("gemini", m, "k", 1) for m in ("gemini-3.8-flash", "gemini-3.5-flash-lite")]
+    seen = {}
+    monkeypatch.setenv("AMBER_NO_CACHE", "1")
+    monkeypatch.setattr(common.llm, "endpoints_from_config", lambda: eps)
+    monkeypatch.setattr(common.llm, "complete", lambda m, s, endpoints=None: (
+        seen.setdefault("models", [e.model for e in endpoints]), (s(text="x", page=1, quote="x"), {"model": "f"}))[1])
+    common.extract(common.Quoted, "planner", [], extra="job", skip_models=["gemini-3.5-flash-lite"])
+    assert seen["models"] == ["gemini-3.8-flash"]
+
+
+@pytest.mark.parametrize("text, part, implied", [
+    ("Enclosure: NEMA 1 general purpose", "indoor", True),
+    ("Enclosure NEMA Type 3R", "outdoor", True),
+    ("Enclosure NEMA 3R", "dust-tight", False),            # 3R says nothing about dust
+    ("Rated IP65", "dust-tight", True),
+    ("Rated IP65", "submersible", False),
+    ("NEMA 4X stainless", "corrosion-resistant", True),
+    ("NEMA 1", "silver-plated joints", False),             # a rating never implies a material or finish
+    ("no rating stated", "indoor", False),
+])
+def test_ratings_imply_parts(text, part, implied):
+    from specialists.spec_compliance.core import implied_by_ratings, part_implied
+    assert part_implied(part, implied_by_ratings([{"text": text}])) is implied

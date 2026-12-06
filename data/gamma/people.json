@@ -1,0 +1,5 @@
+[
+  {"person_id": "P1", "name": "Rowan Ellis (synthetic)", "role": "project_manager", "email": "rowan.ellis@lakeviewbuild.example.com", "delegate": "P2", "leave": []},
+  {"person_id": "P2", "name": "Mira Castellan (synthetic)", "role": "director", "email": "mira.castellan@lakeviewbuild.example.com", "delegate": "P1", "leave": []},
+  {"person_id": "P3", "name": "Teo Brandt (synthetic)", "role": "project_engineer", "email": "teo.brandt@lakeviewbuild.example.com", "delegate": "P1", "leave": []}
+]

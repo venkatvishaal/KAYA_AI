@@ -18,6 +18,8 @@ GEMINI_API_KEYS = _list("GEMINI_API_KEYS")
 GEMINI_MODELS = _list("GEMINI_MODELS", "gemini-3.8-flash,gemini-3.5-flash,gemini-3.5-flash-lite")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+# The planner never falls back to these: a weaker model gives different plans for the same job (README #23).
+PLANNER_SKIP_MODELS = _list("PLANNER_SKIP_MODELS", "gemini-3.5-flash-lite")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.1:8b")
 DATABASE_URL = os.getenv("DATABASE_URL", "")
 

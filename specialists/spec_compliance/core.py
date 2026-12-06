@@ -14,7 +14,7 @@ from amber.schemas import Finding, SpecialistResult
 from specialists.common import (Quoted, default_docs, extract, file_cite, input_hash, load_doc, locate, match_vendor,
                                 number_supported, numbers_in, sum_meta, verify_quote)
 
-VERSION = "1.1"
+VERSION = "1.2"
 PART_STOPWORDS = {"with", "and", "the", "for", "per", "each", "both", "shall", "must", "than", "from", "over", "under", "that"}
 MONTHS_PER = {"months": 1, "years": 12}
 TEXT_JUDGMENT_CONF = 0.75
@@ -93,6 +93,39 @@ def part_stated(part: str, pages: list[dict]) -> bool:
     return not words or any(w[:max(5, len(w) - 4)] in text for w in words)
 
 
+# What an enclosure rating means by definition (NEMA 250 enclosure types; IEC 60529 IP code digits), so a part
+# like "indoor" isn't reported missing when the submittal states "NEMA 1" (DECISIONS D27). Plain-word summaries.
+NEMA_IMPLIES = {
+    "1": "indoor general purpose", "2": "indoor dripping light splashing", "3": "outdoor rain sleet windblown dust",
+    "3r": "outdoor rain sleet ice", "3s": "outdoor rain sleet windblown dust ice",
+    "4": "indoor outdoor watertight rain splashing hose-directed water windblown dust",
+    "4x": "indoor outdoor watertight rain splashing hose-directed water windblown dust corrosion-resistant",
+    "5": "indoor settling dust dripping", "6": "indoor outdoor submersible temporary submersion watertight",
+    "6p": "indoor outdoor submersible prolonged submersion watertight corrosion-resistant",
+    "12": "indoor dust-tight drip-tight circulating dust lint fibers dripping",
+    "13": "indoor dust oil-tight spraying water oil coolant",
+}
+IP_SOLIDS = {"5": "dust-protected dust", "6": "dust-tight dust"}
+IP_WATER = {"4": "splashing water", "5": "water jets", "6": "powerful water jets", "7": "temporary immersion",
+            "8": "continuous immersion submersion"}
+
+
+def implied_by_ratings(pages: list[dict]) -> str:
+    """Plain words implied by every NEMA type / IP code stated in the submittal, normalized like part_stated."""
+    text = " ".join(p["text"] for p in pages)
+    out = [NEMA_IMPLIES.get(t.casefold(), "") for t in re.findall(r"\bNEMA\s*(?:Type\s*)?(\d{1,2}[A-Za-z]?)\b", text, re.I)]
+    for solid, water in re.findall(r"\bIP\s*([0-9Xx])([0-9Xx])\b", text):
+        out += [IP_SOLIDS.get(solid, ""), IP_WATER.get(water, "")]
+    return re.sub(r"[^a-z0-9]", "", " ".join(out).casefold())
+
+
+def part_implied(part: str, implied: str) -> bool:
+    """Every significant word of the part is implied by a stated rating (stricter than part_stated's any-word)."""
+    words = [re.sub(r"[^a-z0-9]", "", w) for w in re.split(r"[\s/,;()]+", part.casefold())]
+    words = [w for w in words if len(w) >= 4 and w not in PART_STOPWORDS]
+    return bool(words) and bool(implied) and all(w[:max(5, len(w) - 4)] in implied for w in words)
+
+
 def _in_months(value: float, unit: str) -> float | None:
     return value * MONTHS_PER[unit] if unit in MONTHS_PER else None
 
@@ -120,7 +153,8 @@ def compare(req: Requirement, st: Stated | None, pages: list[dict]) -> tuple[str
         return ("ok" if ok else "deviation"), 0.95, f"{got:g} {unit if got == st.value else 'months'} {'meets' if ok else 'fails'} {rel} {need:g} {req.unit}"
     if st.complies is False:  # a stated contradiction outranks an omission
         return "deviation", TEXT_JUDGMENT_CONF, "statement contradicts the requirement (model judgment, both quotes cited)"
-    unstated = [p for p in req.parts if not part_stated(p, pages)]
+    implied = implied_by_ratings(pages)
+    unstated = [p for p in req.parts if not part_stated(p, pages) and not part_implied(p, implied)]
     if unstated:  # checked in code: the model tends to pass requirements that are only partly stated
         return "missing", 0.6, f"PARTIAL: not stated anywhere in the submittal: {', '.join(unstated)}"
     if st.complies is True:

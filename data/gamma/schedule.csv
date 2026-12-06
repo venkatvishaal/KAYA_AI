@@ -1,0 +1,4 @@
+activity_id,name,duration_days,predecessors,item_id
+A000,Notice to proceed,0,,
+A100,Award and PO,14,A000,GAM-FP-01
+A110,Fabrication and delivery,60,A100,GAM-FP-01

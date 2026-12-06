@@ -237,11 +237,36 @@ def main() -> int:
     dm.add_argument("--via", choices=["mcp", "direct"], default="mcp", help="how specialists are called")
     ch = sub.add_parser("cache", help="export or import cached model answers (data/llm_cache.jsonl)")
     ch.add_argument("action", choices=["export", "import"])
+    isch = sub.add_parser("import-schedule", help="replace data/<project>/schedule.csv with a Primavera P6 .xer export")
+    isch.add_argument("project")
+    isch.add_argument("file", help="path to the .xer file")
+    ipo = sub.add_parser("import-pos", help="replace data/<project>/purchase_orders.csv with a CSV export from your ERP")
+    ipo.add_argument("project")
+    ipo.add_argument("file", help="path to the CSV export")
+    ipo.add_argument("--map", required=True, help='our field=their column, comma-separated, e.g. '
+                     '"po_number=PO No,item_id=Item,vendor_id=Supplier,amount_usd=Total,issued=Order Date,promised_date=Due"')
     npj = sub.add_parser("new-project", help="create data/<name>/ from a blank, valid template to fill with your own documents")
     npj.add_argument("name", help="lowercase letters, digits and _ only")
     args = p.parse_args()
     if args.cmd == "new-project":
         return _new_project(args.name)
+    if args.cmd in ("import-schedule", "import-pos"):
+        from pathlib import Path
+        from amber import importers, project_data
+        from scripts import validate_data
+        try:
+            root = project_data.project_dir(args.project)  # rejects names that could leave data/
+            if args.cmd == "import-schedule":
+                msgs = importers.import_schedule(root, Path(args.file))
+            else:
+                mapping = dict(p.split("=", 1) for p in args.map.split(",") if "=" in p)
+                msgs = importers.import_pos(root, Path(args.file), {k.strip(): v.strip() for k, v in mapping.items()})
+        except (OSError, ValueError) as e:
+            print(f"import failed, nothing changed: {e}")
+            return 1
+        problems = validate_data.check(args.project)
+        print("\n".join(msgs + (["now fix:"] + problems if problems else ["project validates OK"])))
+        return 1 if problems else 0
     if args.cmd == "demo":
         return _demo_cli(args)
     if args.cmd in ("sim", "resume"):
