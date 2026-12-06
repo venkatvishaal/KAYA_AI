@@ -1,0 +1,11 @@
+[
+  {
+    "vendor_id": "V1",
+    "name": "Vendor name exactly as written on its documents",
+    "trades": [
+      "equipment"
+    ],
+    "contact_email": "sales@vendor.example.com",
+    "phone": null
+  }
+]

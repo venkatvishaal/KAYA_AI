@@ -34,7 +34,7 @@ class ResolveIn(ToolInput):
     text: str
 
 
-@register("items.resolve", "Find the project item meant by a name, tag or alias (e.g. 'MSB-1'). Returns {item: {item_id, "
+@register("items.resolve", "Find the project item meant by a name, tag or alias (e.g. 'AHU-1'). Returns {item: {item_id, "
           "description, aliases, spec_section, schedule_activity_ids, po_number, package}, confidence}; use $sN.item.item_id.",
           Risk.read, ResolveIn)
 def tool_resolve(ctx: ToolContext, inp: ResolveIn) -> dict:

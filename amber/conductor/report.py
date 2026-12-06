@@ -28,8 +28,14 @@ def build(conn, run_id: str, job_id: str) -> Report:
                     if f.status != "ok" or r.get("specialist") == "schedule_risk"]
             outcomes += keep
         elif step.target == "conductor.evaluate_award":
-            cites = [Citation.model_validate(c) for cand in r["candidates"] for f in cand["findings"]
-                     for c in f.get("citations", [])][:12]
+            seen, cites = set(), []
+            for cand in r["candidates"]:  # one citation per rejected/flagged vendor is enough here; details are below
+                for f in cand["findings"][:1]:
+                    for c in f.get("citations", [])[:1]:
+                        if c["source_id"] not in seen:
+                            seen.add(c["source_id"])
+                            cites.append(Citation.model_validate(c))
+            cites = cites[:3]
             cites = cites or [Citation(source_type="file", source_id=c["path"]) for c in r["candidates"] if c.get("path")]
             outcomes.append(Finding(claim=r["summary"], value={"chosen_vendor_id": r["chosen_vendor_id"],
                                                                "po_args": r["po_args"]},
@@ -73,6 +79,29 @@ def build(conn, run_id: str, job_id: str) -> Report:
                   open_items=open_items)
 
 
+def _subject(claim: str) -> str:
+    """Group findings by what they are about: a vendor or item id, the award decision, or the draft."""
+    if claim.startswith("Award ") or claim.startswith("No acceptable vendor"):
+        return "Award decision"
+    if claim.startswith("Draft for review"):
+        return "Draft"
+    return claim.split(" ", 1)[0].rstrip(":")
+
+
+def next_steps(s: dict, r: Report, limit: int = 5) -> list[str]:
+    """The few things a person should do now, most urgent first."""
+    steps = [f"Approve or reject {aid} (routed to {a['routed_to']}): {a['summary'].split(' | ')[0][:200]}"
+             for aid, a in s["approvals_pending"].items()]
+    steps += [f"Answer: {q['text'][:200]}" for q in s["questions_open"].values()]
+    steps += [o.removeprefix("Escalation ").split(") ", 1)[-1][:200] for o in r.open_items
+              if o.startswith("Escalation") and "acknowledged by" not in o and "(needs_human)" not in o]
+    for res in s["results"].values():
+        if isinstance(res, dict) and res.get("specialist") == "schedule_risk":
+            steps += [f"{i['item_id']}: {i['actions'][0]}" for i in res["data"]["items"] if i["at_risk"] and i["actions"]]
+    steps += [f"Look at failed step {sid}" for sid, st in s["steps"].items() if st == "failed"]
+    return list(dict.fromkeys(steps))[:limit]
+
+
 def _cite(c: Citation) -> str:
     return f"[{c.source_id}{' ' + c.locator if c.locator else ''}]"
 
@@ -81,9 +110,18 @@ def markdown(conn, run_id: str, job_id: str) -> str:
     r = build(conn, run_id, job_id)
     sim_start = store.get_run(conn, run_id)["sim_start"]
     s = store.rebuild_state(conn, run_id, job_id)
-    lines = [f"# Job {job_id}", "", f"**Job:** {s['goal']}", "", f"**Summary:** {r.summary}", "", "## Findings"]
-    lines += [f"- ({f.status}, confidence {f.confidence:.2f}) {f.claim} " + " ".join(_cite(c) for c in f.citations)
-              for f in r.outcomes] or ["- none"]
+    lines = [f"# Job {job_id}", "", f"**Job:** {s['goal']}", "", f"**Summary:** {r.summary}", "", "## What to do now"]
+    lines += [f"- {x}" for x in next_steps(s, r)] or ["- Nothing: the job is done."]
+    lines += ["", "## Findings"]
+    groups: dict[str, list[Finding]] = {}
+    for f in r.outcomes:
+        groups.setdefault(_subject(f.claim), []).append(f)
+    for subject, fs in groups.items():
+        lines += ["", f"### {subject}"]
+        lines += [f"- ({f.status}, confidence {f.confidence:.2f}) {f.claim} " + " ".join(_cite(c) for c in f.citations)
+                  for f in fs]
+    if not groups:
+        lines.append("- none")
     lines += ["", "## Actions taken"]
     lines += [f"- {sim_label(sim_start, a.sim_time)}: {a.action}" + (f" (approved by {a.approved_by})" if a.approved_by else "")
               for a in r.actions_taken] or ["- none"]

@@ -5,7 +5,7 @@ LLM: reads each bid into BidExtraction. Code: verifies every quote and number, d
 """
 import re
 import time
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -80,11 +80,37 @@ def _line_of(pages, page_no: int, quote: str) -> tuple[int, str]:
     return page_no, q
 
 
+_MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
+_DATE_FORMS = [
+    (re.compile(r"(\d{4})-(\d{2})-(\d{2})"), lambda m: date(int(m[1]), int(m[2]), int(m[3]))),
+    (re.compile(rf"\b(\d{{1,2}})\s+({_MONTHS}|[A-Z][a-z]{{2}})\.?,?\s+(\d{{4}})\b", re.I),   # 4 January 2027
+     lambda m: _parse(f"{m[1]} {m[2]} {m[3]}", ("%d %B %Y", "%d %b %Y"))),
+    (re.compile(rf"\b({_MONTHS}|[A-Z][a-z]{{2}})\.?\s+(\d{{1,2}}),?\s+(\d{{4}})\b", re.I),   # January 4, 2027
+     lambda m: _parse(f"{m[2]} {m[1]} {m[3]}", ("%d %B %Y", "%d %b %Y"))),
+]
+
+
+def _parse(s: str, formats) -> date | None:
+    for f in formats:
+        try:
+            return datetime.strptime(s, f).date()
+        except ValueError:
+            continue
+    return None
+
+
 def _date_in(q: Quoted | None) -> date | None:
+    """A date in ISO or common written form, from the model's text or (preferably) the verified quote."""
     for s in ([q.text, q.quote] if q else []):
-        m = re.search(r"(\d{4})-(\d{2})-(\d{2})", s or "")
-        if m:
-            return date(int(m[1]), int(m[2]), int(m[3]))
+        for pattern, build in _DATE_FORMS:
+            m = pattern.search(s or "")
+            if m:
+                try:
+                    d = build(m)
+                except ValueError:
+                    d = None
+                if d:
+                    return d
     return None
 
 

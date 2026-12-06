@@ -84,7 +84,7 @@ def norm_unit(u: str | None) -> str:
 
 
 def part_stated(part: str, pages: list[dict]) -> bool:
-    """Does the submittal mention this part anywhere? Case-, space- and hyphen-insensitive (dead-front = Dead front);
+    """Does the submittal mention this part anywhere? Case-, space- and hyphen-insensitive (kick-plate = Kick plate);
     any one significant word of the part is enough, so wording differences don't create false alarms."""
     text = re.sub(r"[^a-z0-9]", "", " ".join(p["text"] for p in pages).casefold())
     words = [re.sub(r"[^a-z0-9]", "", w) for w in re.split(r"[\s/,;()]+", part.casefold())]
@@ -122,7 +122,7 @@ def compare(req: Requirement, st: Stated | None, pages: list[dict]) -> tuple[str
         return "deviation", TEXT_JUDGMENT_CONF, "statement contradicts the requirement (model judgment, both quotes cited)"
     unstated = [p for p in req.parts if not part_stated(p, pages)]
     if unstated:  # checked in code: the model tends to pass requirements that are only partly stated
-        return "missing", 0.85, f"not stated anywhere in the submittal: {', '.join(unstated)}"
+        return "missing", 0.6, f"PARTIAL: not stated anywhere in the submittal: {', '.join(unstated)}"
     if st.complies is True:
         return "ok", TEXT_JUDGMENT_CONF, "statement satisfies the requirement (model judgment, both quotes cited)"
     return "unknown", 0.5, "unclear whether the statement satisfies the requirement"
@@ -160,7 +160,7 @@ def run(inp: Input) -> SpecialistResult:
         vendor = match_vendor(pd.vendors, name.text) if name else None
         who = vendor.vendor_id if vendor else path
         stated = {s.req_id: s for s in sub.items}
-        summary = {"path": path, "vendor_name": vendor.name if vendor else None, "ok": [], "deviation": [],
+        summary = {"path": path, "vendor_name": vendor.name if vendor else None, "ok": [], "deviation": [], "partial": [],
                    "missing": [], "unknown": []}
         for r in reqs:
             st = stated.get(r.req_id)
@@ -168,6 +168,8 @@ def run(inp: Input) -> SpecialistResult:
             confs.append(conf)
             if _base(r.req_id) not in summary[status]:  # report under the spec's own id
                 summary[status].append(_base(r.req_id))
+            if status == "missing" and why.startswith("PARTIAL:") and _base(r.req_id) not in summary["partial"]:
+                summary["partial"].append(_base(r.req_id))
             cites = [file_cite(spec_path, r.page, r.quote)]
             if status != "missing" and st and st.quote and verify_quote(pages, st.page, st.quote):
                 cites.append(file_cite(path, st.page, st.quote))
@@ -180,6 +182,10 @@ def run(inp: Input) -> SpecialistResult:
         for worse, better in (("deviation", "missing"), ("deviation", "unknown"), ("deviation", "ok"),
                               ("missing", "unknown"), ("missing", "ok"), ("unknown", "ok")):
             summary[better] = [r for r in summary[better] if r not in summary[worse]]
+        # a requirement that was fully missing in another split entry is not "partial"
+        summary["partial"] = [r for r in summary["partial"] if r in summary["missing"] and not any(
+            f.value.get("req_id") == r and f.value.get("vendor_id") == (vendor.vendor_id if vendor else None)
+            and f.status == "missing" and "PARTIAL:" not in f.claim for f in findings)]
         summary["all_comply"] = not (summary["deviation"] or summary["missing"] or summary["unknown"])
         vendors[who] = summary
 

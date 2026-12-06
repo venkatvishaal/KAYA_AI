@@ -72,3 +72,17 @@ def test_project_name_path_traversal_blocked(bad):
 def test_event_stream_name_traversal_blocked():
     with pytest.raises(ValueError):
         project_data.load_events("alpha", "../people.json")
+
+
+def test_new_project_template_is_valid():
+    import shutil
+    from amber import config
+    from amber.__main__ import _new_project
+    dest = config.ROOT / "data" / "pytest_newproj"
+    shutil.rmtree(dest, ignore_errors=True)
+    try:
+        assert _new_project("pytest_newproj") == 0 and validate_data.check("pytest_newproj") == []
+        assert project_data.load("pytest_newproj").project.project_id == "pytest_newproj"
+        assert _new_project("pytest_newproj") == 1 and _new_project("../evil") == 1
+    finally:
+        shutil.rmtree(dest, ignore_errors=True)

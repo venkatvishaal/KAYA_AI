@@ -39,11 +39,16 @@ def evaluate_award(package, bid_result: dict, spec_result: dict, lead_result: di
         c = comp.get(vid)
         if c is None:
             block.append(f"{C1}: no compliance check for {vid}")
-        elif c["deviation"] or c["missing"]:
+        elif c["deviation"] or set(c["missing"]) - set(c.get("partial", [])):
+            hard_missing = [r for r in c["missing"] if r not in c.get("partial", [])]
             parts = ([f"deviates on {', '.join(c['deviation'])}"] if c["deviation"] else []) + \
-                    ([f"missing {', '.join(c['missing'])}"] if c["missing"] else [])
+                    ([f"missing {', '.join(hard_missing)}"] if hard_missing else [])
             block.append(f"{C1}: submittal {' and '.join(parts)}")
-        elif c["unknown"]:
+        if c is not None and c.get("partial") and not block:
+            # a keyword gap is weaker evidence than a contradiction: the approver decides, it doesn't block
+            esc.append(f"C1_partial: {vid}'s submittal doesn't mention every listed part of {', '.join(c['partial'])}; "
+                       "confirm with the vendor before award")
+        if c is not None and c["unknown"]:
             esc.append(f"compliance unclear on {', '.join(c['unknown'])}")
         if not b["meets_need_by"]:
             block.append(f"{C2}: estimated delivery {b['est_delivery']} is after need-by {need_by}")

@@ -275,7 +275,7 @@ def _tool(ctx: ToolContext, name: str, args: dict):
             amount = getattr(inp, tool.amount_field) if tool.amount_field else None
             open_issues = [e.payload["message"] for e in store.events_for(ctx.conn, ctx.run_id, ctx.job_id)
                            if e.type == "ConflictDetected"]
-            summary = f"{name}: {_short(args)}" + (" | Open issues: " + " | ".join(open_issues[:6]) if open_issues else "")
+            summary = describe_action(ctx, name, args) + (" | Open issues: " + " | ".join(open_issues[:6]) if open_issues else "")
             approvals.request(ctx.conn, ctx.run_id, ctx.job_id, key, summary[:2000], amount, ctx.data.people,
                               ctx.data.project.approval_limits_usd, ctx.sim_time)
             return WAIT
@@ -287,6 +287,14 @@ def _tool(ctx: ToolContext, name: str, args: dict):
     return tools.call(ctx, name, args)
 
 
-def _short(args: dict) -> str:
-    keep = {k: v for k, v in args.items() if k not in ("body",)}
-    return json.dumps(keep, default=str)[:400]
+def describe_action(ctx: ToolContext, name: str, args: dict) -> str:
+    """What the approver is asked to allow, in plain words (not raw JSON)."""
+    vendors = {v.vendor_id: v.name for v in ctx.data.vendors}
+    if name == "purchase_orders.issue":
+        return (f"Issue a purchase order to {args.get('vendor_id')} {vendors.get(args.get('vendor_id'), '')} for "
+                f"USD {float(args.get('amount_usd') or 0):,.0f} (item {args.get('item_id')}, package {args.get('package_id')}), "
+                f"promised delivery {args.get('promised_date')}. Basis: {args.get('basis', '')}")[:900]
+    if name == "mailbox.send":
+        return f"Send an email to {', '.join(args.get('to', []))} on thread {args.get('thread_id')}: \"{args.get('subject', '')}\""
+    shown = "; ".join(f"{k}: {v}" for k, v in args.items() if k not in ("body",))
+    return f"{name}: {shown}"[:600]

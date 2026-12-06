@@ -101,6 +101,27 @@ CHASE_JOB = ("Chase every submittal more than a week late, update the log as ven
              "put the schedule at risk, you may send reminders")
 
 
+def _new_project(name: str) -> int:
+    import json
+    import re
+    import shutil
+
+    if not re.fullmatch(r"[a-z0-9_]+", name) or name.startswith("_"):
+        print("name must be lowercase letters, digits and _ (not starting with _)")
+        return 1
+    dest = config.ROOT / "data" / name
+    if dest.exists():
+        print(f"data/{name} already exists")
+        return 1
+    shutil.copytree(config.ROOT / "data" / "_template", dest)
+    pj = dest / "project.json"
+    proj = json.loads(pj.read_text(encoding="utf-8"))
+    proj["project_id"] = name
+    pj.write_text(json.dumps(proj, indent=2) + "\n", encoding="utf-8")
+    print(f"created data/{name}/ - fill it in (docs/USE_YOUR_OWN_DATA.md), then: python scripts/validate_data.py {name}")
+    return 0
+
+
 def _demo_cli(args) -> int:
     """The two showcase jobs on Project Alpha, approvals given by the routed person (demo only)."""
     from amber.conductor.planner import PlanDraft
@@ -214,7 +235,11 @@ def main() -> int:
     dm = sub.add_parser("demo", help="run the two showcase jobs on Project Alpha (approvals given automatically)")
     dm.add_argument("--offline", action="store_true", help="use ready-made plans instead of the planner LLM")
     dm.add_argument("--via", choices=["mcp", "direct"], default="mcp", help="how specialists are called")
+    npj = sub.add_parser("new-project", help="create data/<name>/ from a blank, valid template to fill with your own documents")
+    npj.add_argument("name", help="lowercase letters, digits and _ only")
     args = p.parse_args()
+    if args.cmd == "new-project":
+        return _new_project(args.name)
     if args.cmd == "demo":
         return _demo_cli(args)
     if args.cmd in ("sim", "resume"):

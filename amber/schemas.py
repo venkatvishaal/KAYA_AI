@@ -84,7 +84,7 @@ class Package(Strict):
 class Project(Strict):
     project_id: str
     name: str
-    synthetic: Literal[True]
+    synthetic: bool                  # true for demo data; false for a real project's documents
     sim_start: date                   # sim "day 1"
     schedule_calendar: Literal["calendar_days"]
     currency: Literal["USD"]

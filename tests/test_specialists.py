@@ -298,3 +298,12 @@ def test_part_check_matches_word_forms():
     pages = [{"page": 1, "text": "Seismic certificate MEW-SEIS-07: shake-table tested"}]
     assert sc.part_stated("seismically certified", pages) and sc.part_stated("certificate", pages)
     assert not sc.part_stated("silver-plated joints", pages) and not sc.part_stated("bayonet fusing", pages)
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("Date: 2027-01-04", "2027-01-04"), ("4 January 2027", "2027-01-04"), ("Issued: January 6, 2027", "2027-01-06"),
+    ("6 Jan. 2027", "2027-01-06"), ("Jan 6 2027", "2027-01-06"), ("31 February 2027", None), ("no date here", None)])
+def test_bid_dates_in_written_forms(text, expected):
+    from specialists.common import Quoted
+    d = bl._date_in(Quoted(text=text, page=1, quote=text))
+    assert (d.isoformat() if d else None) == expected

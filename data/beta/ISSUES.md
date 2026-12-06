@@ -44,3 +44,6 @@ Caveat: the re-run happened after the builder (also the agent author) saw the fi
 ## Final run (2026-12-06 10:17, `eval/results/20261206-1017-beta.md`)
 After the per-part spec check (DECISIONS D23) and answer key r3: **21/21**, 0 duplicates, 0 invented entities, citations 314/314, bid leveling exclusions 1.0/1.0 and 6/6 exact totals, spec compliance precision 1.0 / recall 1.0 (1 unknown). Alpha with the same code: 22/22, spec compliance 1.0/1.0 (answer key r2).
 Honest note: these numbers come after the builder (also the agent author) saw earlier runs; every data and answer-key change is listed above with its reason, and the first run (14/21) stays on record.
+
+## Clean run after removing test-data examples from prompts (2026-12-06 11:19, `eval/results/20261206-1119-beta.md`)
+Our own audit found that the spec-extraction prompt had used this project's 2.2.C wording as its example, which inflated the 1.0/1.0 above. With generic examples: **21/21** scenarios, 0 duplicates, 0 invented entities, citations 242/242, bid leveling exact, spec compliance **precision 0.929 / recall 0.929** (false alarm: S10 2.2.A, the model listed "seed-oil based" as a separate part; missed: S11 2.2.B aluminum windings). Partial keyword gaps now escalate to the approver rather than blocking the award (D24). These are the numbers to quote.

@@ -269,3 +269,33 @@ def test_draft_keeps_every_text_field():
 def test_draft_keeps_heading_and_list_items():
     out = runner.DraftOut.model_validate({"text": "Items at risk:", "items": ["GEN-1 [SUB-014]", "none else"]})
     assert out.text == "Items at risk:\nGEN-1 [SUB-014]\nnone else"
+
+
+def test_approval_summary_is_plain_words(conn, run_id):
+    job = runner.submit_job(conn, run_id, "alpha", "Order the switchgear", sim(1), via="direct", draft=PROCURE)
+    [a] = approvals.list_pending(conn, run_id, job)
+    assert a["summary"].startswith("Issue a purchase order to V1 Northgate Electrical Supply (synthetic) for USD 1,182,000")
+    assert "{" not in a["summary"].split(" | Open issues")[0]
+
+
+def test_report_starts_with_what_to_do_now(conn, run_id):
+    from amber.conductor import report
+    job = runner.submit_job(conn, run_id, "alpha", "Order the switchgear", sim(1), via="direct", draft=PROCURE)
+    md = report.markdown(conn, run_id, job)
+    head = md.split("## Findings")[0]
+    assert "## What to do now" in head and "Approve or reject" in head and "routed to P3" in head
+    assert "### Award decision" in md and "### V2" in md
+    award = next(f for f in report.build(conn, run_id, job).outcomes if f.claim.startswith("Award"))
+    assert 1 <= len(award.citations) <= 3
+
+
+def test_partial_keyword_gap_escalates_but_does_not_block():
+    from amber.conductor import conflicts
+    bid = json.loads((FIX / "alpha_bid_leveling.json").read_text(encoding="utf-8"))
+    spec = json.loads((FIX / "alpha_spec_compliance.json").read_text(encoding="utf-8"))
+    spec["data"]["vendors"]["V1"].update({"missing": ["2.2.B"], "partial": ["2.2.B"], "all_comply": False})
+    ev = conflicts.evaluate_award(ALPHA.project.packages[0], bid, spec, None)
+    assert ev["chosen_vendor_id"] == "V1"
+    assert any(e["rule_id"] == "C1_partial" for e in ev["escalations"])
+    spec["data"]["vendors"]["V1"]["partial"] = []  # the same requirement fully unstated -> blocks
+    assert conflicts.evaluate_award(ALPHA.project.packages[0], bid, spec, None)["chosen_vendor_id"] != "V1"

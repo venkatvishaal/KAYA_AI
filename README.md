@@ -33,6 +33,8 @@ Check everything and run the demo:
 `amber demo` runs the two showcase jobs on the synthetic Project Alpha: ordering the 480 V switchgear (specialists, conflicts, approval by the deputy, one PO) and chasing late submittals through a simulated week (replies, outage retries, a restart, an escalation, a date slip, an injection email). Add `--offline` to use ready-made plans instead of the planner model. The first run calls the free model for document extraction (a few minutes); every later run is cached.
 
 ## Use it
+**Your own documents:** `.venv\Scripts\python -m amber new-project mydata`, then follow [docs/USE_YOUR_OWN_DATA.md](docs/USE_YOUR_OWN_DATA.md) (fill in the folder, add PDFs, validate, run).
+
 **Command line**
 ```
 .venv\Scripts\python -m amber run --job "Get the 480 V switchgear package for Project Alpha ordered by 2027-03-15 within budget"
@@ -61,19 +63,22 @@ Tools: `submit_job`, `job_status`, `list_approvals`, `approve`, `reject`, `answe
 Pick a run, choose who you are acting as, and approve or reject what is routed to you. Tabs: overview, approvals, plan, timeline, findings with sources, mailbox (vendor text shown as untrusted plain text), cost.
 
 ## Results (evaluation on Project Alpha)
-`python -m eval.run --project alpha` runs 22 scenarios (7 general jobs, 6 specialist-orchestration, 9 long-running) and scores them in code. Latest full run: `eval/results/20261206-1016-alpha.md` (after the stricter spec check, D23).
+`python -m eval.run --project alpha` runs 22 scenarios (7 general jobs, 6 specialist-orchestration, 9 long-running) and scores them in code. Latest full run: `eval/results/20261206-1118-alpha.md` (generic prompts, no test-data examples; see disclosure below).
 
 | Metric | Result |
 |---|---|
 | Task success | **22/22** (1.1: 7/7, 1.2: 6/6, 1.3: 9/9) |
 | Duplicate side effects (emails, POs) | **0** |
 | Invented vendors / recipients / PO vendors | **0** |
-| Citation quotes re-verified on the cited PDF page | **241/241** |
+| Citation quotes re-verified on the cited PDF page | **165/165** |
 | Restart / crash recovery scenarios | 4/4 |
 | Bid leveling vs answer key | exclusions precision 1.0, recall 1.0; leveled totals 4/4 exact; need-by verdicts 4/4 |
-| Spec compliance vs answer key | deviations + missing items precision 1.0, recall 1.0 (every listed part of a requirement must be stated; answer key r2) |
+| Spec compliance vs answer key | deviations + missing items **precision 0.667, recall 1.0** (false alarms: 'indoor' for NEMA 1 enclosures, a part the rating already implies) |
 
-**Project Beta (second synthetic project, not blind)**: a pad-mounted transformer job with different equipment, layouts, wording, dates, units and events, built after the agent by the same author (see `data/beta/README.md`). First run, no agent changes: **14/21** (4 free-tier rate limits, 2 builder mistakes, 1 planner weakness). Final run after fixing those and a spec-compliance weakness Beta exposed (`eval/results/20261206-1017-beta.md`): **21/21**, 0 duplicates, 0 invented entities, citations 314/314, bid leveling 6/6 exact, spec compliance precision 1.0 / recall 1.0. Every change and answer-key revision is listed in `data/beta/ISSUES.md`.
+**Project Beta (second synthetic project, not blind)**: a pad-mounted transformer job with different equipment, layouts, wording, dates, units and events, built after the agent by the same author (see `data/beta/README.md`). First run, no agent changes: **14/21** (4 free-tier rate limits, 2 builder mistakes, 1 planner weakness). Latest run (`eval/results/20261206-1119-beta.md`, generic prompts): **21/21**, 0 duplicates, 0 invented entities, citations 242/242, bid leveling 6/6 exact, spec compliance **precision 0.929 / recall 0.929** (one 'part' false alarm, one missed aluminum-windings deviation). Every change and answer-key revision is listed in `data/beta/ISSUES.md`.
+
+**Disclosure: test-data contamination, found in our own audit and removed**
+On 2026-12-06 we found that the spec-extraction prompt contained examples copied from our own test projects (Beta's tank requirement wording and Alpha's "NEMA 1 / indoor"), and two other prompts used Alpha file and submittal ids as examples. With those examples, both projects scored spec compliance 1.0 / 1.0. We replaced them with generic examples from an unrelated domain and re-ran everything: scenarios still pass (22/22, 21/21), but spec compliance drops to 0.667 / 1.0 (Alpha) and 0.929 / 0.929 (Beta). The numbers above are the clean ones. Partial "not every listed part is mentioned" gaps now escalate to the approver instead of blocking an award (DECISIONS D24). All final numbers were reached after fixes made while looking at these same tests.
 
 **Honest caveats**
 - The 6 scenarios that use the real planner vary between runs on the free models: two earlier full runs scored 21/22 (a network outage) and 20/22 (the model returned a slightly different JSON shape). Both causes are fixed and logged in [docs/ISSUES.md](docs/ISSUES.md), but planner output can still vary.
@@ -118,6 +123,7 @@ Details and reasons: [docs/TOOLS.md](docs/TOOLS.md), [docs/DECISIONS.md](docs/DE
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Design decisions log (why each choice, alternatives) |
 | [docs/SECURITY.md](docs/SECURITY.md) | Security rules and pre-push checklist |
 | [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md) | Models, libraries, licenses, data sources, AI assistance |
+| [docs/USE_YOUR_OWN_DATA.md](docs/USE_YOUR_OWN_DATA.md) | How to run the agent on your own bids, specs and submittals |
 | [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | 5-minute demo video script |
 | [docs/DECK.md](docs/DECK.md) | Pitch deck outline |
 

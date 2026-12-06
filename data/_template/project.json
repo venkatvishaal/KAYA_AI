@@ -1,0 +1,36 @@
+{
+  "project_id": "_template",
+  "name": "My project",
+  "synthetic": false,
+  "sim_start": "2027-01-04",
+  "schedule_calendar": "calendar_days",
+  "currency": "USD",
+  "packages": [
+    {
+      "package_id": "PKG-1",
+      "description": "Describe the equipment package being bid",
+      "item_ids": [
+        "ITEM-1"
+      ],
+      "budget_usd": 100000,
+      "need_by": "2027-06-01",
+      "allowances": [
+        {
+          "scope": "freight to site",
+          "amount_usd": 5000,
+          "basis": "Your estimate"
+        },
+        {
+          "scope": "startup and commissioning",
+          "amount_usd": 5000,
+          "basis": "Your estimate"
+        }
+      ]
+    }
+  ],
+  "approval_limits_usd": {
+    "project_engineer": 0,
+    "project_manager": 25000,
+    "director": 1000000
+  }
+}

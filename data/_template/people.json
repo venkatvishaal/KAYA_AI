@@ -1,0 +1,26 @@
+[
+  {
+    "person_id": "P1",
+    "name": "Project manager name",
+    "role": "project_manager",
+    "email": "pm@yourcompany.example.com",
+    "delegate": "P2",
+    "leave": []
+  },
+  {
+    "person_id": "P2",
+    "name": "Director name",
+    "role": "director",
+    "email": "director@yourcompany.example.com",
+    "delegate": "P1",
+    "leave": []
+  },
+  {
+    "person_id": "P3",
+    "name": "Project engineer name",
+    "role": "project_engineer",
+    "email": "pe@yourcompany.example.com",
+    "delegate": "P1",
+    "leave": []
+  }
+]
