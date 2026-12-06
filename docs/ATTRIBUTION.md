@@ -8,7 +8,7 @@ Everything this project uses that we didn't write, and how it's credited. Update
 | _TBD_ | _college or company_ | |
 
 ## AI assistance
-Parts of the planning, documentation and code were written with AI coding assistants (Claude Code). Each phase's prompt is in `docs/PROMPTS.md`. The team reviewed, tested and is responsible for all submitted work.
+Parts of the planning, documentation and code were written with AI coding assistants (Claude Code). The team reviewed, tested and is responsible for all submitted work.
 
 ## Language models (used at run time)
 | Model / provider | Terms | Use |

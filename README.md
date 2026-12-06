@@ -126,20 +126,16 @@ Details and reasons: [docs/TOOLS.md](docs/TOOLS.md), [docs/DECISIONS.md](docs/DE
 ## Docs
 | File | What's in it |
 |---|---|
-| [docs/PLAN.md](docs/PLAN.md) | Phases, scope, definition of done, submission checklist |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Components, flows, why each choice |
 | [docs/DESIGN.md](docs/DESIGN.md) | Schemas, risk and approval rules, idempotency, conflict rules, confidence policy, plans, long-running jobs |
 | [docs/DATA.md](docs/DATA.md) | Synthetic projects, planted problems, event streams, sources |
 | [docs/EVAL.md](docs/EVAL.md) | Scenarios and metrics |
 | [docs/TOOLS.md](docs/TOOLS.md) | Free-tier stack and fallbacks |
-| [docs/PROMPTS.md](docs/PROMPTS.md) | One build prompt per phase, status, and what was built |
 | [docs/ISSUES.md](docs/ISSUES.md) | Problems and free-tier limits hit, and how each was handled |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Design decisions log (why each choice, alternatives) |
 | [docs/SECURITY.md](docs/SECURITY.md) | Security rules and pre-push checklist |
 | [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md) | Models, libraries, licenses, data sources, AI assistance |
 | [docs/USE_YOUR_OWN_DATA.md](docs/USE_YOUR_OWN_DATA.md) | How to run the agent on your own bids, specs and submittals |
-| [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | 5-minute demo video script |
-| [docs/DECK.md](docs/DECK.md) | Pitch deck outline |
 
 ## Known limits
 - Free-tier models: about 20 requests per day per model, with variable latency. The planner's output can vary between runs (see Results caveats). The cache and the 3-model fallback absorb most of it.
