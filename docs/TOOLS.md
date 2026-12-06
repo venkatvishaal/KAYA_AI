@@ -47,7 +47,7 @@ LangChain and other agent frameworks (the loop is small, and judges grade "deepe
 |---|---|
 | Python 3.12.4 | OK, venv in `.venv/` |
 | git 2.52 | OK |
-| PostgreSQL 18.3 | Installed and running on localhost:5432; app role not created yet |
+| PostgreSQL 18.3 | Installed and running on localhost:5432; role and database `amber` configured |
 | Docker 29.9 | Installed (optional) |
-| Ollama | **Not installed** (only for offline fallback) |
-| Node.js | Not checked (only for MCP Inspector) |
+| Ollama | Optional (for local offline fallback) |
+| Node.js | Optional (only for MCP Inspector) |

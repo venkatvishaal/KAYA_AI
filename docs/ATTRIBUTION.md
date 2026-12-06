@@ -1,7 +1,5 @@
 # Attribution
 
-Everything this project uses that we didn't write, and how it's credited. Update it whenever a library, model, data source or reference is added. Re-check every license on the package's PyPI page or repository before submission (phase 9).
-
 ## Team
 **Team name:** AMBER-CON
 
@@ -17,7 +15,7 @@ Parts of the planning, documentation and code were written with AI coding assist
 | Model / provider | Terms | Use |
 |---|---|---|
 | Gemini models via Google AI Studio (free tier) | Google AI Studio / Gemini API terms | Planning, document extraction, summaries |
-| `openai/gpt-oss-120b` via Groq (free tier) | Groq terms + the model's own license (open-weight; verify on the model card) | Fallback when all Gemini keys are rate-limited |
+| `openai/gpt-oss-120b` via Groq (free tier) | Groq terms + Apache-2.0 (model weights; `gpt-oss` usage policy) | Fallback when all Gemini keys are rate-limited |
 | Open-weight models via Ollama (local) | Each model's own license | Offline fallback |
 
 Exact model names and versions used for the reported results are recorded in `eval/results/` and the README.
@@ -57,4 +55,3 @@ Dev-only tools: MCP Inspector (`@modelcontextprotocol/inspector`), Claude Deskto
 | Event sourcing | Common software architecture pattern |
 | Critical Path Method (CPM) | Standard project scheduling method |
 
-Add a row with a link if a paper, blog post or open-source project inspired a technique.

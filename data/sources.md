@@ -17,6 +17,3 @@ These are public, well-known references. We used them only for realistic field n
 ## Values that are team estimates
 - Package budget and allowances in `alpha/project.json` (basis given in each allowance).
 - Lead times in bids (10–20 weeks) and PO promised dates.
-
-## Adding a source later
-If a public web page is used (e.g. for lead-time ranges in phase 4), add a row with the URL, the date you accessed it and what was taken from it. Paraphrase; don't copy.

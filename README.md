@@ -13,14 +13,14 @@ Needs Python 3.12 and either Docker or a local PostgreSQL. **No API key is neede
 
 **One step (Windows):**
 ```
-git clone <this repo> && cd <repo>
+git clone https://github.com/venkatvishaal/KAYA_AI.git && cd KAYA_AI
 powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 ```
 It creates `.venv`, installs the app, writes `.env` with a random database password, sets up the database (skipped if `.env` already connects; otherwise your local Postgres if one runs on port 5432, asking once for its superuser password, else `docker compose` if Docker Desktop is running), creates the tables and loads the cache. It takes about 6 minutes, mostly `pip install`. Then run `.venv\Scripts\python -m amber demo`.
 
 **By hand (any OS).** Commands are for Windows; on macOS/Linux use `.venv/bin/python` instead of `.venv\Scripts\python`.
 ```
-git clone <this repo> && cd <repo>
+git clone https://github.com/venkatvishaal/KAYA_AI.git && cd KAYA_AI
 python -m venv .venv
 .venv\Scripts\python -m pip install -e ".[dev]"
 copy .env.example .env
@@ -52,7 +52,7 @@ Create the tables, load the cached model answers, and run the demo and tests:
 .venv\Scripts\python -m amber sim --job "Chase every submittal more than a week late, update the log as vendors reply, and tell me which ones put the schedule at risk, you may send reminders" --events standard_week
 ```
 
-**From Amber or any MCP client (e.g. Claude Desktop).** Add this to `claude_desktop_config.json` (use your own absolute paths):
+**From Amber or any MCP client .** Add this to  your own absolute paths:
 ```json
 {
   "mcpServers": {
@@ -132,7 +132,6 @@ Details and reasons: [docs/TOOLS.md](docs/TOOLS.md), [docs/DECISIONS.md](docs/DE
 | [docs/TOOLS.md](docs/TOOLS.md) | Free-tier stack and fallbacks |
 | [docs/ISSUES.md](docs/ISSUES.md) | Problems and free-tier limits hit, and how each was handled |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Design decisions log (why each choice, alternatives) |
-| [docs/SECURITY.md](docs/SECURITY.md) | Security rules and pre-push checklist |
 | [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md) | Models, libraries, licenses, data sources, AI assistance |
 | [docs/USE_YOUR_OWN_DATA.md](docs/USE_YOUR_OWN_DATA.md) | How to run the agent on your own bids, specs and submittals |
 
