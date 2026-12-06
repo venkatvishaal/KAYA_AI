@@ -1,0 +1,22 @@
+# PostgreSQL for Amber Conductor. The app itself runs from the Python venv (see README Quickstart).
+# Start: docker compose up -d --wait     Stop: docker compose down     (data stays in the amber-pg volume)
+# The password comes from AMBER_DB_PASSWORD in .env and must match the one in DATABASE_URL.
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: amber
+      POSTGRES_DB: amber
+      POSTGRES_PASSWORD: ${AMBER_DB_PASSWORD:?set AMBER_DB_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5432:5432"   # localhost only (SECURITY.md)
+    volumes:
+      - amber-pg:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U amber -d amber"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  amber-pg:

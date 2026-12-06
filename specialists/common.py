@@ -102,7 +102,8 @@ def _cache_conn():
 
 def extract(schema: type[BaseModel], prompt_name: str, docs: list[tuple[str, list[dict]]],
             extra: str = "") -> tuple[BaseModel, dict]:
-    system = (PROMPTS / f"{prompt_name}.md").read_text(encoding="utf-8") + "\n\n" + UNTRUSTED_NOTE
+    # \r\n -> \n: a Windows checkout (git autocrlf) must hit the same cache keys as the LF files in the repo
+    system = (PROMPTS / f"{prompt_name}.md").read_text(encoding="utf-8").replace("\r\n", "\n") + "\n\n" + UNTRUSTED_NOTE
     user = (extra + "\n\n" if extra else "") + "\n\n".join(render_doc(p, pages) for p, pages in docs)
     # shortcut: the key ignores which model answers (fallback picks it); clear llm_cache after changing models.
     key = hashlib.sha256(json.dumps([system, user, schema.model_json_schema()], sort_keys=True).encode()).hexdigest()
@@ -112,6 +113,8 @@ def extract(schema: type[BaseModel], prompt_name: str, docs: list[tuple[str, lis
             row = conn.execute("SELECT response, meta FROM llm_cache WHERE cache_key = %s", (key,)).fetchone()
             if row:
                 return schema.model_validate(row["response"]), {**row["meta"], "cached": True, "latency_ms": 0}
+        if os.getenv("AMBER_CACHE_ONLY") == "1":
+            raise llm.LLMError(f"{prompt_name}: answer not in the LLM cache (cache-only mode, no model call made)")
         out, meta = llm.complete([{"role": "system", "content": system}, {"role": "user", "content": user}], schema)
         if conn:
             from psycopg.types.json import Jsonb
@@ -121,6 +124,34 @@ def extract(schema: type[BaseModel], prompt_name: str, docs: list[tuple[str, lis
     finally:
         if conn:
             conn.close()
+
+
+CACHE_FILE = config.ROOT / "data" / "llm_cache.jsonl"
+_HEX64 = re.compile(r"[0-9a-f]{64}")
+
+
+def export_cache(conn, path=CACHE_FILE) -> int:
+    """Write every cached model answer to a JSON-lines file (answers and model names only; no prompts or keys)."""
+    rows = conn.execute("SELECT cache_key, model, response, meta FROM llm_cache ORDER BY cache_key").fetchall()
+    path.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in rows), encoding="utf-8", newline="\n")
+    return len(rows)
+
+
+def import_cache(conn, path=CACHE_FILE) -> int:
+    """Load cached answers from `path`; entries already in the database win. Returns how many were added."""
+    from psycopg.types.json import Jsonb
+    added = 0
+    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        r = json.loads(line)
+        if not (isinstance(r, dict) and _HEX64.fullmatch(str(r.get("cache_key"))) and isinstance(r.get("model"), str)
+                and isinstance(r.get("response"), dict) and isinstance(r.get("meta"), dict)):
+            raise ValueError(f"{path.name} line {n}: not a cache entry")
+        added += conn.execute("INSERT INTO llm_cache (cache_key, model, response, meta) VALUES (%s,%s,%s,%s)"
+                              " ON CONFLICT DO NOTHING",
+                              (r["cache_key"], r["model"][:100], Jsonb(r["response"]), Jsonb(r["meta"]))).rowcount
+    return added
 
 
 # ---------- result helpers ----------

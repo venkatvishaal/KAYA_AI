@@ -121,8 +121,9 @@ def markdown(conn, run_id: str, job_id: str) -> str:
         groups.setdefault(_subject(f.claim), []).append(f)
     for subject, fs in groups.items():
         lines += ["", f"### {subject}"]
-        lines += [f"- ({f.status}, confidence {f.confidence:.2f}) {f.claim} " + " ".join(_cite(c) for c in f.citations)
-                  for f in fs]
+        # sources a draft already names in its own text aren't printed twice (they stay in the JSON report)
+        lines += [f"- ({f.status}, confidence {f.confidence:.2f}) {f.claim} "
+                  + " ".join(_cite(c) for c in f.citations if c.source_id not in f.claim) for f in fs]
     if not groups:
         lines.append("- none")
     lines += ["", "## Actions taken"]

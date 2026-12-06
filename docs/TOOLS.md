@@ -36,8 +36,8 @@ Checked on 2026-12-05 with `python -m amber doctor`: `gemini-3.8-flash` and `gem
 ## Database
 - Local PostgreSQL, database `amber`, role `amber` (not the superuser).
 - One-time setup: `python scripts/setup_db.py` (asks for the `postgres` superuser password, creates the role and database from `DATABASE_URL`).
-- Alternative for judges without Postgres installed:
-  `docker run -d --name amber-pg -e POSTGRES_USER=amber -e POSTGRES_PASSWORD=<from .env> -e POSTGRES_DB=amber -p 127.0.0.1:5432:5432 postgres:18`
+- Alternative for judges without Postgres installed: `docker compose up -d --wait` (`docker-compose.yml`, Postgres 18 bound to 127.0.0.1, password from `AMBER_DB_PASSWORD` in `.env`), or run `scripts\setup.ps1`, which does everything.
+- `amber migrate` also loads the shipped model-answer cache `data/llm_cache.jsonl`, so the demo and `eval.run --cache-only` need no API key.
 
 ## Not used, on purpose
 LangChain and other agent frameworks (the loop is small, and judges grade "deeper than an API call"); vector databases (project data is small enough to read directly); Temporal (needs its own server; the Postgres event log is enough); hosted databases (data would leave the machine).

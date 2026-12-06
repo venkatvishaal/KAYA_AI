@@ -9,28 +9,38 @@ A general-purpose construction agent for the Kaya AI Grand Challenge, Track 01 (
 - **Trust:** every finding cites a file + page + exact quote (re-verified in code) or a row. Confidence comes from evidence. Anything irreversible needs an approval bound to that exact action, routed by authority limit and leave. Vendor text is treated as untrusted data (a prompt-injection email in the demo is ignored).
 
 ## Quickstart for judges (about 10 minutes)
-Needs Python 3.12, PostgreSQL (local install or Docker) and a free Google AI Studio API key (https://aistudio.google.com). Commands are for Windows; on macOS/Linux use `.venv/bin/python` instead of `.venv\Scripts\python`.
+Needs Python 3.12 and either Docker or a local PostgreSQL. **No API key is needed to run the demo and the evaluation:** the repo ships every model answer they use in `data/llm_cache.jsonl`, loaded by `amber migrate`. A free Google AI Studio key (https://aistudio.google.com) is only needed for new jobs or your own documents.
+
+**One step (Windows):**
+```
+git clone <this repo> && cd <repo>
+powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
+```
+It creates `.venv`, installs the app, writes `.env` with a random database password, starts PostgreSQL with `docker compose` (or uses your local Postgres if Docker isn't installed), creates the tables and loads the cache. Then run `.venv\Scripts\python -m amber demo`.
+
+**By hand (any OS).** Commands are for Windows; on macOS/Linux use `.venv/bin/python` instead of `.venv\Scripts\python`.
 ```
 git clone <this repo> && cd <repo>
 python -m venv .venv
 .venv\Scripts\python -m pip install -e ".[dev]"
 copy .env.example .env
 ```
-Edit `.env`: put your key in `GEMINI_API_KEYS=` and replace `CHANGE_ME` in `DATABASE_URL` with a password of your choice. Then create the database, either with your local Postgres superuser:
+Edit `.env`: replace both `CHANGE_ME` with a password of your choice, and optionally put your key in `GEMINI_API_KEYS=`. Then start the database, either with Docker:
+```
+docker compose up -d --wait
+```
+or with your local Postgres superuser:
 ```
 .venv\Scripts\python scripts\setup_db.py
 ```
-or with Docker (use the same password as in `.env`):
+Create the tables, load the cached model answers, and run the demo and tests:
 ```
-docker run -d --name amber-pg -e POSTGRES_USER=amber -e POSTGRES_PASSWORD=<your password> -e POSTGRES_DB=amber -p 127.0.0.1:5432:5432 postgres:18
-```
-Check everything and run the demo:
-```
-.venv\Scripts\python -m amber doctor
+.venv\Scripts\python -m amber migrate
 .venv\Scripts\python -m amber demo
 .venv\Scripts\python -m pytest
 ```
-`amber demo` runs the two showcase jobs on the synthetic Project Alpha: ordering the 480 V switchgear (specialists, conflicts, approval by the deputy, one PO) and chasing late submittals through a simulated week (replies, outage retries, a restart, an escalation, a date slip, an injection email). Add `--offline` to use ready-made plans instead of the planner model. The first run calls the free model for document extraction (a few minutes); every later run is cached.
+`amber doctor` checks your keys and the database (it needs a key).
+`amber demo` runs the two showcase jobs on the synthetic Project Alpha: ordering the 480 V switchgear (specialists, conflicts, approval by the deputy, one PO) and chasing late submittals through a simulated week (replies, outage retries, a restart, an escalation, a date slip, an injection email). Add `--offline` to use ready-made plans instead of the planner model. With the shipped cache loaded, nothing calls a model; on your own documents the first run calls the free model (a few minutes) and later runs are cached. `amber cache export` writes your cache back to `data/llm_cache.jsonl`.
 
 ## Use it
 **Your own documents:** `.venv\Scripts\python -m amber new-project mydata`, then follow [docs/USE_YOUR_OWN_DATA.md](docs/USE_YOUR_OWN_DATA.md) (fill in the folder, add PDFs, validate, run).
@@ -63,26 +73,27 @@ Tools: `submit_job`, `job_status`, `list_approvals`, `approve`, `reject`, `answe
 Pick a run, choose who you are acting as, and approve or reject what is routed to you. Tabs: overview, approvals, plan, timeline, findings with sources, mailbox (vendor text shown as untrusted plain text), cost.
 
 ## Results (evaluation on Project Alpha)
-`python -m eval.run --project alpha` runs 22 scenarios (7 general jobs, 6 specialist-orchestration, 9 long-running) and scores them in code. Latest full run: `eval/results/20261206-1118-alpha.md` (generic prompts, no test-data examples; see disclosure below).
+`python -m eval.run --project alpha --cache-only` runs 22 scenarios (7 general jobs, 6 specialist-orchestration, 9 long-running) and scores them in code. Latest full run: `eval/results/20261206-1153-alpha.md` (generic prompts, no test-data examples; see disclosure below).
 
 | Metric | Result |
 |---|---|
 | Task success | **22/22** (1.1: 7/7, 1.2: 6/6, 1.3: 9/9) |
 | Duplicate side effects (emails, POs) | **0** |
 | Invented vendors / recipients / PO vendors | **0** |
-| Citation quotes re-verified on the cited PDF page | **165/165** |
+| Citation quotes re-verified on the cited PDF page | **191/191** |
 | Restart / crash recovery scenarios | 4/4 |
 | Bid leveling vs answer key | exclusions precision 1.0, recall 1.0; leveled totals 4/4 exact; need-by verdicts 4/4 |
 | Spec compliance vs answer key | deviations + missing items **precision 0.667, recall 1.0** (false alarms: 'indoor' for NEMA 1 enclosures, a part the rating already implies) |
 
-**Project Beta (second synthetic project, not blind)**: a pad-mounted transformer job with different equipment, layouts, wording, dates, units and events, built after the agent by the same author (see `data/beta/README.md`). First run, no agent changes: **14/21** (4 free-tier rate limits, 2 builder mistakes, 1 planner weakness). Latest run (`eval/results/20261206-1119-beta.md`, generic prompts): **21/21**, 0 duplicates, 0 invented entities, citations 242/242, bid leveling 6/6 exact, spec compliance **precision 0.929 / recall 0.929** (one 'part' false alarm, one missed aluminum-windings deviation). Every change and answer-key revision is listed in `data/beta/ISSUES.md`.
+**Project Beta (second synthetic project, not blind)**: a pad-mounted transformer job with different equipment, layouts, wording, dates, units and events, built after the agent by the same author (see `data/beta/README.md`). First run, no agent changes: **14/21** (4 free-tier rate limits, 2 builder mistakes, 1 planner weakness). Latest run (`eval/results/20261206-1154-beta.md`, generic prompts, cache-only): **21/21**, 0 duplicates, 0 invented entities, citations 275/275, bid leveling 6/6 exact, spec compliance **precision 0.929 / recall 0.929** (one 'part' false alarm, one missed aluminum-windings deviation). Every change and answer-key revision is listed in `data/beta/ISSUES.md`.
 
 **Disclosure: test-data contamination, found in our own audit and removed**
 On 2026-12-06 we found that the spec-extraction prompt contained examples copied from our own test projects (Beta's tank requirement wording and Alpha's "NEMA 1 / indoor"), and two other prompts used Alpha file and submittal ids as examples. With those examples, both projects scored spec compliance 1.0 / 1.0. We replaced them with generic examples from an unrelated domain and re-ran everything: scenarios still pass (22/22, 21/21), but spec compliance drops to 0.667 / 1.0 (Alpha) and 0.929 / 0.929 (Beta). The numbers above are the clean ones. Partial "not every listed part is mentioned" gaps now escalate to the approver instead of blocking an award (DECISIONS D24). All final numbers were reached after fixes made while looking at these same tests.
 
 **Honest caveats**
 - The 6 scenarios that use the real planner vary between runs on the free models: two earlier full runs scored 21/22 (a network outage) and 20/22 (the model returned a slightly different JSON shape). Both causes are fixed and logged in [docs/ISSUES.md](docs/ISSUES.md), but planner output can still vary.
-- Scenarios and the Alpha answer key were written by the same team. The held-out Project Beta (built by a teammate, never seen by the code) is still pending; that's the fair test.
+- Reproducing the numbers: `--cache-only` replays the exact model answers shipped in `data/llm_cache.jsonl` and never calls a model, so anyone gets the same result with no quota. A fresh run (`--fresh`) asks the models again, and their answers can differ.
+- Scenarios and both answer keys were written by the same team, and Beta was built after the agent, so neither is a blind test. A truly held-out set is still missing.
 
 ## Models, cost and time per run
 | What | Model (free tier) | Cost | Time |
@@ -131,6 +142,7 @@ Details and reasons: [docs/TOOLS.md](docs/TOOLS.md), [docs/DECISIONS.md](docs/DE
 - Free-tier models: about 20 requests per day per model, with variable latency. The planner's output can vary between runs (see Results caveats). The cache and the 3-model fallback absorb most of it.
 - Synthetic data only. Real email, PO systems and schedules (e.g. Primavera P6) are mocked; the tools are the integration points for Round 2.
 - Lead time P80 uses a stated 25% buffer, because there is no delivery history yet; it always asks a person to confirm.
+- Bid lead times are understood only when stated in **weeks**, counted from the order ("12 weeks ARO", "11 weeks after receipt of order") or from drawing approval ("20 weeks after approved drawings", plus the stated drawing weeks and a 14-day review). Lead times in days or months, or a fixed ship date ("ship by 1 March"), aren't converted: the bid's lead time is reported as unverified and the bid isn't awarded automatically. Bid and price-validity dates are read in ISO and common written forms.
 - One project at a time per run; one Postgres database; the dashboard is localhost only.
 
 ## Team

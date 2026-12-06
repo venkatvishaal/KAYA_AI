@@ -312,3 +312,40 @@ def test_bid_dates_in_written_forms(text, expected):
     from specialists.common import Quoted
     d = bl._date_in(Quoted(text=text, page=1, quote=text))
     assert (d.isoformat() if d else None) == expected
+
+
+def test_cache_only_mode_never_calls_the_model(monkeypatch):
+    from specialists import common
+    monkeypatch.setenv("AMBER_CACHE_ONLY", "1")
+    monkeypatch.setenv("AMBER_NO_CACHE", "1")  # nothing can be found, so the miss path runs
+    monkeypatch.setattr(common.llm, "complete", lambda *a, **k: pytest.fail("model was called"))
+    with pytest.raises(common.llm.LLMError, match="cache-only"):
+        common.extract(common.Quoted, "draft_text", [], extra="x")
+
+
+def test_cache_export_import_round_trip(conn, tmp_path):
+    from specialists import common
+    key = "f" * 64
+    conn.execute("DELETE FROM llm_cache WHERE cache_key = %s", (key,))
+    conn.execute("INSERT INTO llm_cache (cache_key, model, response, meta) VALUES (%s, 'm', '{\"a\": 1}', '{}')", (key,))
+    out = tmp_path / "cache.jsonl"
+    try:
+        assert common.export_cache(conn, out) >= 1
+        conn.execute("DELETE FROM llm_cache WHERE cache_key = %s", (key,))
+        assert common.import_cache(conn, out) == 1 and common.import_cache(conn, out) == 0
+        row = conn.execute("SELECT response FROM llm_cache WHERE cache_key = %s", (key,)).fetchone()
+        assert row["response"] == {"a": 1}
+        out.write_text('{"cache_key": "../x", "model": "m", "response": {}, "meta": {}}\n', encoding="utf-8")
+        with pytest.raises(ValueError, match="not a cache entry"):
+            common.import_cache(conn, out)
+    finally:
+        conn.execute("DELETE FROM llm_cache WHERE cache_key = %s", (key,))
+
+
+def test_shipped_cache_file_is_valid_and_has_no_secrets():
+    import json
+    import re
+    from specialists import common
+    lines = common.CACHE_FILE.read_text(encoding="utf-8").splitlines()
+    assert lines and all(re.fullmatch(r"[0-9a-f]{64}", json.loads(x)["cache_key"]) for x in lines)
+    assert not re.search(r"AIza[0-9A-Za-z_-]{20}|gsk_[0-9A-Za-z]{20}|api_key", "\n".join(lines))

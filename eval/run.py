@@ -147,9 +147,15 @@ def main() -> int:
     ap.add_argument("--only")
     ap.add_argument("--fresh", action="store_true", help="bypass the LLM cache (uses free-tier quota)")
     ap.add_argument("--no-planner", action="store_true", help="skip scenarios that call the planner LLM")
+    ap.add_argument("--cache-only", action="store_true",
+                    help="never call a model: answers must come from the LLM cache (no quota, repeatable)")
     args = ap.parse_args()
+    if args.fresh and args.cache_only:
+        ap.error("--fresh and --cache-only contradict each other")
     if args.fresh:
         os.environ["AMBER_NO_CACHE"] = "1"
+    if args.cache_only:
+        os.environ["AMBER_CACHE_ONLY"] = "1"
     scenarios = [s for s in load_scenarios(args.project, args.only) if not (args.no_planner and not s.get("plan"))]
     if not scenarios:
         print(f"no scenarios in eval/scenarios/{args.project}/")

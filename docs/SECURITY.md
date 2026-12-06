@@ -31,6 +31,7 @@ These rules are mandatory for every phase. A phase isn't done until its changes 
 4. Database: parameterized queries only (`%s` placeholders in psycopg); identifiers via `psycopg.sql.Identifier`; never build SQL with f-strings or `+`.
 5. YAML: `yaml.safe_load` only.
 6. LLM output: parsed into a Pydantic schema; anything that fails validation is rejected, not "best-effort" used.
+7. The shipped model-answer cache (`data/llm_cache.jsonl`) is data: `import_cache` accepts only 64-hex keys and JSON-object answers, inserts with parameters, never overwrites existing entries, and every answer still goes through schema validation and quote verification on the PDF page when used. It holds answers and model names only (no prompts, keys or personal data); a test scans it for key patterns.
 
 ## 5. Data and privacy
 1. No real personal data. People, vendors, emails and phone numbers are synthetic; emails use `example.com`.

@@ -45,5 +45,6 @@ Over MCP: `submit_job(job=..., project="mydata")`. In the dashboard: "New job", 
 ## Limits to know
 - One package being bid per project folder: bid leveling reads every PDF in `bids/`, spec compliance the first PDF in `specs/`.
 - The first run on new documents calls the free-tier model once per document (about 1-2 minutes each on the free tier); repeat runs come from the cache.
+- Bid lead times must be stated in weeks, from order or from drawing approval (e.g. "12 weeks ARO", "20 weeks after approved drawings"); days, months or a fixed ship date aren't converted, and that bid is flagged for a person.
 - Bid dates are read from ISO (`2027-01-04`) and common written forms (`4 January 2027`, `January 4, 2027`).
 - Requirements written as long prose without article/paragraph numbers are harder to cite and compare.

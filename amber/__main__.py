@@ -235,6 +235,8 @@ def main() -> int:
     dm = sub.add_parser("demo", help="run the two showcase jobs on Project Alpha (approvals given automatically)")
     dm.add_argument("--offline", action="store_true", help="use ready-made plans instead of the planner LLM")
     dm.add_argument("--via", choices=["mcp", "direct"], default="mcp", help="how specialists are called")
+    ch = sub.add_parser("cache", help="export or import cached model answers (data/llm_cache.jsonl)")
+    ch.add_argument("action", choices=["export", "import"])
     npj = sub.add_parser("new-project", help="create data/<name>/ from a blank, valid template to fill with your own documents")
     npj.add_argument("name", help="lowercase letters, digits and _ only")
     args = p.parse_args()
@@ -258,9 +260,21 @@ def main() -> int:
         return doctor()
     if args.cmd == "migrate":
         from amber.core import db
+        from specialists import common
         with db.connect() as conn:
             db.migrate(conn)
-        print("database schema up to date")
+            added = common.import_cache(conn) if common.CACHE_FILE.exists() else 0
+        print(f"database schema up to date; {added} cached model answers loaded from {common.CACHE_FILE.name}")
+        return 0
+    if args.cmd == "cache":
+        from amber.core import db
+        from specialists import common
+        with db.connect() as conn:
+            db.migrate(conn)
+            if args.action == "export":
+                print(f"{common.export_cache(conn)} cached answers written to {common.CACHE_FILE}")
+            else:
+                print(f"{common.import_cache(conn)} new cached answers loaded from {common.CACHE_FILE}")
         return 0
     if args.cmd == "log":
         from amber.core import db, log
