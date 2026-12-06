@@ -1,6 +1,6 @@
 # Amber Conductor
 
-A general-purpose construction agent for the Kaya AI Grand Challenge, Track 01 (challenges 1.1, 1.2 and 1.3), **Student division**. Give it a job in plain English. It plans the steps, calls specialist agents, catches when they disagree, asks a person before anything it can't undo, and keeps working across days of simulated events and restarts without repeating an action.
+A general-purpose construction agent for the Kaya AI Grand Challenge, Track 01 , **Student division**. Give it a job in plain English. It plans the steps, calls specialist agents, catches when they disagree, asks a person before anything it can't undo, and keeps working across days of simulated events and restarts without repeating an action.
 
 **What it does**
 - **Any job, end to end (1.1):** a job in plain English becomes a checked plan of steps over 14 tools, 4 specialist agents and 2 internal steps. Unclear or impossible jobs get a question instead of a guess.
