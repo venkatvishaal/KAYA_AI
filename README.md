@@ -148,10 +148,11 @@ Details and reasons: [docs/TOOLS.md](docs/TOOLS.md), [docs/DECISIONS.md](docs/DE
 - Bid lead times are understood only when stated in **weeks**, counted from the order ("12 weeks ARO", "11 weeks after receipt of order") or from drawing approval ("20 weeks after approved drawings", plus the stated drawing weeks and a 14-day review). Lead times in days or months, or a fixed ship date ("ship by 1 March"), aren't converted: the bid's lead time is reported as unverified and the bid isn't awarded automatically. Bid and price-validity dates are read in ISO and common written forms.
 - One project at a time per run; one Postgres database; the dashboard is localhost only.
 
-## Team
+## Team AMBER-CON
 | Name | Affiliation | Role |
 |---|---|---|
-| _TBD_ | _college or company_ | |
+| VENKATVISHAAL T S  | SASTRA DEEMED UNIVERSITY|STUDENT|
+| SAIRAMKRITHIK S | SASTRA DEEMED UNIVERSITY|STUDENT |
 
 ## Data sources
 All data is synthetic or modelled on public sources; see [docs/DATA.md](docs/DATA.md) and `data/sources.md`. Libraries, models and licenses: [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md).
