@@ -3,9 +3,12 @@
 Everything this project uses that we didn't write, and how it's credited. Update it whenever a library, model, data source or reference is added. Re-check every license on the package's PyPI page or repository before submission (phase 9).
 
 ## Team
+**Team name:** AMBER-CON
+
 | Name | Affiliation | Role |
 |---|---|---|
-| _TBD_ | _college or company_ | |
+| VENKATVISHAAL T S | SASTRA DEEMED UNIVERSITY | Student |
+| SAIRAMKRITHIK S | SASTRA DEEMED UNIVERSITY | Student |
 
 ## AI assistance
 Parts of the planning, documentation and code were written with AI coding assistants (Claude Code). The team reviewed, tested and is responsible for all submitted work.
