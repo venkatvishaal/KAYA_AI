@@ -48,7 +48,7 @@ Phases 0, 1, 2, 3, 4 (bid leveling and spec compliance only), 5, 9. Phase 6 can 
 - README states the models used, cost per run and time per run.
 
 ## Submission checklist (Devpost)
-- [ ] Track and challenge: Track 01, challenges 1.1, 1.2 and 1.3; division (Student or Professional) — **team**
+- [x] Track and challenge: Track 01, challenges 1.1, 1.2 and 1.3; Student division (also select it on Devpost) — **team**
 - [ ] Public repo link with README — README ready; **team** creates the GitHub repo and pushes
 - [ ] Demo video, 5 minutes max — script ready in docs/DEMO_SCRIPT.md; **team** records
 - [ ] Pitch deck, 8 to 10 slides — outline ready in docs/DECK.md; **team** designs
