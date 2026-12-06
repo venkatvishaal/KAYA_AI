@@ -32,13 +32,21 @@ if (Test-Path .env) {
 }
 
 Step "PostgreSQL"
-if (Get-Command docker -ErrorAction SilentlyContinue) {
+# Native commands' stderr must not stop the script in Windows PowerShell 5.1, so probes run with "Continue".
+function Test-Quiet([scriptblock]$cmd) { $ErrorActionPreference = "Continue"; & $cmd *> $null; return ($LASTEXITCODE -eq 0) }
+$portBusy = [bool](Get-NetTCPConnection -LocalPort 5432 -State Listen -ErrorAction SilentlyContinue)
+if (Test-Quiet { .venv\Scripts\python -c "from amber.core import db; db.connect().close()" }) {
+    Write-Host "DATABASE_URL in .env already connects; nothing to create"
+} elseif (-not $portBusy -and (Get-Command docker -ErrorAction SilentlyContinue) -and (Test-Quiet { docker info })) {
     docker compose up -d --wait
-    if ($LASTEXITCODE -ne 0) { throw "docker compose failed (is Docker Desktop running? is port 5432 free?)" }
-} else {
-    Write-Host "Docker not found; using your local PostgreSQL (asks for its superuser password once)"
+    if ($LASTEXITCODE -ne 0) { throw "docker compose failed" }
+} elseif ($portBusy) {
+    Write-Host "A PostgreSQL server is running on port 5432; creating the amber role and database in it"
+    Write-Host "(asks for its superuser password once; it isn't stored)"
     .venv\Scripts\python scripts\setup_db.py
     if ($LASTEXITCODE -ne 0) { throw "database setup failed" }
+} else {
+    throw "No database: start Docker Desktop and re-run this script, or install PostgreSQL 18 (https://www.postgresql.org/download/)"
 }
 
 Step "Tables and cached model answers"

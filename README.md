@@ -16,7 +16,7 @@ Needs Python 3.12 and either Docker or a local PostgreSQL. **No API key is neede
 git clone <this repo> && cd <repo>
 powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 ```
-It creates `.venv`, installs the app, writes `.env` with a random database password, starts PostgreSQL with `docker compose` (or uses your local Postgres if Docker isn't installed), creates the tables and loads the cache. Then run `.venv\Scripts\python -m amber demo`.
+It creates `.venv`, installs the app, writes `.env` with a random database password, sets up the database (skipped if `.env` already connects; otherwise your local Postgres if one runs on port 5432, asking once for its superuser password, else `docker compose` if Docker Desktop is running), creates the tables and loads the cache. It takes about 6 minutes, mostly `pip install`. Then run `.venv\Scripts\python -m amber demo`.
 
 **By hand (any OS).** Commands are for Windows; on macOS/Linux use `.venv/bin/python` instead of `.venv\Scripts\python`.
 ```
