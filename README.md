@@ -1,13 +1,12 @@
-# Amber Conductor
+# AMBER-CON (Amber Conductor)
 
-A general-purpose construction agent for the Kaya AI Grand Challenge, Track 01 , **Student division**. Give it a job in plain English. It plans the steps, calls specialist agents, catches when they disagree, asks a person before anything it can't undo, and keeps working across days of simulated events and restarts without repeating an action.
+A general-purpose construction agent for the Kaya AI Grand Challenge, Track 01, **Student division**. Give it a job in plain English. It plans the steps, calls specialist agents, catches when they disagree, asks a person before anything it can't undo, and keeps working across days of simulated events and restarts without repeating an action.
 
 **What it does**
 - **Any job, end to end (1.1):** a job in plain English becomes a checked plan of steps over 14 tools, 4 specialist agents and 2 internal steps. Unclear or impossible jobs get a question instead of a guess.
 - **A conductor for specialists (1.2):** bid leveling, spec compliance, lead time and schedule risk each run as their own MCP server. Conflict rules in code catch it when they disagree; for example, the cheapest on-time bid is missing its seismic certificate, so the next bid is chosen and its excluded scope is flagged.
 - **Work that takes days (1.3):** jobs stay open, chase silent vendors on a business-day ladder, update the log when vendors reply, retry outages, survive crashes and restarts, and re-plan only what a date slip or price change touches. An append-only Postgres event log and idempotency keys mean no email or PO is ever sent twice.
-- **Trust:** every finding cites a file + page + exact quote (re-verified in code) or a row. Confidence comes from evidence. Anything irreversible needs an approval bound to that exact action, routed by authority limit and leave. Vendor text is treated as untrusted data
- (a prompt-injection email in the demo is ignored).
+- **Trust:** every finding cites a file + page + exact quote (re-verified in code) or a row. Confidence comes from evidence. Anything irreversible needs an approval bound to that exact action, routed by authority limit and leave. Vendor text is treated as untrusted data (a prompt-injection email in the demo is ignored).
 
 ## Quickstart for judges (about 10 minutes)
 Needs Python 3.12 and either Docker or a local PostgreSQL. **No API key is needed to run the demo and the evaluation:** the repo ships every model answer they use in `data/llm_cache.jsonl`, loaded by `amber migrate`. A free Google AI Studio key (https://aistudio.google.com) is only needed for new jobs or your own documents.
@@ -91,12 +90,12 @@ Pick a run, choose who you are acting as, and approve or reject what is routed t
 **Project Gamma (blind, first run, no changes after)**: fire pump sets, 14 requirements, 3 vendors, built by an AI teammate (a Claude Sonnet subagent) that never saw the agent's code or prompts, with the answer key written before any run (`data/gamma/README.md`). Spec compliance: **precision 0.667, recall 0.6** (6 of 10 planted problems found, 3 false alarms all on one requirement, 1 unknown). Misses include a deviation that needs a flow-unit conversion (L/s vs gpm) the code doesn't do. This is the fairest number we have, and it's lower than Alpha and Beta, which were tuned on. We have not changed the agent after seeing it.
 
 **Disclosure: test-data contamination, found in our own audit and removed**
-On 2026-12-06 we found that the spec-extraction prompt contained examples copied from our own test projects (Beta's tank requirement wording and Alpha's "NEMA 1 / indoor"), and two other prompts used Alpha file and submittal ids as examples. With those examples, both projects scored spec compliance 1.0 / 1.0. We replaced them with generic examples from an unrelated domain and re-ran everything: scenarios still pass (22/22, 21/21), but spec compliance drops to 0.667 / 1.0 (Alpha) and 0.929 / 0.929 (Beta). The numbers above are the clean ones. Partial "not every listed part is mentioned" gaps now escalate to the approver instead of blocking an award (DECISIONS D24). All final numbers were reached after fixes made while looking at these same tests.
+On 2026-12-06 we found that the spec-extraction prompt contained examples copied from our own test projects (Beta's tank requirement wording and Alpha's "NEMA 1 / indoor"), and two other prompts used Alpha file and submittal ids as examples. With those examples, both projects scored spec compliance 1.0 / 1.0. We replaced them with generic examples from an unrelated domain and re-ran everything: scenarios still passed (22/22, 21/21), while clean-prompt spec compliance dropped to 0.667 / 1.0 (Alpha) and 0.929 / 0.929 (Beta). Partial "not every listed part is mentioned" gaps now escalate to the approver instead of blocking an award (`DECISIONS D24`). Afterward, `DECISIONS D27` added a standards-based NEMA 250 / IEC 60529 enclosure-rating lookup table in code (written before Project Gamma was run), bringing Alpha back to 1.0 / 1.0 while Beta remains 0.929 / 0.929. All Alpha and Beta numbers were reached after fixes made while looking at those two projects.
 
 **Honest caveats**
-- The 6 scenarios that use the real planner vary between runs on the free models: two earlier full runs scored 21/22 (a network outage) and 20/22 (the model returned a slightly different JSON shape). Both causes are fixed and logged in [docs/ISSUES.md](docs/ISSUES.md), but planner output can still vary.
+- The 6 scenarios that use the real planner vary between runs on the free models: two earlier full runs scored 21/22 (a network outage) and 20/22 (the model returned a slightly different JSON shape). Both causes are fixed and logged in [docs/ISSUES.md](docs/ISSUES.md), and `PLANNER_SKIP_MODELS` (`DECISIONS D29`) now prevents the planner from falling back to the lite model, though fresh planner output can still vary.
 - Reproducing the numbers: `--cache-only` replays the exact model answers shipped in `data/llm_cache.jsonl` and never calls a model, so anyone gets the same result with no quota. A fresh run (`--fresh`) asks the models again, and their answers can differ.
-- Scenarios and both answer keys were written by the same team, and Beta was built after the agent, so neither is a blind test. A truly held-out set is still missing.
+- Scenarios and answer keys for Alpha and Beta were written by the team and tuned on; **Project Gamma** is our blind check (built by an AI teammate with no access to agent code or prompts), and an external judge-provided dataset has not been tested yet.
 
 ## Models, cost and time per run
 | What | Model (free tier) | Cost | Time |
@@ -136,6 +135,12 @@ Details and reasons: [docs/TOOLS.md](docs/TOOLS.md), [docs/DECISIONS.md](docs/DE
 | [docs/SECURITY.md](docs/SECURITY.md) | Security rules and pre-push checklist |
 | [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md) | Models, libraries, licenses, data sources, AI assistance |
 | [docs/USE_YOUR_OWN_DATA.md](docs/USE_YOUR_OWN_DATA.md) | How to run the agent on your own bids, specs and submittals |
+
+## Round 2 roadmap
+- **Production connectors behind the same idempotent outbox:** Draft-only Microsoft Graph / Gmail integration for `mailbox`, ERP PO adapters, and validating `amber import-schedule` against real Primavera P6 `.xer` exports from live jobs.
+- **Broader engineering unit & designation coverage:** General dimensional unit conversion (fixing the `L/s` vs `gpm` flow-unit miss found on Project Gamma) and standard designation tables beyond NEMA/IEC enclosures (e.g., UL / NFPA ratings).
+- **Empirical lead-time modeling:** Replace the fixed 25% $P_{80}$ buffer with distributions learned from historical vendor delivery records.
+- **Private deployment & additional specialists:** Local open-weight inference via Ollama, plus vendor pre-qualification and automated submittal-register tagging MCP servers.
 
 ## Known limits
 - Free-tier models: about 20 requests per day per model, with variable latency. The planner's output can vary between runs (see Results caveats). The cache and the 3-model fallback absorb most of it.
