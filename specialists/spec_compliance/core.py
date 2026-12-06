@@ -7,14 +7,16 @@ import re
 import time
 from typing import Literal
 
-from pydantic import AliasChoices, BaseModel, ConfigDict, Field
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field, model_validator
 
 from amber import project_data
 from amber.schemas import Finding, SpecialistResult
 from specialists.common import (Quoted, default_docs, extract, file_cite, input_hash, load_doc, locate, match_vendor,
-                                number_supported, sum_meta, verify_quote)
+                                number_supported, numbers_in, sum_meta, verify_quote)
 
-VERSION = "1.0"
+VERSION = "1.1"
+PART_STOPWORDS = {"with", "and", "the", "for", "per", "each", "both", "shall", "must", "than", "from", "over", "under", "that"}
+MONTHS_PER = {"months": 1, "years": 12}
 TEXT_JUDGMENT_CONF = 0.75
 UNIT_ALIASES = {"amps": "a", "amp": "a", "ampere": "a", "amperes": "a", "volts": "v", "volt": "v", "vac": "v",
                 "month": "months", "mo": "months", "yr": "years", "year": "years", "kaic": "ka", "kasym": "ka"}
@@ -33,6 +35,9 @@ class Requirement(Quoted):
     value: float | None = Field(description="number for numeric requirements, else null")
     unit: str | None = Field(description="unit for numeric requirements, else null")
     comparison: Literal["min", "max", "equal", "none"]
+    parts: list[str] = Field(default_factory=list, description=(
+        "text/document requirements: each feature, component, material or certification the product must have, "
+        "as a short phrase in the spec's words; [] for numeric requirements"))
 
 
 class SpecExtraction(BaseModel):
@@ -54,12 +59,42 @@ class Stated(BaseModel):
 class SubmittalExtraction(BaseModel):
     model_config = ConfigDict(extra="ignore")
     vendor_name: Quoted | None
-    items: list[Stated] = Field(validation_alias=AliasChoices("items", "requirements"))
+    items: list[Stated] = Field(validation_alias=AliasChoices("items", "requirements", "results"))
+
+    @model_validator(mode="before")
+    @classmethod
+    def _items_as_list(cls, data):
+        # Models sometimes return a bare list of items (vendor name as one element), or key the items by
+        # requirement id ({"2.1.C": {...}}); same content, normalize it.
+        if isinstance(data, list):
+            vendor = next((d.get("vendor_name") for d in data if isinstance(d, dict) and "vendor_name" in d), None)
+            data = {"vendor_name": vendor, "items": [d for d in data if isinstance(d, dict) and "req_id" in d]}
+        if isinstance(data, dict):
+            for k in ("items", "requirements", "results"):
+                if isinstance(data.get(k), dict):
+                    data = {**data, k: [{"req_id": rid, **(v or {})} for rid, v in data[k].items()]}
+        return data
 
 
 def norm_unit(u: str | None) -> str:
-    u = re.sub(r"[^a-z]", "", (u or "").casefold())
+    """'%' = 'percent'; only the first word counts ('months from energization' -> months)."""
+    u = (u or "").casefold().replace("%", " percent ")
+    u = re.sub(r"[^a-z]", "", (u.split() or [""])[0])
     return UNIT_ALIASES.get(u, u)
+
+
+def part_stated(part: str, pages: list[dict]) -> bool:
+    """Does the submittal mention this part anywhere? Case-, space- and hyphen-insensitive (dead-front = Dead front);
+    any one significant word of the part is enough, so wording differences don't create false alarms."""
+    text = re.sub(r"[^a-z0-9]", "", " ".join(p["text"] for p in pages).casefold())
+    words = [re.sub(r"[^a-z0-9]", "", w) for w in re.split(r"[\s/,;()]+", part.casefold())]
+    words = [w for w in words if len(w) >= 4 and w not in PART_STOPWORDS]
+    # compare stems so word forms match ("seismically certified" ~ "Seismic certificate")
+    return not words or any(w[:max(5, len(w) - 4)] in text for w in words)
+
+
+def _in_months(value: float, unit: str) -> float | None:
+    return value * MONTHS_PER[unit] if unit in MONTHS_PER else None
 
 
 def compare(req: Requirement, st: Stated | None, pages: list[dict]) -> tuple[str, float, str]:
@@ -69,19 +104,33 @@ def compare(req: Requirement, st: Stated | None, pages: list[dict]) -> tuple[str
     if not verify_quote(pages, st.page, st.quote):
         return "unknown", 0.2, "the submittal quote could not be found on the page"
     if req.kind == "numeric" and req.value is not None:
+        got, need, unit = st.value, req.value, st.unit
         if not number_supported(st.value, st.quote):
-            return "unknown", 0.3, "stated value not found in the quote"
-        if norm_unit(st.unit) != norm_unit(req.unit):
-            return "unknown", 0.4, f"units differ ({st.unit} vs {req.unit})"
-        ok = {"min": st.value >= req.value, "max": st.value <= req.value,
-              "equal": abs(st.value - req.value) < 1e-9, "none": True}[req.comparison]
+            nums = numbers_in(st.quote)  # e.g. the model said 36 months but the quote reads "3 years": convert in code
+            if len(nums) == 1 and re.search(r"\byears?\b", st.quote, re.I):
+                got, unit = nums[0], "years"
+            else:
+                return "unknown", 0.3, "stated value not found in the quote"
+        if norm_unit(unit) != norm_unit(req.unit):
+            got, need = _in_months(got, norm_unit(unit)), _in_months(req.value, norm_unit(req.unit))
+            if got is None or need is None:
+                return "unknown", 0.4, f"units differ ({st.unit} vs {req.unit})"
+        ok = {"min": got >= need, "max": got <= need, "equal": abs(got - need) < 1e-9, "none": True}[req.comparison]
         rel = {"min": ">=", "max": "<=", "equal": "=", "none": "vs"}[req.comparison]
-        return ("ok" if ok else "deviation"), 0.95, f"{st.value:g} {st.unit} {'meets' if ok else 'fails'} {rel} {req.value:g} {req.unit}"
+        return ("ok" if ok else "deviation"), 0.95, f"{got:g} {unit if got == st.value else 'months'} {'meets' if ok else 'fails'} {rel} {need:g} {req.unit}"
+    if st.complies is False:  # a stated contradiction outranks an omission
+        return "deviation", TEXT_JUDGMENT_CONF, "statement contradicts the requirement (model judgment, both quotes cited)"
+    unstated = [p for p in req.parts if not part_stated(p, pages)]
+    if unstated:  # checked in code: the model tends to pass requirements that are only partly stated
+        return "missing", 0.85, f"not stated anywhere in the submittal: {', '.join(unstated)}"
     if st.complies is True:
         return "ok", TEXT_JUDGMENT_CONF, "statement satisfies the requirement (model judgment, both quotes cited)"
-    if st.complies is False:
-        return "deviation", TEXT_JUDGMENT_CONF, "statement contradicts the requirement (model judgment, both quotes cited)"
     return "unknown", 0.5, "unclear whether the statement satisfies the requirement"
+
+
+def _base(req_id: str) -> str:
+    head, _, tail = req_id.rpartition("-")
+    return head if head and tail.isdigit() else req_id
 
 
 def run(inp: Input) -> SpecialistResult:
@@ -93,6 +142,11 @@ def run(inp: Input) -> SpecialistResult:
     metas = [meta]
     reqs = [r for r in spec.requirements if verify_quote(spec_pages, r.page, r.quote)]
     dropped_reqs = len(spec.requirements) - len(reqs)
+    seen: dict[str, int] = {}
+    for i, r in enumerate(reqs):  # the model sometimes splits one paragraph into two entries with the same id
+        seen[r.req_id] = seen.get(r.req_id, 0) + 1
+        if seen[r.req_id] > 1:
+            reqs[i] = r.model_copy(update={"req_id": f"{r.req_id}-{seen[r.req_id]}"})
     req_list = "\n".join(f"- {r.req_id} [{r.kind}] {r.text}" + (f" ({r.comparison} {r.value:g} {r.unit})" if r.value is not None else "")
                          for r in reqs)
 
@@ -112,15 +166,20 @@ def run(inp: Input) -> SpecialistResult:
             st = stated.get(r.req_id)
             status, conf, why = compare(r, st, pages)
             confs.append(conf)
-            summary[status].append(r.req_id)
+            if _base(r.req_id) not in summary[status]:  # report under the spec's own id
+                summary[status].append(_base(r.req_id))
             cites = [file_cite(spec_path, r.page, r.quote)]
             if status != "missing" and st and st.quote and verify_quote(pages, st.page, st.quote):
                 cites.append(file_cite(path, st.page, st.quote))
-            findings.append(Finding(claim=f"{who} {r.req_id} ({r.text}): {status} - {why}",
-                                    value={"vendor_id": vendor.vendor_id if vendor else None, "req_id": r.req_id,
+            findings.append(Finding(claim=f"{who} {_base(r.req_id)} ({r.text}): {status} - {why}",
+                                    value={"vendor_id": vendor.vendor_id if vendor else None, "req_id": _base(r.req_id),
                                            "required": r.value, "stated": st.value if st else None},
                                     confidence=conf, status=status if status != "unknown" or cites else "unknown",
                                     citations=cites))
+        # one status per requirement id: deviation > missing > unknown > ok (split entries share an id)
+        for worse, better in (("deviation", "missing"), ("deviation", "unknown"), ("deviation", "ok"),
+                              ("missing", "unknown"), ("missing", "ok"), ("unknown", "ok")):
+            summary[better] = [r for r in summary[better] if r not in summary[worse]]
         summary["all_comply"] = not (summary["deviation"] or summary["missing"] or summary["unknown"])
         vendors[who] = summary
 

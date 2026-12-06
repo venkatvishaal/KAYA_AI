@@ -257,3 +257,15 @@ def test_unwrap_ids_leaves_ambiguous_values():
     assert runner.unwrap_ids(FloatIn, {"item_id": {"item": {"item_id": "A"}}}) == {"item_id": "A"}
     amb = {"item_id": [{"item_id": "A"}, {"item_id": "B"}]}
     assert runner.unwrap_ids(FloatIn, amb) == amb
+
+
+def test_draft_keeps_every_text_field():
+    out = runner.DraftOut.model_validate({"title": "Schedule risk", "body": "GEN-1 is at risk: SUB-014 is 12 days late [SUB-014]."})
+    assert out.text == "Schedule risk\nGEN-1 is at risk: SUB-014 is 12 days late [SUB-014]."
+    rows = runner.DraftOut.model_validate({"text": "At risk:", "items": [{"item_id": "GEN-1", "why": "0 days float"}]})
+    assert rows.text == "At risk:\nGEN-1 - 0 days float"
+
+
+def test_draft_keeps_heading_and_list_items():
+    out = runner.DraftOut.model_validate({"text": "Items at risk:", "items": ["GEN-1 [SUB-014]", "none else"]})
+    assert out.text == "Items at risk:\nGEN-1 [SUB-014]\nnone else"

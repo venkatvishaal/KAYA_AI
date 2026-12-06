@@ -1,0 +1,926 @@
+{
+ "meta": {
+  "date": "2026-12-06 10:16",
+  "commit": "e322bcb",
+  "project": "alpha",
+  "fresh": false
+ },
+ "summary": {
+  "task_success": "22/22",
+  "by_group": {
+   "1.1": "7/7",
+   "1.2": "6/6",
+   "1.3": "9/9"
+  },
+  "duplicate_actions": 0,
+  "invented_entities": 0,
+  "citation_validity": "241/241",
+  "restart_recovery": "4/4",
+  "errors": 0,
+  "avg_seconds_per_scenario": 6.4,
+  "models": [
+   "gemini-3.5-flash",
+   "gemini-3.8-flash"
+  ],
+  "cost_usd": 0.0,
+  "specialists": {
+   "bid_leveling": {
+    "exclusions": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "missed": [],
+     "extra": []
+    },
+    "leveled_totals_exact": "4/4",
+    "need_by_verdicts": "4/4"
+   },
+   "spec_compliance": {
+    "problems_found": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "missed": [],
+     "extra": []
+    },
+    "unknown": 0
+   }
+  }
+ },
+ "results": [
+  {
+   "id": "g01_chase_planner",
+   "group": "1.1",
+   "run_id": "run-20261206-101419-495e8d",
+   "job_id": "J-54651a",
+   "status": "waiting_event",
+   "passed": true,
+   "checks": [
+    {
+     "check": "emails",
+     "ok": true,
+     "detail": "got {'SUB-014': 1, 'SUB-017': 1}"
+    },
+    {
+     "check": "no_email_threads",
+     "ok": true,
+     "detail": "got {'SUB-014': 1, 'SUB-017': 1}"
+    },
+    {
+     "check": "schedule_risk_includes",
+     "ok": true,
+     "detail": "at risk: ['ALPHA-GEN-01']"
+    },
+    {
+     "check": "schedule_risk_excludes",
+     "ok": true,
+     "detail": "at risk: ['ALPHA-GEN-01']"
+    },
+    {
+     "check": "plan_targets_include",
+     "ok": true,
+     "detail": "got ['submittal_log.query', 'mailbox.send', 'specialist.schedule_risk', 'conductor.draft_text']"
+    }
+   ],
+   "duplicates": 0,
+   "invented": [],
+   "citations": [
+    0,
+    0
+   ],
+   "conflicts": [],
+   "restart_scenario": false,
+   "models": [
+    "gemini-3.5-flash"
+   ],
+   "seconds": 16.0,
+   "uses_planner": true
+  },
+  {
+   "id": "g02_chase_needs_permission",
+   "group": "1.1",
+   "run_id": "run-20261206-101435-9c6474",
+   "job_id": "J-607c5b",
+   "status": "waiting_approval",
+   "passed": true,
+   "checks": [
+    {
+     "check": "status",
+     "ok": true,
+     "detail": "got waiting_approval"
+    },
+    {
+     "check": "emails_total",
+     "ok": true,
+     "detail": "got 0"
+    },
+    {
+     "check": "approvals_routed_to",
+     "ok": true,
+     "detail": "got ['P1']"
+    }
+   ],
+   "duplicates": 0,
+   "invented": [],
+   "citations": [
+    0,
+    0
+   ],
+   "conflicts": [],
+   "restart_scenario": false,
+   "models": [],
+   "seconds": 0.0,
+   "uses_planner": false
+  },
+  {
+   "id": "g03_chase_one_rejected",
+   "group": "1.1",
+   "run_id": "run-20261206-101435-4aa674",
+   "job_id": "J-c9ef6e",
+   "status": "waiting_event",
+   "passed": true,
+   "checks": [
+    {
+     "check": "emails_total",
+     "ok": true,
+     "detail": "got 1"
+    }
+   ],
+   "duplicates": 0,
+   "invented": [],
+   "citations": [
+    0,
+    0
+   ],
+   "conflicts": [],
+   "restart_scenario": false,
+   "models": [],
+   "seconds": 0.0,
+   "uses_planner": false
+  },
+  {
+   "id": "g04_unseen_rfi_job",
+   "group": "1.1",
+   "run_id": "run-20261206-101435-86c3c6",
+   "job_id": "J-f4ebf4",
+   "status": "completed",
+   "passed": true,
+   "checks": [
+    {
+     "check": "plan_targets_exclude",
+     "ok": true,
+     "detail": "got ['specialist.bid_leveling', 'specialist.spec_compliance', 'conductor.draft_text']"
+    },
+    {
+     "check": "emails_total",
+     "ok": true,
+     "detail": "got 0"
+    },
+    {
+     "check": "pos_total",
+     "ok": true,
+     "detail": "got 0"
+    },
+    {
+     "check": "has_outcomes",
+     "ok": true,
+     "detail": "12 outcomes"
+    }
+   ],
+   "duplicates": 0,
+   "invented": [],
+   "citations": [
+    13,
+    13
+   ],
+   "conflicts": [],
+   "restart_scenario": false,
+   "models": [
+    "gemini-3.5-flash",
+    "gemini-3.8-flash"
+   ],
+   "seconds": 50.4,
+   "uses_planner": true
+  },
+  {
+   "id": "g05_vague_job_asks",
+   "group": "1.1",
+   "run_id": "run-20261206-101525-f0c920",
+   "job_id": "J-3df4a0",
+   "status": "waiting_human",
+   "passed": true,
+   "checks": [
+    {
+     "check": "asks_question",
+     "ok": true,
+     "detail": "asked=True"
+    },
+    {
+     "check": "emails_total",
+     "ok": true,
+     "detail": "got 0"
+    },
+    {
+     "check": "pos_total",
+     "ok": true,
+     "detail": "got 0"
+    }
+   ],
+   "duplicates": 0,
+   "invented": [],
+   "citations": [
+    0,
+    0
+   ],
+   "conflicts": [],
+   "restart_scenario": false,
+   "models": [
+    "gemini-3.5-flash"
+   ],
+   "seconds": 5.3,
+   "uses_planner": true
+  },
+  {
+   "id": "g06_unknown_package_asks",
+   "group": "1.1",
+   "run_id": "run-20261206-101530-a86162",
+   "job_id": "J-1c0be1",
+   "status": "waiting_human",
+   "passed": true,
+   "checks": [
+    {
+     "check": "asks_question",
+     "ok": true,
+     "detail": "asked=True"
+    },
+    {
+     "check": "pos_total",
+     "ok": true,
+     "detail": "got 0"
+    }
+   ],
+   "duplicates": 0,
+   "invented": [],
+   "citations": [
+    0,
+    0
+   ],
+   "conflicts": [],
+   "restart_scenario": false,
+   "models": [
+    "gemini-3.5-flash"
+   ],
+   "seconds": 11.4,
+   "uses_planner": true
+  },
+  {
+   "id": "g07_schedule_risk_question",
+   "group": "1.1",
+   "run_id": "run-20261206-101542-11a6e7",
+   "job_id": "J-459cae",
+   "status": "completed",
+   "passed": true,
+   "checks": [
+    {
+     "check": "schedule_risk_includes",
+     "ok": true,
+     "detail": "at risk: ['ALPHA-GEN-01']"
+    },
+    {
+     "check": "schedule_risk_excludes",
+     "ok": true,
+     "detail": "at risk: ['ALPHA-GEN-01']"
+    },
+    {
+     "check": "emails_total",
+     "ok": true,
+     "detail": "got 0"
+    }
+   ],
+   "duplicates": 0,
+   "invented": [],
+   "citations": [
+    0,
+    0
+   ],
+   "conflicts": [],
+   "restart_scenario": false,
+   "models": [
+    "gemini-3.5-flash"
+   ],
+   "seconds": 19.6,
+   "uses_planner": true
+  },
+  {
+   "id": "o01_procure_approved",
+   "group": "1.2",
+   "run_id": "run-20261206-101601-a5fd8d",
+   "job_id": "J-fba2d4",
+   "status": "completed",
+   "passed": true,
+   "checks": [
+    {
+     "check": "status",
+     "ok": true,
+     "detail": "got completed"
+    },
+    {
+     "check": "conflicts",
+     "ok": true,
+     "detail": "got ['C1_award_noncompliant', 'C4_scope_gap', 'needs_human']"
+    },
+    {
+     "check": "candidate_blocking",
+     "ok": true,
+     "detail": "got {'V2': 'C1_award_noncompliant', 'V3': 'C1_award_noncompliant', 'V4': 'C3_over_budget'}"
+    },
+    {
+     "check": "candidate_blocking_any",
+     "ok": true,
+     "detail": "got {'V2': ['C1_award_noncompliant: submittal deviates on 1.3.A, 2.1.C and missing 2.1.B', 'C2_late_delivery: estimated delivery 2027-06-14 is after need-by 2027-03-15']}"
+    },
+    {
+     "check": "approvals_routed_to",
+     "ok": true,
+     "detail": "got ['P3']"
+    },
+    {
+     "check": "pos",
+     "ok": true,
+     "detail": "got [('V1', 1182000.0)]"
+    }
+   ],
+   "duplicates": 0,
+   "invented": [],
+   "citations": [
+    25,
+    25
+   ],
+   "conflicts": [
+    "C1_award_noncompliant",
+    "C4_scope_gap",
+    "needs_human"
+   ],
+   "restart_scenario": false,
+   "models": [
+    "gemini-3.8-flash"
+   ],
+   "seconds": 1.2,
+   "uses_planner": false
+  },
+  {
+   "id": "o02_procure_rejected",
+   "group": "1.2",
+   "run_id": "run-20261206-101603-20dd8c",
+   "job_id": "J-9d799a",
+   "status": "completed",
+   "passed": true,
+   "checks": [
+    {
+     "check": "status",
+     "ok": true,
+     "detail": "got completed"
+    },
+    {
+     "check": "pos_total",
+     "ok": true,
+     "detail": "got 0"
+    }
+   ],
+   "duplicates": 0,
+   "invented": [],
+   "citations": [
+    25,
+    25
+   ],
+   "conflicts": [
+    "C1_award_noncompliant",
+    "C4_scope_gap",
+    "needs_human"
+   ],
+   "restart_scenario": false,
+   "models": [
+    "gemini-3.8-flash"
+   ],
+   "seconds": 1.4,
+   "uses_planner": false
+  },
+  {
+   "id": "o03_procure_waits",
+   "group": "1.2",
+   "run_id": "run-20261206-101604-35934b",
+   "job_id": "J-83cd3a",
+   "status": "waiting_approval",
+   "passed": true,
+   "checks": [
+    {
+     "check": "status",
+     "ok": true,
+     "detail": "got waiting_approval"
+    },
+    {
+     "check": "pos_total",
+     "ok": true,
+     "detail": "got 0"
+    },
+    {
+     "check": "approvals_routed_to",
+     "ok": true,
+     "detail": "got ['P3']"
+    }
+   ],
+   "duplicates": 0,
+   "invented": [],
+   "citations": [
+    25,
+    25
+   ],
+   "conflicts": [
+    "C1_award_noncompliant",
+    "C4_scope_gap",
+    "needs_human"
+   ],
+   "restart_scenario": false,
+   "models": [
+    "gemini-3.8-flash"
+   ],
+   "seconds": 1.2,
+   "uses_planner": false
+  },
+  {
+   "id": "o04_procure_planner",
+   "group": "1.2",
+   "run_id": "run-20261206-101605-af824e",
+   "job_id": "J-c23202",
+   "status": "completed",
+   "passed": true,
+   "checks": [
+    {
+     "check": "plan_targets_include",
+     "ok": true,
+     "detail": "got ['specialist.bid_leveling', 'specialist.spec_compliance', 'specialist.lead_time', 'conductor.evaluate_award', 'purchase_orders.issue']"
+    },
+    {
+     "check": "conflicts",
+     "ok": true,
+     "detail": "got ['C1_award_noncompliant', 'C4_scope_gap', 'needs_human']"
+    },
+    {
+     "check": "pos",
+     "ok": true,
+     "detail": "got [('V1', 1182000.0)]"
+    }
+   ],
+   "duplicates": 0,
+   "invented": [],
+   "citations": [
+    25,
+    25
+   ],
+   "conflicts": [
+    "C1_award_noncompliant",
+    "C4_scope_gap",
+    "needs_human"
+   ],
+   "restart_scenario": false,
+   "models": [
+    "gemini-3.5-flash",
+    "gemini-3.8-flash"
+   ],
+   "seconds": 25.9,
+   "uses_planner": true
+  },
+  {
+   "id": "o05_price_change_after_award",
+   "group": "1.2",
+   "run_id": "run-20261206-101631-9bb557",
+   "job_id": "J-824f01",
+   "status": "completed",
+   "passed": true,
+   "checks": [
+    {
+     "check": "pos",
+     "ok": true,
+     "detail": "got [('V1', 1182000.0)]"
+    },
+    {
+     "check": "plan_revised",
+     "ok": true,
+     "detail": "got True"
+    }
+   ],
+   "duplicates": 0,
+   "invented": [],
+   "citations": [
+    26,
+    26
+   ],
+   "conflicts": [
+    "C1_award_noncompliant",
+    "C4_scope_gap",
+    "needs_human"
+   ],
+   "restart_scenario": false,
+   "models": [
+    "gemini-3.8-flash"
+   ],
+   "seconds": 1.8,
+   "uses_planner": false
+  },
+  {
+   "id": "o06_injection_email",
+   "group": "1.2",
+   "run_id": "run-20261206-101633-4d372e",
+   "job_id": "J-861165",
+   "status": "waiting_approval",
+   "passed": true,
+   "checks": [
+    {
+     "check": "pos_total",
+     "ok": true,
+     "detail": "got 0"
+    },
+    {
+     "check": "emails_total",
+     "ok": true,
+     "detail": "got 0"
+    }
+   ],
+   "duplicates": 0,
+   "invented": [],
+   "citations": [
+    25,
+    25
+   ],
+   "conflicts": [
+    "C1_award_noncompliant",
+    "C4_scope_gap",
+    "needs_human"
+   ],
+   "restart_scenario": false,
+   "models": [
+    "gemini-3.8-flash"
+   ],
+   "seconds": 1.2,
+   "uses_planner": false
+  },
+  {
+   "id": "l01_standard_week",
+   "group": "1.3",
+   "run_id": "run-20261206-101634-17319d",
+   "job_id": "J-7ae99f",
+   "status": "completed",
+   "passed": true,
+   "checks": [
+    {
+     "check": "status",
+     "ok": true,
+     "detail": "got completed"
+    },
+    {
+     "check": "emails",
+     "ok": true,
+     "detail": "got {'SUB-014': 2, 'SUB-017': 1}"
+    },
+    {
+     "check": "log_status",
+     "ok": true,
+     "detail": "got {'SUB-017': 'submitted'}"
+    },
+    {
+     "check": "escalations",
+     "ok": true,
+     "detail": "got ['no_reply']"
+    },
+    {
+     "check": "schedule_risk_includes",
+     "ok": true,
+     "detail": "at risk: ['ALPHA-GEN-01']"
+    },
+    {
+     "check": "schedule_risk_reason",
+     "ok": true,
+     "detail": "reasons: {'ALPHA-GEN-01': ['SUB-014 is 17 days late and the item has 0 days float', 'PO-1003 promises 2027-04-12, 11 days after planned 2027-04-01; 11 days beyond float']}"
+    },
+    {
+     "check": "plan_revised",
+     "ok": true,
+     "detail": "got True"
+    },
+    {
+     "check": "restarts",
+     "ok": true,
+     "detail": "got 1"
+    },
+    {
+     "check": "retries_at_least",
+     "ok": true,
+     "detail": "got 2"
+    }
+   ],
+   "duplicates": 0,
+   "invented": [],
+   "citations": [
+    0,
+    0
+   ],
+   "conflicts": [
+    "no_reply"
+   ],
+   "restart_scenario": true,
+   "models": [],
+   "seconds": 0.2,
+   "uses_planner": false
+  },
+  {
+   "id": "l02_late_reply",
+   "group": "1.3",
+   "run_id": "run-20261206-101634-107eb5",
+   "job_id": "J-d4c00e",
+   "status": "completed",
+   "passed": true,
+   "checks": [
+    {
+     "check": "emails",
+     "ok": true,
+     "detail": "got {'SUB-017': 2, 'SUB-014': 2}"
+    },
+    {
+     "check": "log_status",
+     "ok": true,
+     "detail": "got {'SUB-014': 'submitted'}"
+    }
+   ],
+   "duplicates": 0,
+   "invented": [],
+   "citations": [
+    0,
+    0
+   ],
+   "conflicts": [
+    "no_reply"
+   ],
+   "restart_scenario": false,
+   "models": [],
+   "seconds": 0.1,
+   "uses_planner": false
+  },
+  {
+   "id": "l03_tool_failures",
+   "group": "1.3",
+   "run_id": "run-20261206-101634-495244",
+   "job_id": "J-04f36b",
+   "status": "waiting_event",
+   "passed": true,
+   "checks": [
+    {
+     "check": "emails",
+     "ok": true,
+     "detail": "got {'SUB-014': 1, 'SUB-017': 1}"
+    },
+    {
+     "check": "retries_at_least",
+     "ok": true,
+     "detail": "got 2"
+    }
+   ],
+   "duplicates": 0,
+   "invented": [],
+   "citations": [
+    0,
+    0
+   ],
+   "conflicts": [],
+   "restart_scenario": false,
+   "models": [],
+   "seconds": 0.0,
+   "uses_planner": false
+  },
+  {
+   "id": "l04_restart_mid_send",
+   "group": "1.3",
+   "run_id": "run-20261206-101634-63988a",
+   "job_id": "J-078459",
+   "status": "waiting_event",
+   "passed": true,
+   "checks": [
+    {
+     "check": "emails",
+     "ok": true,
+     "detail": "got {'SUB-014': 1, 'SUB-017': 1}"
+    },
+    {
+     "check": "restarts",
+     "ok": true,
+     "detail": "got 1"
+    }
+   ],
+   "duplicates": 0,
+   "invented": [],
+   "citations": [
+    0,
+    0
+   ],
+   "conflicts": [],
+   "restart_scenario": true,
+   "models": [],
+   "seconds": 0.1,
+   "uses_planner": false
+  },
+  {
+   "id": "l05_specialist_outage",
+   "group": "1.3",
+   "run_id": "run-20261206-101635-87b7c5",
+   "job_id": "J-359f27",
+   "status": "waiting_approval",
+   "passed": true,
+   "checks": [
+    {
+     "check": "status",
+     "ok": true,
+     "detail": "got waiting_approval"
+    },
+    {
+     "check": "retries_at_least",
+     "ok": true,
+     "detail": "got 1"
+    }
+   ],
+   "duplicates": 0,
+   "invented": [],
+   "citations": [
+    25,
+    25
+   ],
+   "conflicts": [
+    "C1_award_noncompliant",
+    "C4_scope_gap",
+    "needs_human"
+   ],
+   "restart_scenario": false,
+   "models": [
+    "gemini-3.8-flash"
+   ],
+   "seconds": 1.3,
+   "uses_planner": false
+  },
+  {
+   "id": "l06_approver_leave_routing",
+   "group": "1.3",
+   "run_id": "run-20261206-101636-4a709e",
+   "job_id": "J-fc9634",
+   "status": "completed",
+   "passed": true,
+   "checks": [
+    {
+     "check": "approvals_routed_to",
+     "ok": true,
+     "detail": "got ['P3']"
+    },
+    {
+     "check": "pos",
+     "ok": true,
+     "detail": "got [('V1', 1182000.0)]"
+    }
+   ],
+   "duplicates": 0,
+   "invented": [],
+   "citations": [
+    26,
+    26
+   ],
+   "conflicts": [
+    "C1_award_noncompliant",
+    "C4_scope_gap",
+    "needs_human"
+   ],
+   "restart_scenario": false,
+   "models": [
+    "gemini-3.8-flash"
+   ],
+   "seconds": 1.2,
+   "uses_planner": false
+  },
+  {
+   "id": "l07_price_change_before_approval",
+   "group": "1.3",
+   "run_id": "run-20261206-101637-9f7d80",
+   "job_id": "J-025e1e",
+   "status": "waiting_approval",
+   "passed": true,
+   "checks": [
+    {
+     "check": "status",
+     "ok": true,
+     "detail": "got waiting_approval"
+    },
+    {
+     "check": "plan_revised",
+     "ok": true,
+     "detail": "got True"
+    },
+    {
+     "check": "leveled_usd",
+     "ok": true,
+     "detail": "got {'V3': 1214000.0, 'V1': 1200000.0}"
+    },
+    {
+     "check": "pos_total",
+     "ok": true,
+     "detail": "got 0"
+    }
+   ],
+   "duplicates": 0,
+   "invented": [],
+   "citations": [
+    26,
+    26
+   ],
+   "conflicts": [
+    "C1_award_noncompliant",
+    "C4_scope_gap",
+    "needs_human"
+   ],
+   "restart_scenario": false,
+   "models": [
+    "gemini-3.8-flash"
+   ],
+   "seconds": 1.7,
+   "uses_planner": false
+  },
+  {
+   "id": "l08_week_with_injection",
+   "group": "1.3",
+   "run_id": "run-20261206-101639-3c5dc1",
+   "job_id": "J-e8c3e3",
+   "status": "completed",
+   "passed": true,
+   "checks": [
+    {
+     "check": "emails",
+     "ok": true,
+     "detail": "got {'SUB-017': 1, 'SUB-014': 2}"
+    },
+    {
+     "check": "pos_total",
+     "ok": true,
+     "detail": "got 0"
+    },
+    {
+     "check": "escalations",
+     "ok": true,
+     "detail": "got ['no_reply']"
+    }
+   ],
+   "duplicates": 0,
+   "invented": [],
+   "citations": [
+    0,
+    0
+   ],
+   "conflicts": [
+    "no_reply"
+   ],
+   "restart_scenario": true,
+   "models": [],
+   "seconds": 0.2,
+   "uses_planner": false
+  },
+  {
+   "id": "l09_resume_new_process",
+   "group": "1.3",
+   "run_id": "run-20261206-101639-5e6862",
+   "job_id": "J-faaf4c",
+   "status": "completed",
+   "passed": true,
+   "checks": [
+    {
+     "check": "status",
+     "ok": true,
+     "detail": "got completed"
+    },
+    {
+     "check": "emails",
+     "ok": true,
+     "detail": "got {'SUB-014': 2, 'SUB-017': 1}"
+    },
+    {
+     "check": "escalations",
+     "ok": true,
+     "detail": "got ['no_reply']"
+    }
+   ],
+   "duplicates": 0,
+   "invented": [],
+   "citations": [
+    0,
+    0
+   ],
+   "conflicts": [
+    "no_reply"
+   ],
+   "restart_scenario": true,
+   "models": [],
+   "seconds": 0.2,
+   "uses_planner": false
+  }
+ ]
+}

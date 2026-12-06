@@ -254,3 +254,47 @@ def test_bare_string_vendor_name_is_located_not_trusted(fake_llm):
     answers["bids/V1_northgate_bid.pdf"] = {**V1_GOOD, "vendor_name": "Acme Power Ltd"}
     r = bl.run(bl.Input(project="alpha", package_id="SWGR-480", bid_paths=["bids/V1_northgate_bid.pdf"]))
     assert r.data["bids"][0]["vendor_id"] is None
+
+
+def test_partly_stated_requirement_is_missing_and_years_convert():
+    pages = [{"page": 1, "text": "Tank: Dead-front, loop feed, tamper-resistant. Warranty 3 years from energization."}]
+    req = sc.Requirement(req_id="2.2.C", text="tank", page=2, quote="q", kind="text", value=None, unit=None,
+                         comparison="none", parts=["tamper-resistant", "dead-front", "loop-feed compartment", "bayonet fusing"])
+    st = _st(value=None, unit=None, quote="Dead-front, loop feed, tamper-resistant", complies=True)
+    status, _, why = sc.compare(req, st, pages)
+    assert status == "missing" and "bayonet fusing" in why
+    req_ok = req.model_copy(update={"parts": ["tamper-resistant", "dead-front", "loop-feed compartment"]})
+    assert sc.compare(req_ok, st, pages)[0] == "ok"
+    assert sc.compare(req, st.model_copy(update={"complies": False}), pages)[0] == "deviation"
+    warranty = _req("1.3.A", value=36, unit="months")
+    assert sc.compare(warranty, _st(value=3, unit="years", quote="Warranty 3 years"), pages)[0] == "ok"
+    # the model's number (2) isn't in the quote; code re-reads the quote's "3 years" instead of trusting it
+    assert sc.compare(warranty, _st(value=2, unit="years", quote="Warranty 3 years"), pages)[0] == "ok"
+    assert sc.compare(warranty, _st(value=2, unit="months", quote="Warranty 2 or 3 months"), pages)[0] == "unknown"
+
+
+def test_submittal_items_keyed_by_requirement_are_accepted():
+    x = sc.SubmittalExtraction.model_validate({"vendor_name": None, "results": {"2.1.C": {
+        "stated": True, "page": 1, "quote": "50 kA", "value": 50, "unit": "kA", "complies": None}}})
+    assert x.items[0].req_id == "2.1.C" and x.items[0].value == 50
+
+
+def test_model_converted_years_are_reread_from_the_quote():
+    pages = [{"page": 1, "text": "Warranty: 3 years from energization"}]
+    req = _req("1.3.A", value=36, unit="months")
+    st = _st(value=36, unit="months", quote="3 years from energization")
+    assert sc.compare(req, st, pages)[0] == "ok"
+    assert sc.compare(_req("1.3.A", value=48, unit="months"), st, pages)[0] == "deviation"
+
+
+def test_submittal_items_as_bare_list_are_accepted():
+    x = sc.SubmittalExtraction.model_validate([
+        {"req_id": "2.1.C", "stated": True, "page": 1, "quote": "50 kA", "value": 50, "unit": "kA", "complies": None},
+        {"vendor_name": {"text": "Brightline", "page": 1, "quote": "Brightline Power Systems (synthetic)"}}])
+    assert x.items[0].req_id == "2.1.C" and x.vendor_name.text == "Brightline"
+
+
+def test_part_check_matches_word_forms():
+    pages = [{"page": 1, "text": "Seismic certificate MEW-SEIS-07: shake-table tested"}]
+    assert sc.part_stated("seismically certified", pages) and sc.part_stated("certificate", pages)
+    assert not sc.part_stated("silver-plated joints", pages) and not sc.part_stated("bayonet fusing", pages)

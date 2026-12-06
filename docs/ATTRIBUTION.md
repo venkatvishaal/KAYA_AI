@@ -14,7 +14,7 @@ Parts of the planning, documentation and code were written with AI coding assist
 | Model / provider | Terms | Use |
 |---|---|---|
 | Gemini models via Google AI Studio (free tier) | Google AI Studio / Gemini API terms | Planning, document extraction, summaries |
-| Open-weight models via Groq (free tier) | Groq terms + each model's own license (e.g. Llama community license) | Fallback |
+| `openai/gpt-oss-120b` via Groq (free tier) | Groq terms + the model's own license (open-weight; verify on the model card) | Fallback when all Gemini keys are rate-limited |
 | Open-weight models via Ollama (local) | Each model's own license | Offline fallback |
 
 Exact model names and versions used for the reported results are recorded in `eval/results/` and the README.

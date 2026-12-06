@@ -35,11 +35,18 @@ class DraftOut(BaseModel):
     @model_validator(mode="before")
     @classmethod
     def _any_text_field(cls, data):
-        # Models sometimes name the field "summary"/"draft"; a draft is reviewed by a person anyway.
-        if isinstance(data, dict) and "text" not in data:
-            first = next((v for v in data.values() if isinstance(v, str) and v.strip()), None)
-            if first:
-                return {"text": first}
+        # Models split drafts across fields ({"title", "body"} or {"text": "heading:", "items": [...]});
+        # keep all of it, in order, so the draft isn't reduced to a heading.
+        if isinstance(data, dict):
+            parts = []
+            for v in data.values():
+                if isinstance(v, str) and v.strip():
+                    parts.append(v.strip())
+                elif isinstance(v, list):
+                    parts += [x if isinstance(x, str) else " - ".join(str(y) for y in x.values()) if isinstance(x, dict)
+                              else json.dumps(x) for x in v]
+            if parts:
+                return {"text": "\n".join(parts)}
         return data
 
 

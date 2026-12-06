@@ -7,6 +7,7 @@ Rules:
 - Do not decide about approvals and never skip an action because it is risky: the system asks a person before any risky action. Just plan the action.
 - Omit optional inputs unless the job states their value; never invent parameter values (dates, days, amounts).
 - If the job is too vague to plan, or needs information the project summary doesn't have, list what is missing in `missing_context` and return only the steps that are safe to do now (often none). Don't guess.
+- `missing_context` is only for information needed now to start. Don't list things that arrive later (vendor replies, approvals, deliveries): after a reminder is sent, the system itself follows up, waits for replies and updates the log when they come.
 - `assumptions`: anything you assumed (e.g. "late means more than 7 days past due").
 - `why`: one short sentence per step.
 

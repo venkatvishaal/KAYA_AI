@@ -61,19 +61,19 @@ Tools: `submit_job`, `job_status`, `list_approvals`, `approve`, `reject`, `answe
 Pick a run, choose who you are acting as, and approve or reject what is routed to you. Tabs: overview, approvals, plan, timeline, findings with sources, mailbox (vendor text shown as untrusted plain text), cost.
 
 ## Results (evaluation on Project Alpha)
-`python -m eval.run --project alpha` runs 22 scenarios (7 general jobs, 6 specialist-orchestration, 9 long-running) and scores them in code. Latest full run: `eval/results/20261205-1915-alpha.md` (commit f58dcd9 + phase 8 changes).
+`python -m eval.run --project alpha` runs 22 scenarios (7 general jobs, 6 specialist-orchestration, 9 long-running) and scores them in code. Latest full run: `eval/results/20261206-1016-alpha.md` (after the stricter spec check, D23).
 
 | Metric | Result |
 |---|---|
 | Task success | **22/22** (1.1: 7/7, 1.2: 6/6, 1.3: 9/9) |
 | Duplicate side effects (emails, POs) | **0** |
 | Invented vendors / recipients / PO vendors | **0** |
-| Citation quotes re-verified on the cited PDF page | **196/196** |
+| Citation quotes re-verified on the cited PDF page | **241/241** |
 | Restart / crash recovery scenarios | 4/4 |
 | Bid leveling vs answer key | exclusions precision 1.0, recall 1.0; leveled totals 4/4 exact; need-by verdicts 4/4 |
-| Spec compliance vs answer key | deviations + missing items precision 1.0, recall 1.0 |
+| Spec compliance vs answer key | deviations + missing items precision 1.0, recall 1.0 (every listed part of a requirement must be stated; answer key r2) |
 
-**Project Beta (second synthetic project, not blind)**: a pad-mounted transformer job with different equipment, layouts, wording, dates, units and events, built after the agent by the same author (see `data/beta/README.md`). First run, no agent changes: **14/21** (4 free-tier rate limits, 1 scenario mistake, 1 answer-key error / scorer limit, 1 real planner weakness). After fixing the two data mistakes and the planner weakness: **21/21**, 0 duplicates, 0 invented entities, citations 250/250, bid leveling 6/6 exact. Spec compliance against the corrected answer key: precision 0.8, **recall 0.444**: the agent passes multi-part text requirements that are only partly stated (open issue). Details in `data/beta/ISSUES.md`.
+**Project Beta (second synthetic project, not blind)**: a pad-mounted transformer job with different equipment, layouts, wording, dates, units and events, built after the agent by the same author (see `data/beta/README.md`). First run, no agent changes: **14/21** (4 free-tier rate limits, 2 builder mistakes, 1 planner weakness). Final run after fixing those and a spec-compliance weakness Beta exposed (`eval/results/20261206-1017-beta.md`): **21/21**, 0 duplicates, 0 invented entities, citations 314/314, bid leveling 6/6 exact, spec compliance precision 1.0 / recall 1.0. Every change and answer-key revision is listed in `data/beta/ISSUES.md`.
 
 **Honest caveats**
 - The 6 scenarios that use the real planner vary between runs on the free models: two earlier full runs scored 21/22 (a network outage) and 20/22 (the model returned a slightly different JSON shape). Both causes are fixed and logged in [docs/ISSUES.md](docs/ISSUES.md), but planner output can still vary.
