@@ -4,6 +4,7 @@
 from the event log, and every side effect goes through the idempotent executor, so nothing is done twice.
 """
 import json
+import re
 import secrets
 from dataclasses import replace
 from types import UnionType
@@ -231,8 +232,24 @@ def _internal(ctx: ToolContext, target: str, args: dict) -> dict:
     if target == "conductor.draft_text":
         data = inp.context if isinstance(inp.context, str) else json.dumps(inp.context, default=str)
         out, m = extract(DraftOut, "draft_text", [], extra=f"Task: {inp.instruction}\n\n<data>\n{data[:30000]}\n</data>")
-        return {"text": out.text, "status": "draft - needs review", "needs_human": True, "model": m.get("model")}
+        return {"text": out.text, "status": "draft - needs review", "needs_human": True, "model": m.get("model"),
+                "citations": draft_citations(out.text, data)}
     raise ToolInputError(f"unknown internal step {target}")
+
+
+def draft_citations(text: str, data: str) -> list[dict]:
+    """The draft's [source] references that point at an id or file present in its input data; others are dropped."""
+    out, seen = [], set()
+    for group in re.findall(r"\[([^\[\]]{1,200})\]", text):
+        for ref in filter(None, (r.strip() for r in re.split(r"[,;]", group))):
+            sid, _, loc = ref.partition(" ")
+            key = sid.split("#")[-1]
+            if sid in seen or len(key) < 3 or not re.search(rf"(?<![\w-]){re.escape(key)}(?![\w-])", data):
+                continue
+            seen.add(sid)
+            out.append({"source_type": "file" if sid.lower().endswith(".pdf") else "row", "source_id": sid,
+                        "locator": loc.strip()[:100] or None, "quote": None})
+    return out[:10]
 
 
 def _wants_str(annotation) -> bool:

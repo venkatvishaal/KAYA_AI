@@ -307,3 +307,12 @@ def test_what_to_do_now_strips_escalation_label():
     s = {"approvals_pending": {}, "questions_open": {}, "results": {}, "steps": {}}
     r = Report(job_id="J", summary="", open_items=["Escalation (no_reply): SUB-014: no reply; P1 please call the vendor"])
     assert report.next_steps(s, r) == ["SUB-014: no reply; P1 please call the vendor"]
+
+
+def test_draft_citations_keep_only_sources_in_the_data():
+    data = '{"citations": [{"source_id": "submittal_log.csv#SUB-014"}, {"source_id": "schedule.csv#A110"}]}'
+    text = ("SUB-014 is late [submittal_log.csv#SUB-014 due 2026-11-25, schedule.csv#A110] "
+            "and V9 too [vendors.json#V9] [SUB-01]")
+    cites = runner.draft_citations(text, data)
+    assert [c["source_id"] for c in cites] == ["submittal_log.csv#SUB-014", "schedule.csv#A110"]
+    assert cites[0]["locator"] == "due 2026-11-25" and cites[0]["source_type"] == "row"

@@ -98,6 +98,7 @@ def test_bid_leveling_math(fake_llm):
     assert (b["vendor_id"], b["base_usd"], b["leveled_usd"]) == ("V1", 1182000, 1200000)
     assert b["est_delivery"] == "2027-03-08" and b["meets_need_by"] and not b["over_budget"]
     assert b["valid_until"] == "2027-01-29" and r.data["recommended_vendor_id"] == "V1"
+    assert b["lead_cite"]["locator"] == "p.2" and "11 weeks" in b["lead_cite"]["quote"]
     excl = [f for f in r.findings if "excludes" in f.claim][0]
     assert excl.citations[0].locator == "p.2" and excl.status == "deviation"
 
@@ -205,6 +206,10 @@ def test_lead_time_ranges_from_bid_data():
     v1 = r.data["vendors"][0]
     assert (v1["p50"], v1["p80"]) == ("2027-03-08", "2027-03-27") and r.needs_human
     assert any(f.status == "unknown" for f in r.findings)
+    data["bids"][0]["lead_cite"] = {"source_type": "file", "source_id": "bids/V1.pdf", "locator": "p.2",
+                                    "quote": "Lead time: 11 weeks after receipt of order (ARO)."}
+    r = lt.run(lt.Input(project="alpha", package_id="SWGR-480", bid_leveling=data))
+    assert r.findings[0].citations[0].locator == "p.2" and r.findings[0].citations[0].quote
 
 
 # ---------- MCP ----------

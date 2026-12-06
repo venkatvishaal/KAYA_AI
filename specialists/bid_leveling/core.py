@@ -15,7 +15,7 @@ from amber.schemas import Finding, SpecialistResult
 from specialists.common import (Quoted, default_docs, extract, file_cite, input_hash, load_doc, locate, match_vendor,
                                 number_supported, numbers_in, sum_meta, verify_quote)
 
-VERSION = "1.0"
+VERSION = "1.1"
 STOP = {"and", "the", "to", "of", "for", "by", "with", "from", "on", "in", "at", "per", "all"}
 
 
@@ -213,7 +213,8 @@ def _level_one(path, pages, ex: BidExtraction, pkg, pd, po_date, as_of, review_d
     conf = round((sum(checks) / len(checks)) * (0.9 if dropped else 1.0), 2)
     bid = {"vendor_id": vid, "vendor_name": vendor.name if vendor else None, "path": path, "base_usd": base,
            "exclusions": excl, "leveled_usd": leveled, "lead_weeks": ex.lead_time.weeks if lead_ok else None,
-           "lead_basis": ex.lead_time.basis if ex.lead_time else "unknown", "est_delivery": est.isoformat() if est else None, "meets_need_by": meets,
+           "lead_basis": ex.lead_time.basis if ex.lead_time else "unknown",
+           "lead_cite": file_cite(path, ex.lead_time.page, ex.lead_time.quote) if lead_ok else None, "est_delivery": est.isoformat() if est else None, "meets_need_by": meets,
            "over_budget": over, "valid_until": valid_until.isoformat() if valid_until else None,
            "warranty": ex.warranty.text if ok(ex.warranty) else None, "confidence": conf,
            "unverified_items_dropped": dropped}

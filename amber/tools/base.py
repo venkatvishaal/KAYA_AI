@@ -87,7 +87,9 @@ def call(ctx: ToolContext, name: str, args: dict) -> dict:
         _FAILURES[(ctx.run_id, name)] = left - 1
         raise ToolUnavailable(f"{name} unavailable (injected failure, {left - 1} left)")
     ensure_seeded(ctx)
-    return tool.run(ctx, inp)
+    out = tool.run(ctx, inp)
+    out.setdefault("confidence", 1.0)  # direct read/write of the record; tools that guess (items.resolve) set their own
+    return out
 
 
 def cite(source_type: str, source_id: str, locator: str | None = None, quote: str | None = None) -> dict:

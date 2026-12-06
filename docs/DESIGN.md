@@ -82,7 +82,22 @@ key = sha256(job_id | action_type | target | normalized_payload_fields)
 - Every `external` or `irreversible` tool must provide `verify(payload)` so a retry after a crash can confirm the effect instead of repeating it (DECISIONS D14).
 
 ## 4. Confidence policy
-- Specialists compute confidence from evidence, not from asking the LLM "how sure are you". Example: share of required spec fields found with an exact quote; agreement between two extraction passes.
+- Confidence is never the LLM's own "how sure are you". It is set in code, from what kind of evidence backs the claim:
+
+  | Evidence | Confidence | Where |
+  |---|---|---|
+  | Direct read or write of a record (log row, PO, file, email) | 1.0 | every tool result (`amber/tools/base.py`) |
+  | Number compared in code against a quote verified on the page | 0.95 | spec_compliance numeric checks |
+  | Verified quote, rule applied in code (price, allowance, validity, schedule float) | 0.9 | bid_leveling, schedule_risk, award decision |
+  | Requirement not stated anywhere in the submittal | 0.85 | spec_compliance |
+  | Lead time with a stated start (after order / after drawings) | 0.85; 0.6 if the start is unclear | bid_leveling |
+  | Model's text judgment, both quotes cited | capped at `TEXT_JUDGMENT_CONF` | spec_compliance |
+  | Keyword gap (a listed part not found), or an estimate built on an assumption (P80 buffer) | 0.6 | spec_compliance, lead_time |
+  | Draft text written by the model | 0.5 | draft_text |
+  | Quote not found on the page, or value not in the quote | 0.0–0.4, status `unknown` | all specialists |
+  | Fuzzy name match | similarity score, suggestion only | `items.resolve` |
+
+  A specialist's overall confidence is the lowest of its parts (bid_leveling: the share of fields verified per bid). These are fixed levels per evidence type, not calibrated probabilities.
 - `< 0.4` → status `unknown`, no claim made.
 - `0.4–0.7` → claim made, `needs_human = true`.
 - `≥ 0.7` → claim made, may run automatically.

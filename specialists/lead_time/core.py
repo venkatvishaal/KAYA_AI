@@ -13,7 +13,7 @@ from amber import project_data
 from amber.schemas import Finding, SpecialistResult
 from specialists.common import input_hash, sum_meta
 
-VERSION = "1.0"
+VERSION = "1.1"
 P80_BUFFER = 0.25          # shortcut: rule-of-thumb share of the quoted lead time; replace with history when available
 LONG_LEAD_WEEKS = 16
 
@@ -57,7 +57,8 @@ def run(inp: Input) -> SpecialistResult:
         verdict = "both P50 and P80 meet" if p80 <= pkg.need_by else ("P50 meets but P80 misses" if p50 <= pkg.need_by else "misses")
         rows.append({"vendor_id": b["vendor_id"], "p50": p50.isoformat(), "p80": p80.isoformat(),
                      "need_by": pkg.need_by.isoformat(), "verdict": verdict, "drivers": drivers})
-        quote_cites = [{"source_type": "file", "source_id": b["path"], "locator": None, "quote": None}]
+        # bid_leveling already verified this quote on the page; older results without it fall back to the file
+        quote_cites = [b.get("lead_cite") or {"source_type": "file", "source_id": b["path"], "locator": None, "quote": None}]
         findings.append(Finding(
             claim=f"{b['vendor_id']}: delivery P50 {p50}, P80 {p80} ({verdict} need-by {pkg.need_by}). "
                   f"P80 assumes +{int(P80_BUFFER * 100)}% of the quoted lead time (no delivery history).",

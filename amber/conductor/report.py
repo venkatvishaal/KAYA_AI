@@ -43,7 +43,8 @@ def build(conn, run_id: str, job_id: str) -> Report:
                                                                "po_args": r["po_args"]},
                                     confidence=0.9, status="conflict" if r["needs_human"] else "ok", citations=cites))
         elif step.target == "conductor.draft_text":
-            outcomes.append(Finding(claim=f"Draft for review: {r['text'][:3000]}", confidence=0.5, status="unknown"))
+            outcomes.append(Finding(claim=f"Draft for review: {r['text'][:3000]}", confidence=0.5, status="unknown",
+                                    citations=[Citation.model_validate(c) for c in r.get("citations", [])]))
 
     approved_by = {e.payload["key"]: e.payload["by"] for e in events if e.type == "ApprovalGranted"}
     actions = [ActionRecord(action=f"{e.payload['action']} -> {e.payload['target']}", key=e.payload["key"],

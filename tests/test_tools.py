@@ -77,6 +77,7 @@ def test_late_submittals_day1(ctx):
     r = tools.call(ctx, "submittal_log.query", {"min_days_late": 8})
     assert {(x["submittal_id"], x["days_late"]) for x in r["rows"]} == {("SUB-014", 12), ("SUB-017", 10)}
     assert all(c["source_id"].startswith("submittal_log.csv#") for c in r["citations"])
+    assert r["confidence"] == 1.0
 
 
 def test_submittal_update_recorded_and_idempotent(ctx):
