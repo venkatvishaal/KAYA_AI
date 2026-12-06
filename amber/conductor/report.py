@@ -1,4 +1,6 @@
 """Job report (docs/DESIGN.md §10) built from the event log; every outcome carries citations. No LLM."""
+import re
+
 from amber.core import store
 from amber.core.log import sim_label
 from amber.schemas import ActionRecord, Citation, Finding, Plan, Report
@@ -93,7 +95,7 @@ def next_steps(s: dict, r: Report, limit: int = 5) -> list[str]:
     steps = [f"Approve or reject {aid} (routed to {a['routed_to']}): {a['summary'].split(' | ')[0][:200]}"
              for aid, a in s["approvals_pending"].items()]
     steps += [f"Answer: {q['text'][:200]}" for q in s["questions_open"].values()]
-    steps += [o.removeprefix("Escalation ").split(") ", 1)[-1][:200] for o in r.open_items
+    steps += [re.sub(r"^Escalation \([^)]*\):\s*", "", o)[:200] for o in r.open_items
               if o.startswith("Escalation") and "acknowledged by" not in o and "(needs_human)" not in o]
     for res in s["results"].values():
         if isinstance(res, dict) and res.get("specialist") == "schedule_risk":

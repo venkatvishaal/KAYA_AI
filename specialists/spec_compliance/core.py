@@ -150,7 +150,7 @@ def run(inp: Input) -> SpecialistResult:
     req_list = "\n".join(f"- {r.req_id} [{r.kind}] {r.text}" + (f" ({r.comparison} {r.value:g} {r.unit})" if r.value is not None else "")
                          for r in reqs)
 
-    findings, vendors, confs = [], {}, []
+    findings, vendors, confs, reported = [], {}, [], set()
     for path in inp.submittal_paths or default_docs(inp.project, "submittals"):
         pages = load_doc(inp.project, path)
         sub, meta = extract(SubmittalExtraction, "submittal_extract", [(path, pages)],
@@ -173,6 +173,9 @@ def run(inp: Input) -> SpecialistResult:
             cites = [file_cite(spec_path, r.page, r.quote)]
             if status != "missing" and st and st.quote and verify_quote(pages, st.page, st.quote):
                 cites.append(file_cite(path, st.page, st.quote))
+            if (who, _base(r.req_id), status) in reported:
+                continue
+            reported.add((who, _base(r.req_id), status))
             findings.append(Finding(claim=f"{who} {_base(r.req_id)} ({r.text}): {status} - {why}",
                                     value={"vendor_id": vendor.vendor_id if vendor else None, "req_id": _base(r.req_id),
                                            "required": r.value, "stated": st.value if st else None},

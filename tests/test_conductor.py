@@ -299,3 +299,11 @@ def test_partial_keyword_gap_escalates_but_does_not_block():
     assert any(e["rule_id"] == "C1_partial" for e in ev["escalations"])
     spec["data"]["vendors"]["V1"]["partial"] = []  # the same requirement fully unstated -> blocks
     assert conflicts.evaluate_award(ALPHA.project.packages[0], bid, spec, None)["chosen_vendor_id"] != "V1"
+
+
+def test_what_to_do_now_strips_escalation_label():
+    from amber.conductor import report
+    from amber.schemas import Report
+    s = {"approvals_pending": {}, "questions_open": {}, "results": {}, "steps": {}}
+    r = Report(job_id="J", summary="", open_items=["Escalation (no_reply): SUB-014: no reply; P1 please call the vendor"])
+    assert report.next_steps(s, r) == ["SUB-014: no reply; P1 please call the vendor"]
