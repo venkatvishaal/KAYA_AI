@@ -1,4 +1,4 @@
--- Durable core (docs/DESIGN.md §3, §7; SECURITY.md §5a). Safe to run repeatedly.
+-- Durable core (docs/DESIGN.md §3, §7). Safe to run repeatedly.
 
 CREATE TABLE IF NOT EXISTS runs (
     run_id     text PRIMARY KEY,

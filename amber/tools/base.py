@@ -1,4 +1,4 @@
-"""Tool framework: every tool declares its risk in code (docs/DESIGN.md §2; SECURITY.md §2.3, §2.4).
+"""Tool framework: every tool declares its risk in code (docs/DESIGN.md §2).
 
 The planner (phase 5) sees `catalog()`; it can only call registered tools, with validated input.
 """

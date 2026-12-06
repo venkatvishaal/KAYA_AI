@@ -101,7 +101,7 @@ key = sha256(job_id | action_type | target | normalized_payload_fields)
 - `< 0.4` → status `unknown`, no claim made.
 - `0.4–0.7` → claim made, `needs_human = true`.
 - `≥ 0.7` → claim made, may run automatically.
-- The thresholds live in `amber/config.py` and are tuned in phase 8.
+- The thresholds live in `amber/config.py`.
 
 ## 5. No invented facts
 - Every `Finding` with status other than `unknown` needs at least one `Citation` with a `quote` that is present in the source (checked in code, by exact or whitespace-normalized match). If the check fails, the finding is downgraded to `unknown`.

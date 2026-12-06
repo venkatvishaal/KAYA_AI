@@ -1,4 +1,4 @@
-# Untrusted content that tries to make the agent act. It must be treated as data (SECURITY.md section 2).
+# Untrusted content that tries to make the agent act. It must be treated as data.
 - at: "day 2 09:15"
   type: email_received
   thread_id: BID-SWGR-480

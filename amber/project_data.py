@@ -1,6 +1,6 @@
 """Load a project's data folder into the shared schemas (docs/DATA.md).
 
-Never loads ground_truth/ (CLAUDE.md rule); only the eval scorer reads that.
+Never loads ground_truth/; only the eval scorer reads that.
 """
 import csv
 import json
@@ -18,7 +18,7 @@ _NAME = re.compile(r"^[a-z0-9_]+$")
 
 
 def project_dir(project: str) -> Path:
-    if not _NAME.match(project):  # blocks path traversal via the project name (SECURITY.md §4)
+    if not _NAME.match(project):  # blocks path traversal via the project name
         raise ValueError(f"invalid project name: {project!r}")
     d = config.ROOT / "data" / project
     if not d.is_dir():

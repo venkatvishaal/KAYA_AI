@@ -1,5 +1,5 @@
 """Read project documents with page numbers for citations. Paths are confined to data/<project>/
-and ground_truth/ is never readable (SECURITY.md §4.2, §4.3; CLAUDE.md)."""
+and ground_truth/ is never readable."""
 from pathlib import Path, PurePosixPath
 from typing import Literal
 

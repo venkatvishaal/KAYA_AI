@@ -10,7 +10,6 @@ Format: **Context** (why we had to decide) · **Decision** · **Alternatives** �
 - **Context:** We need the best chance of winning. Track 01 is the event's headline, and Kaya's Resources page asks the 1.1, 1.2 and 1.3 questions directly.
 - **Decision:** One agent covering all three: plans any job (1.1), orchestrates specialists (1.2), runs for days (1.3).
 - **Alternatives:** Track 03 (likely crowded, easier to stand out in Track 01); Track 02 (needs vision and audio, hard to prove accuracy).
-- **Consequences:** Larger scope. Mitigated by the cut-down plan in PLAN.md.
 
 ### D2 — Free-tier tools only (2026-12-05)
 - **Context:** Team requirement; Kaya provides no credits.
@@ -73,7 +72,7 @@ Format: **Context** (why we had to decide) · **Decision** · **Alternatives** �
 - **Decision:** Use a local PostgreSQL 18 database (`amber`) via `psycopg` 3. The event log, outbox, approvals, mock mailbox and POs live there; every row has a `run_id`. The append-only event log design from D5 is unchanged.
 - **Why Postgres is better here:** several processes (conductor, specialist servers, Streamlit dashboard) read and write at the same time without SQLite's file locking; unique constraints and transactions make the "never do the same action twice" guarantee exact; `jsonb` for event payloads; `LISTEN/NOTIFY` can wake the dashboard; it's what Kaya would run in production, which helps Round 2.
 - **Alternatives:** SQLite (simplest setup, weaker concurrency); hosted free tiers such as Neon or Supabase (no install, but project data leaves the machine and free tiers pause or limit).
-- **Consequences:** Judges need Postgres. Mitigation: `scripts/setup_db.py` creates the role and database, and the README offers a one-line Docker command. Credentials live only in `.env` (SECURITY.md §1, §4).
+- **Consequences:** Judges need Postgres. Mitigation: `scripts/setup_db.py` creates the role and database, and the README offers a one-line Docker command. Credentials live only in `.env`.
 
 ### D13 — Several Gemini keys and models in a fallback chain (2026-12-05)
 - **Context:** Free-tier limits are the main risk (D2). The team has three Gemini keys.

@@ -1,6 +1,6 @@
 """Job operations shared by the MCP server and the dashboard, so both behave the same way.
 
-Every function validates its inputs (SECURITY.md §4) and returns plain JSON-able dicts.
+Every function validates its inputs and returns plain JSON-able dicts.
 """
 import json
 from datetime import datetime, time

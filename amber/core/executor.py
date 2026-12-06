@@ -1,4 +1,4 @@
-"""Idempotent side effects: the outbox pattern (docs/DESIGN.md §3, SECURITY.md §3).
+"""Idempotent side effects: the outbox pattern (docs/DESIGN.md §3).
 
 Every side effect runs through `execute`. Guarantees:
 - the same idempotency key never takes effect twice in a run, even across crashes and processes;

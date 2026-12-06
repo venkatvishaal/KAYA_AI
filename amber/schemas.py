@@ -1,6 +1,6 @@
 """Shared data formats for every tool, specialist and the conductor (docs/DESIGN.md §1).
 
-Strict base: unknown fields are rejected (SECURITY.md §4).
+Strict base: unknown fields are rejected.
 """
 from datetime import date, datetime
 from enum import Enum

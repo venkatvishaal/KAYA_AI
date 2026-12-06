@@ -1,4 +1,4 @@
-"""Approval queue with authority limits and leave/delegate routing (docs/DESIGN.md §2, §8; SECURITY.md §3).
+"""Approval queue with authority limits and leave/delegate routing (docs/DESIGN.md §2, §8).
 
 An approval is bound to exactly one idempotency key, so it can't be reused for another action.
 """

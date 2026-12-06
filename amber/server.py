@@ -3,7 +3,7 @@
 Every tool returns one JSON object (lists are wrapped) so clients get a single structured result.
 
 Amber (or Claude Desktop, MCP Inspector...) gives it jobs in plain English, approves risky actions, and reads
-reports. Errors come back as short messages: no tracebacks, no connection strings (SECURITY.md §8).
+reports. Errors come back as short messages: no tracebacks, no connection strings.
 """
 from typing import Literal
 

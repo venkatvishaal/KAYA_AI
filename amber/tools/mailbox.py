@@ -1,6 +1,6 @@
 """Mock mailbox stored in Postgres (DECISIONS D9). No real email is ever sent.
 
-Email bodies are untrusted data (SECURITY.md §2): returned with `untrusted: true`, never treated as instructions.
+Email bodies are untrusted data: returned with `untrusted: true`, never treated as instructions.
 """
 import secrets
 

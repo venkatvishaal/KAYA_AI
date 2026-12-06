@@ -69,7 +69,3 @@ Fields are defined by `SimEvent` in `amber/schemas.py`. Alpha's streams: `standa
 ## Making the PDFs
 Write the text in Markdown, convert with `reportlab` or `fpdf2` (free). Keep the Markdown source in `data/<project>/src/` so the data is reviewable.
 
-## Public sources to model on (cite them in the README)
-- CSI MasterFormat section numbering (public list).
-- Public guide specs from manufacturers' websites, for realistic field names and values. Paraphrase; don't copy text.
-- Public lead-time commentary (industry news) for realistic ranges. Record the URL and date in `data/sources.md`.

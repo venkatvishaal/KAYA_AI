@@ -1,6 +1,6 @@
 """Everything the planner may use: tools, specialists and the conductor's own internal steps.
 
-Risk for a step always comes from here (code), never from the LLM (SECURITY.md §2.3).
+Risk for a step always comes from here (code), never from the LLM.
 """
 import importlib
 

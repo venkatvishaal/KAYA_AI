@@ -1,4 +1,4 @@
-"""Settings from .env. Thresholds follow docs/DESIGN.md §4 and SECURITY.md §9."""
+"""Settings from .env. Thresholds follow docs/DESIGN.md §4."""
 import os
 from pathlib import Path
 
@@ -29,11 +29,11 @@ BASE_URLS = {
     "ollama": "http://localhost:11434/v1",
 }
 
-# Confidence policy (DESIGN.md §4); tuned in phase 8.
+# Confidence policy (DESIGN.md §4).
 CONF_UNKNOWN_BELOW = 0.4
 CONF_HUMAN_BELOW = 0.7
 
-# Spending guards (SECURITY.md §9).
+# Spending guards.
 LLM_TIMEOUT_S = 120
 LLM_MAX_TRIES_PER_ENDPOINT = 3
 RATE_LIMIT_COOLDOWN_S = 60

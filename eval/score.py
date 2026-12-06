@@ -1,6 +1,6 @@
 """Facts from a finished scenario run, the checks against its `expect:` block, and cross-run metrics.
 
-Only eval/ may read data/<project>/ground_truth/ (CLAUDE.md).
+Only eval/ may read data/<project>/ground_truth/.
 """
 import json
 import re

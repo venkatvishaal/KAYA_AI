@@ -2,7 +2,7 @@
 
 Endpoints are tried in order: every Gemini model x every Gemini key, then Groq, then Ollama
 (per LLM_FALLBACKS). A rate-limited endpoint cools down and the next one is used; a bad key or
-model is skipped for the rest of the process. Keys are never logged (SECURITY.md §1).
+model is skipped for the rest of the process. Keys are never logged.
 """
 import json
 import time

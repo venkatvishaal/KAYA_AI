@@ -1,4 +1,4 @@
-"""Shared helpers for specialist agents (docs/DESIGN.md §4, §5, §11; SECURITY.md §2.2).
+"""Shared helpers for specialist agents (docs/DESIGN.md §4, §5, §11).
 
 The LLM only reads documents into schemas. Every quote it returns is checked against the page text;
 anything that can't be verified is dropped to "unknown" by the caller.

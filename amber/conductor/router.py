@@ -1,6 +1,6 @@
 """Hand a step to a specialist: over MCP stdio (real hand-off, as Amber would) or directly (tests, speed).
 
-Only the fixed list in specialists.common.SPECIALISTS can be launched (SECURITY.md §10.2).
+Only the fixed list in specialists.common.SPECIALISTS can be launched.
 """
 import asyncio
 import importlib

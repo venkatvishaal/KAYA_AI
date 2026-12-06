@@ -1,6 +1,6 @@
 """Project manager dashboard: .venv\\Scripts\\streamlit run dashboard/app.py
 
-Bound to 127.0.0.1 by .streamlit/config.toml (SECURITY.md §6.4). Vendor-written text is shown with st.text
+Bound to 127.0.0.1 by .streamlit/config.toml. Vendor-written text is shown with st.text
 (plain text, never rendered as markdown or HTML).
 """
 import sys
